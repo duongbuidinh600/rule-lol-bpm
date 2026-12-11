@@ -1,0 +1,217 @@
+# Lịch sử bảng xếp hạng custom LoL
+
+Mỗi trận có một bản ghi điểm. Bảng xếp hạng đã chốt gần nhất là bảng hiện hành. Điểm và hạng trước trận lấy từ bảng đã chốt liền trước để kiểm tra nhóm tính điểm và phần đối đầu. [Luật chấm điểm và xếp hạng](luat-cham-diem-lol.md)
+
+## Bảng hiện hành
+
+Buổi đầu tiên là ngày **10/12/2026**. Điểm trước buổi là **0,00** cho mọi người. **Cộng/trừ buổi** bằng tổng điểm đã chốt của hai trận, nên cũng là **Điểm BXH** cuối buổi. [Bảng sau trận VN2-1667767677](#trận-vn2-1667767677) là mốc cho buổi kế tiếp.
+
+Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đổi tên hay mượn tài khoản.
+
+## Lịch sử các lần cập nhật
+
+### Trận VN2-1667733540
+
+**Mã trận** — VN2-1667733540  
+**Thời điểm thi đấu theo giờ Việt Nam** — 10/12/2026  
+**Kết quả** — Đội Xanh thắng · Xanh 44–21 Đỏ  
+**Đội thắng** — Xanh  
+**Mạng đội Xanh** — 44  
+**Mạng đội Đỏ** — 21  
+**Thời lượng** — 27:15  
+**Bản game** — 16.24.845.1217  
+**MVP** — duongdayroyy#1838  
+**ACE** — Dont Lie Me#vn2  
+**Nguồn thống kê** — Replay được cung cấp và bảng điểm được người tổ chức xác nhận  
+**Phiên bản luật** — Điểm performance đã xác nhận cho buổi đầu
+**Chốt BXH** — Chờ chốt cuối buổi
+
+#### Điểm của người tham gia
+
+| Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm đối đầu | Điểm trận |
+|---|---|---|---|---|---|:---:|---:|---:|
+| JustLikeThat#4590 | Xanh | Top | Aatrox | 4/3/12 | Cao Minh (MinhNC) | A | — | +1,60 |
+| duongdayroyy#1838 | Xanh | Rừng | Taliyah | 10/2/17 | Hirosi#ltd02 | S+ | — | +2,50 |
+| DOI LA BE KHO#9268 | Xanh | Mid | Kassadin | 10/3/15 | Dont Lie Me#vn2 | S | — | +2,50 |
+| HAShinichi#9193 | Xanh | ADC | Miss Fortune | 13/7/15 | Lào gì cũng tôn#5176 | S | — | +2,50 |
+| penaldo#haild | Xanh | Support | Swain | 7/6/22 | Hùng (Em Kítttt) | S | — | +2,50 |
+| Cao Minh (MinhNC) | Đỏ | Top | Malphite | 0/5/8 | JustLikeThat#4590 | C | — | −2,50 |
+| Hirosi#ltd02 | Đỏ | Rừng | Zac | 4/11/7 | duongdayroyy#1838 | C | — | −2,50 |
+| Dont Lie Me#vn2 | Đỏ | Mid | Viktor | 8/8/7 | DOI LA BE KHO#9268 | B | — | −0,73 |
+| Lào gì cũng tôn#5176 | Đỏ | ADC | Caitlyn | 5/12/10 | HAShinichi#9193 | B | — | −1,40 |
+| Hùng (Em Kítttt) | Đỏ | Support | Sona | 4/8/14 | penaldo#haild | B | — | −1,14 |
+
+#### Thống kê cuối trận
+
+| Người chơi | Vàng | CS | Sát thương tướng | Điểm tầm nhìn |
+|---|---:|---:|---:|---:|
+| JustLikeThat#4590 | 11012 | 177 | 18762 | 27 |
+| duongdayroyy#1838 | 15936 | 255 | 28354 | 28 |
+| DOI LA BE KHO#9268 | 12492 | 117 | 26040 | 30 |
+| HAShinichi#9193 | 15826 | 214 | 35722 | 15 |
+| penaldo#haild | 10541 | 48 | 29229 | 70 |
+| Cao Minh (MinhNC) | 6855 | 116 | 15565 | 15 |
+| Hirosi#ltd02 | 9874 | 138 | 16310 | 16 |
+| Dont Lie Me#vn2 | 11202 | 162 | 37663 | 26 |
+| Lào gì cũng tôn#5176 | 13008 | 195 | 30949 | 17 |
+| Hùng (Em Kítttt) | 8394 | 31 | 11090 | 58 |
+
+#### Trang bị, phép và ngọc
+
+| Người chơi | Cấp | Trang bị | Vật phẩm vị trí | Phép bổ trợ | Ngọc | Nhánh chính | Nhánh phụ | Mảnh chỉ số |
+|---|---:|---|---:|---|---|---:|---:|---|
+| JustLikeThat#4590 | 17 | 3133, 3071, 2055, 3111, 3161, 2019, 3340 | 1221 | 12, 4 | 8010, 9111, 9105, 8299, 8444, 8453 | 8000 | 8400 | 5008, 5008, 5001 |
+| duongdayroyy#1838 | 17 | 4645, 2503, 3157, 3020, 3089, 0, 3364 | 1209 | 4, 11 | 8128, 8126, 8140, 8135, 9105, 8014 | 8100 | 8000 | 5008, 5008, 5001 |
+| DOI LA BE KHO#9268 | 14 | 6657, 2031, 2421, 3118, 3040, 3175, 3340 | 1206 | 4, 12 | 8369, 8321, 8313, 8347, 8143, 8106 | 8300 | 8100 | 5008, 5001, 5001 |
+| HAShinichi#9193 | 15 | 6697, 3033, 2055, 6676, 0, 3031, 3363 | 3006 | 21, 4 | 8005, 8009, 9103, 8014, 8345, 8304 | 8000 | 8300 | 5005, 5008, 5001 |
+| penaldo#haild | 14 | 3871, 3116, 6653, 3020, 3916, 3067, 3364 | 2055 | 4, 3 | 8010, 8009, 9105, 8299, 8429, 8451 | 8000 | 8400 | 5008, 5008, 5001 |
+| Cao Minh (MinhNC) | 15 | 1054, 3076, 3047, 3068, 1057, 0, 3340 | 1221 | 12, 4 | 8229, 8226, 8210, 8237, 8429, 8451 | 8200 | 8400 | 5005, 5001, 5001 |
+| Hirosi#ltd02 | 13 | 3075, 3068, 0, 3065, 0, 3158, 3364 | 1209 | 11, 4 | 8439, 8463, 8429, 8453, 9111, 9105 | 8400 | 8000 | 5007, 5008, 5001 |
+| Dont Lie Me#vn2 | 14 | 1052, 6655, 1058, 3173, 3916, 4645, 3363 | 1206 | 12, 4 | 8214, 8226, 8210, 8237, 8473, 8401 | 8200 | 8400 | 5005, 5008, 5001 |
+| Lào gì cũng tôn#5176 | 14 | 3031, 6676, 3123, 3094, 1018, 0, 3363 | 3006 | 21, 4 | 8008, 8009, 9103, 8014, 8233, 8236 | 8000 | 8200 | 5005, 5008, 5001 |
+| Hùng (Em Kítttt) | 12 | 3870, 6620, 3158, 6617, 3114, 3113, 3364 | 2055 | 4, 14 | 8214, 8226, 8210, 8236, 8429, 8453 | 8200 | 8400 | 5008, 5008, 5001 |
+
+#### Mục tiêu theo đội
+
+| Đội | Trụ | Rồng | Baron | Sứ giả | Bọ Hư Không | Rồng ngàn tuổi |
+|---|---:|---:|---:|---:|---:|---:|
+| Xanh | 10 | 4 | 1 | 1 | 3 | 0 |
+| Đỏ | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Ghi chú** — [Bảng BXH chính thức của buổi đầu](#trận-vn2-1667767677) được ghi sau trận thứ hai.
+
+### Trận VN2-1667767677
+
+**Mã trận** — VN2-1667767677  
+**Thời điểm thi đấu theo giờ Việt Nam** — 10/12/2026  
+**Kết quả** — Đội Đỏ thắng · Xanh 28–38 Đỏ  
+**Đội thắng** — Đỏ  
+**Mạng đội Xanh** — 28  
+**Mạng đội Đỏ** — 38  
+**Thời lượng** — 29:42  
+**Bản game** — 16.24.845.1217  
+**MVP** — HAShinichi#9193  
+**ACE** — Hirosi#ltd02  
+**Nguồn thống kê** — Replay được cung cấp và bảng điểm được người tổ chức xác nhận  
+**Phiên bản luật** — Điểm performance đã xác nhận cho buổi đầu
+**Chốt BXH** — Đã chốt cuối buổi
+
+#### Điểm của người tham gia
+
+| Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm đối đầu | Điểm trận |
+|---|---|---|---|---|---|:---:|---:|---:|
+| Lào gì cũng tôn#5176 | Xanh | Top | Yone | 4/10/12 | JustLikeThat#4590 | B | — | −1,43 |
+| Hirosi#ltd02 | Xanh | Rừng | Cho’Gath | 5/3/11 | duongdayroyy#1838 | B | — | −0,33 |
+| Dont Lie Me#vn2 | Xanh | Mid | Aurora | 9/8/6 | DOI LA BE KHO#9268 | B | — | −0,77 |
+| Cao Minh (MinhNC) | Xanh | ADC | Lucian | 5/8/5 | HAShinichi#9193 | C | — | −2,25 |
+| Hùng (Em Kítttt) | Xanh | Support | Lux | 5/9/10 | penaldo#haild | B | — | −1,30 |
+| JustLikeThat#4590 | Đỏ | Top | Renekton | 9/5/7 | Lào gì cũng tôn#5176 | A | — | +1,42 |
+| duongdayroyy#1838 | Đỏ | Rừng | Lee Sin | 5/4/15 | Hirosi#ltd02 | A | — | +1,78 |
+| DOI LA BE KHO#9268 | Đỏ | Mid | Sylas | 5/8/6 | Dont Lie Me#vn2 | C | — | −0,16 |
+| HAShinichi#9193 | Đỏ | ADC | Tristana | 18/6/3 | Cao Minh (MinhNC) | S | — | +2,46 |
+| penaldo#haild | Đỏ | Support | Morgana | 1/5/19 | Hùng (Em Kítttt) | A | — | +1,67 |
+
+#### Thống kê cuối trận
+
+| Người chơi | Vàng | CS | Sát thương tướng | Điểm tầm nhìn |
+|---|---:|---:|---:|---:|
+| Lào gì cũng tôn#5176 | 10673 | 174 | 29298 | 19 |
+| Hirosi#ltd02 | 11601 | 200 | 20438 | 42 |
+| Dont Lie Me#vn2 | 11869 | 196 | 37336 | 32 |
+| Cao Minh (MinhNC) | 11124 | 183 | 15599 | 22 |
+| Hùng (Em Kítttt) | 10612 | 54 | 21092 | 82 |
+| JustLikeThat#4590 | 13793 | 228 | 29734 | 29 |
+| duongdayroyy#1838 | 13733 | 210 | 19041 | 25 |
+| DOI LA BE KHO#9268 | 9833 | 112 | 21007 | 30 |
+| HAShinichi#9193 | 19109 | 262 | 34017 | 32 |
+| penaldo#haild | 10049 | 47 | 22921 | 79 |
+
+#### Trang bị, phép và ngọc
+
+| Người chơi | Cấp | Trang bị | Vật phẩm vị trí | Phép bổ trợ | Ngọc | Nhánh chính | Nhánh phụ | Mảnh chỉ số |
+|---|---:|---|---:|---|---|---:|---:|---|
+| Lào gì cũng tôn#5176 | 16 | 6673, 3006, 3153, 1037, 1083, 1018, 3340 | 1220 | 3, 4 | 8008, 9101, 9104, 8299, 8401, 8473 | 8000 | 8400 | 5005, 5008, 5001 |
+| Hirosi#ltd02 | 15 | 3742, 3084, 4401, 0, 3076, 3009, 3364 | 1209 | 11, 4 | 9923, 8126, 8140, 8106, 8224, 8234 | 8100 | 8200 | 5008, 5010, 5001 |
+| Dont Lie Me#vn2 | 15 | 6655, 3157, 3916, 3175, 4645, 0, 3363 | 1206 | 14, 4 | 8112, 8139, 8140, 8106, 8226, 8210 | 8100 | 8200 | 5005, 5008, 5001 |
+| Cao Minh (MinhNC) | 14 | 1055, 3508, 6675, 3031, 0, 0, 3340 | 3006 | 21, 4 | 8008, 8009, 9103, 8017, 8233, 8236 | 8000 | 8200 | 5005, 5008, 5001 |
+| Hùng (Em Kítttt) | 13 | 3871, 6655, 3020, 4646, 3802, 0, 3364 | 2055 | 4, 14 | 8229, 8226, 8210, 8237, 8126, 8106 | 8200 | 8100 | 5008, 5008, 5001 |
+| JustLikeThat#4590 | 18 | 6333, 6692, 0, 3047, 0, 3071, 3340 | 1220 | 14, 4 | 8005, 9111, 9104, 8299, 8473, 8242 | 8000 | 8400 | 5008, 5008, 5001 |
+| duongdayroyy#1838 | 17 | 3156, 6692, 2055, 3071, 1037, 3111, 3340 | 1209 | 4, 11 | 8010, 9111, 9104, 8014, 8347, 8304 | 8000 | 8300 | 5005, 5008, 5001 |
+| DOI LA BE KHO#9268 | 15 | 3173, 2031, 3152, 4645, 1052, 1052, 3340 | 1206 | 4, 14 | 8010, 8009, 9105, 8299, 8444, 8242 | 8000 | 8400 | 5008, 5008, 5001 |
+| HAShinichi#9193 | 16 | 3032, 3140, 3031, 6675, 3072, 3036, 3363 | 3006 | 21, 4 | 8008, 9111, 9104, 8017, 8345, 8304 | 8000 | 8300 | 5005, 5008, 5011 |
+| penaldo#haild | 14 | 3871, 6653, 2421, 3158, 1028, 1058, 3364 | 1208 | 4, 3 | 8229, 8226, 8210, 8237, 8321, 8347 | 8200 | 8300 | 5008, 5008, 5001 |
+
+#### Mục tiêu theo đội
+
+| Đội | Trụ | Rồng | Baron | Sứ giả | Bọ Hư Không | Rồng ngàn tuổi |
+|---|---:|---:|---:|---:|---:|---:|
+| Xanh | 1 | 1 | 0 | 0 | 3 | 0 |
+| Đỏ | 9 | 4 | 1 | 1 | 0 | 0 |
+
+#### Bảng xếp hạng sau trận
+
+| Hạng sau | Hạng trước | Người chơi | Số trận đã tính | Điểm BXH trước | Điểm BXH sau | Ghi chú |
+|---:|---:|---|---:|---:|---:|---|
+| 1 | — | HAShinichi#9193 | 2 | 0,00 | +4,96 | — |
+| 2 | — | duongdayroyy#1838 | 2 | 0,00 | +4,28 | — |
+| 3 | — | penaldo#haild | 2 | 0,00 | +4,17 | — |
+| 4 | — | JustLikeThat#4590 | 2 | 0,00 | +3,02 | — |
+| 5 | — | DOI LA BE KHO#9268 | 2 | 0,00 | +2,34 | Chờ xác minh người cầm tài khoản |
+| 6 | — | Dont Lie Me#vn2 | 2 | 0,00 | −1,50 | — |
+| 7 | — | Hùng (Em Kítttt) | 2 | 0,00 | −2,44 | — |
+| 8 | — | Lào gì cũng tôn#5176 | 2 | 0,00 | −2,83 | — |
+| 8 | — | Hirosi#ltd02 | 2 | 0,00 | −2,83 | — |
+| 10 | — | Cao Minh (MinhNC) | 2 | 0,00 | −4,75 | — |
+
+**Ghi chú** — Điểm trước là điểm đầu buổi. Điểm sau là điểm đầu buổi cộng điểm hai trận đã chốt. Hai lượt của Tiên kiếm Yone và Goz x KhµËŁY cùng thuộc MinhNC.
+
+
+### Mẫu bản ghi sau một trận
+
+**Mã trận** — …  
+**Thời điểm thi đấu theo giờ Việt Nam** — …  
+**Kết quả** — …  
+**Nguồn thống kê** — …  
+**Phiên bản luật** — …
+
+**Cấm đội Xanh** — …  
+**Cấm đội Đỏ** — …  
+Ghi tên các tướng bị cấm theo thứ tự lượt cấm, ngăn cách bằng dấu phẩy, khi có dữ liệu đã xác minh.
+
+#### Điểm của người tham gia
+
+| Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm cơ sở | Điểm kết quả | Điểm đối đầu | Hệ số vị trí | Điểm trận |
+|---|---|---|---|---|---|:---:|---:|---:|---:|---:|---:|
+| — | — | — | — | — | — | — | — | — | — | — | — |
+
+#### Thống kê cuối trận
+
+Dùng cùng tên người chơi như bảng điểm. CS gồm lính đường và quái rừng. Trường thiếu dữ liệu ghi `—`.
+
+| Người chơi | Vàng | CS | Sát thương tướng | Điểm tầm nhìn |
+|---|---:|---:|---:|---:|
+| — | — | — | — | — |
+
+#### Trang bị, phép và ngọc
+
+Ghi mã trang bị theo thứ tự ô 0–6, tiếp theo là mã vật phẩm vị trí ở cột riêng. Ghi mã nhánh chính và nhánh phụ khi có dữ liệu. Mảnh chỉ số theo thứ tự tấn công, linh hoạt, phòng thủ. Các danh sách mã phân tách bằng dấu phẩy.
+
+| Người chơi | Cấp | Trang bị | Vật phẩm vị trí | Phép bổ trợ | Ngọc | Nhánh chính | Nhánh phụ | Mảnh chỉ số |
+|---|---:|---|---:|---|---|---:|---:|---|
+| — | — | — | — | — | — | — | — | — |
+
+#### Mục tiêu theo đội
+
+| Đội | Trụ | Rồng | Baron | Sứ giả | Bọ Hư Không | Rồng ngàn tuổi |
+|---|---:|---:|---:|---:|---:|---:|
+| — | — | — | — | — | — | — |
+
+#### Bảng xếp hạng sau trận
+
+| Hạng sau | Hạng trước | Người chơi | Số trận đã tính | Điểm BXH trước | Điểm BXH sau |
+|---:|---:|---|---:|---:|---:|
+| — | — | — | — | — | — |
+
+**Ghi chú** — …
+
+Khi chốt trận, thêm bản ghi theo mẫu và giữ các bản ghi trước đó để tra cứu. Với người tham gia, **điểm BXH sau = điểm BXH trước + điểm trận**. Ghi cả người vắng mặt với điểm và số trận đang có. Nếu có sửa trận, ghi rõ bản sửa và cập nhật lại các bảng bị ảnh hưởng theo thứ tự thi đấu.

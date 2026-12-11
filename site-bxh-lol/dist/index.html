@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111317">
+    <meta name="description" content="Bảng xếp hạng và lịch sử các trận custom của nhóm BPM LoL.">
+    <title>BPM LoL · Bảng xếp hạng</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <base href="/">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="history-data.js"></script>
+    <script defer src="rune-data.js"></script>
+    <script defer src="players.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Đến nội dung chính</a>
+    <header class="site-header">
+      <div class="site-nav shell">
+        <a href="#bang-xep-hang" class="brand" aria-label="BPM LoL, bảng xếp hạng">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>BPM <strong>LoL</strong></span>
+        </a>
+        <nav aria-label="Điều hướng chính" class="tabs">
+          <a href="#bang-xep-hang" data-section="ranking">Bảng xếp hạng</a>
+          <a href="#lich-su" data-section="history">Lịch sử trận</a>
+          <a href="#chia-team" data-section="teams">Chia team</a>
+        </nav>
+        <button type="button" class="quiet-button rule-trigger" id="open-rules"><span class="icon-book" aria-hidden="true"></span>Luật tính điểm</button>
+      </div>
+    </header>
+    <main class="shell" id="content"></main>
+    <aside id="rune-preview" class="rune-preview" aria-label="Bảng ngọc" hidden></aside>
+    <p id="player-save-status" class="visually-hidden" role="status"></p>
+    <footer class="site-footer shell">
+      <span>BPM LoL</span>
+      <span>Custom 5v5 · Summoner’s Rift</span>
+    </footer>
+    <dialog id="development-dialog" class="development-dialog" aria-labelledby="development-title" aria-describedby="development-message">
+      <h2 id="development-title">Thông báo</h2>
+      <p id="development-message">Hệ thống đang trong giai đoạn phát triển.<br><strong>Mọi thắc mắc về thứ hạng chúng tôi không giải quyết</strong></p>
+      <form method="dialog"><button class="button" autofocus>Đã hiểu</button></form>
+    </dialog>
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <div class="dialog-top">
+        <h2 id="rules-title">Luật tính điểm</h2>
+        <form method="dialog"><button class="quiet-button close-button" aria-label="Đóng">×</button></form>
+      </div>
+      <ol class="rules-summary">
+        <li><strong>Chấm theo vị trí.</strong> Mỗi người nhận hạng chữ từ D đến S+ dựa trên màn trình diễn.</li>
+        <li><strong>Tính điểm trận.</strong> Hạng 1–3 bị trừ nhiều hơn khi đánh C hoặc D. Hạng 8–10 được thưởng thêm khi đạt A trở lên. Thắng cộng 0,25, thua trừ 0,25.</li>
+        <li><strong>Xét đối thủ.</strong> Khi cả hai đã có thứ hạng, chơi vượt kỳ vọng trước người cùng vị trí có thể được cộng thêm tối đa 0,40 điểm.</li>
+        <li><strong>Cập nhật bảng chung.</strong> Cộng tổng điểm các trận đã chốt trong buổi vào điểm BXH trước buổi. Buổi đầu bắt đầu từ 0,00. Ví dụ, đang có <strong>+0,77</strong> và buổi đó bị trừ <strong>1,50</strong> thì điểm BXH mới là <strong>−0,73</strong>.</li>
+      </ol>
+      <div class="document-links">
+        <a class="button" href="assets/luat-cham-diem-lol.md" download>Tải luật chấm điểm</a>
+        <a class="quiet-button" href="assets/lich-su-bang-xep-hang-lol.md" download>Tải sổ trận Markdown</a>
+      </div>
+    </dialog>
+    <dialog id="player-editor" class="profile-editor" aria-label="Chỉnh hồ sơ">
+      <header class="profile-editor-header">
+        <span id="player-editor-avatar" class="avatar" aria-hidden="true"></span>
+        <h2 id="player-editor-name"></h2>
+      </header>
+      <form id="player-editor-form" class="player-editor-form">
+        <div class="profile-editor-fields">
+          <label>Tag trong nhóm
+            <span class="player-tag-field"><span aria-hidden="true">#</span><input name="tag" maxlength="33" autocomplete="off"></span>
+          </label>
+          <div class="profile-account-field">
+            <label>Riot ID <textarea name="accounts" rows="3" aria-describedby="player-accounts-help" spellcheck="false"></textarea></label>
+            <p id="player-accounts-help">Mỗi dòng một Riot ID dạng Tên#TAG. Tên đầu tiên hiển thị trên BXH.</p>
+          </div>
+          <p id="player-editor-error" class="form-error" role="alert"></p>
+        </div>
+        <footer class="profile-editor-actions">
+          <button type="submit" class="button">Lưu hồ sơ</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>
