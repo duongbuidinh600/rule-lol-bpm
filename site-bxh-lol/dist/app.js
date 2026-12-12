@@ -59,7 +59,7 @@ function formatName(name) {
 }
 
 function playerName(person, { note = "", useFirstAccount = false, showChampion = false, showLevel = false, awardKind = "", setupIcons = "" } = {}) {
-  const profile = window.bpmPlayers.find(person.name);
+  const profile = window.bpmPlayers.get(person.memberId) ?? window.bpmPlayers.find(person.name);
   const displayName = useFirstAccount ? profile?.accounts[0] ?? person.name : person.name;
   const { main, tag } = formatName(displayName);
   const pending = person.pending && !profile;
@@ -141,15 +141,15 @@ function rankingRows(rows, openingScores) {
       Bảng sẽ cập nhật sau khi trận đầu được ghi vào sổ.</div></td></tr>`;
   }
   return rows.map(p => {
-    const opening = openingScores.get(p.id) ?? 0;
+    const opening = number(p.score) ? openingScores.get(p.id) ?? 0 : null;
     const change = sessionChange(p.score, opening);
     const rankClass = ["", "first", "second", "third"][p.rank] || "";
     const movement = number(p.delta) && p.delta !== 0
       ? `<span class="movement ${signClass(p.delta)}" aria-label="${p.delta > 0 ? "Tăng" : "Giảm"} ${Math.abs(p.delta)} hạng">${p.delta > 0 ? "+" : "−"}${Math.abs(p.delta)}</span>`
       : "";
     return `<tr>
-      <td class="place"><strong class="${rankClass}">${esc(p.rank)}</strong>${movement}</td>
-      <td class="name-cell">${playerName(p, { useFirstAccount: true })}</td>
+      <td class="place"><strong class="${rankClass}">${esc(p.rank ?? "—")}</strong>${movement}</td>
+      <td class="name-cell">${playerName(p, { useFirstAccount: true, note: p.rank == null ? "Chưa xếp hạng" : "" })}</td>
       <td class="n">${esc(p.games ?? "—")}</td>
       <td class="n opening-score">${points(opening)}</td>
       <td class="n ${signClass(change)}">${points(change)}</td>
@@ -161,7 +161,7 @@ function rankingRows(rows, openingScores) {
 function renderRanking() {
   const last = games.at(-1);
   const latestSnapshot = games.findLast(game => game.standings.length);
-  const standings = latestSnapshot?.standings || [];
+  const standings = window.bpmPlayers.ranking(latestSnapshot?.standings ?? []);
   const openingScores = openingScoresFor(latestSnapshot?.date);
   content.innerHTML = `<section class="hero" aria-labelledby="page-title">
     <div class="eyebrow">Custom 5v5</div>
@@ -592,7 +592,7 @@ function render({ focus = false } = {}) {
     else tab.removeAttribute("aria-current");
   }
   if (route.view === "history") renderHistory(route.date);
-  else if (route.view === "teams") content.innerHTML = '<section class="section-top"><h1 id="page-title" tabindex="-1">Chia team</h1></section><p class="panel empty">Tính năng đang được phát triển.</p>';
+  else if (route.view === "teams") teamDay.render(content, games, window.bpmPlayers);
   else if (route.view === "ranking") renderRanking();
   else if (route.view === "players") content.innerHTML = window.bpmPlayers.render();
   else {
@@ -724,6 +724,7 @@ document.addEventListener("click", event => {
 });
 window.addEventListener("hashchange", renderNavigation);
 window.addEventListener("popstate", renderNavigation);
+teamDay.initializeAdmin();
 render();
 window.bpmPlayers.load(render);
 developmentDialog.showModal();

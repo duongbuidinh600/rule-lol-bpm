@@ -1,5 +1,5 @@
 {
-  "revision": 15,
+  "revision": 26,
   "members": [
     {
       "id": "cad80700-5391-56f3-8e38-3e7a7a917552",
@@ -25,7 +25,8 @@
         "TOP",
         "SUPPORT"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 9
     },
     {
       "id": "a0db6b27-1c87-5ed5-a5c9-262120f68cde",
@@ -52,7 +53,8 @@
         "MID",
         "SUPPORT"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 7
     },
     {
       "id": "0c709e41-55d3-5e75-aebf-57747b783199",
@@ -138,7 +140,8 @@
         "Ngu nhưng cute#vn2"
       ],
       "roles": [],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 9
     },
     {
       "id": "manual-le-phu-tan-moriaty",
@@ -151,7 +154,8 @@
       "roles": [
         "ADC"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 5
     },
     {
       "id": "7de00315-9618-5e53-afad-4cc0aa4f4702",
@@ -162,7 +166,8 @@
         "soutakun71997#vn2"
       ],
       "roles": [],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 10
     },
     {
       "id": "manual-nguyen-dinh-vuong-mr-ryze-0505",
@@ -175,7 +180,8 @@
       "roles": [
         "MID"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 8
     },
     {
       "id": "069da1e8-b75f-5aef-905b-7ccadae412b1",
@@ -189,7 +195,8 @@
         "MID",
         "TOP"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 5
     },
     {
       "id": "manual-nguyen-duc-anh",
@@ -211,7 +218,8 @@
       "roles": [
         "SUPPORT"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 10
     },
     {
       "id": "b32bf910-4c2c-5cc8-840a-45cb584471a9",
@@ -223,7 +231,8 @@
         "SUPPORT",
         "TOP"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 8
     },
     {
       "id": "86508747-49f4-5b00-82e4-6ed658f02c77",
@@ -250,7 +259,8 @@
       "roles": [
         "SUPPORT"
       ],
-      "archived": false
+      "archived": false,
+      "estimatedRank": 6
     },
     {
       "id": "82ccf9ad-5ae3-5446-b38b-826148683dd4",
@@ -270,7 +280,7 @@
       "id": "a19e5670-a44e-5207-8a5a-4f07e2e09217",
       "name": "Hải",
       "sourceName": "penaldo#haild",
-      "tag": "",
+      "tag": "haild",
       "accounts": [
         "penaldo#haild"
       ],

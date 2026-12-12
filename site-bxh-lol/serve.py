@@ -1,19 +1,31 @@
-"""Serve the local preview and save player assignments to its roster file."""
+"""Serve the local preview, player profiles and confirmed daily lineups."""
 
 import argparse
+import hmac
 import json
 import os
 import re
+import secrets
 import tempfile
 import threading
+import time
 import unicodedata
+from datetime import date, datetime
+from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
 
 
 DIST = Path(__file__).resolve().parent / "dist"
 ROSTER = DIST / "players.json"
+LOCAL_DATA = DIST.parent / ".local"
+LINEUPS = LOCAL_DATA / "lineups.json"
+ADMIN_PASSWORD = LOCAL_DATA / "admin-password.txt"
+ADMIN_COOKIE = "bpm_admin"
+ADMIN_SESSION_SECONDS = 8 * 60 * 60
+TEAM_TIME_ZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 LOCK = threading.Lock()
 MATCH_PATH = re.compile(r"/tran/[^/]+(?:/(?:tong-quan|thong-ke))?/?")
 
@@ -34,6 +46,9 @@ def edit(roster, request):
     tag, accounts = request.get("tag"), request.get("accounts")
     if not isinstance(tag, str) or not isinstance(accounts, list):
         raise ValueError("Dữ liệu tag hoặc Riot ID chưa hợp lệ.")
+    estimated_rank = request.get("estimatedRank")
+    if estimated_rank is not None and (type(estimated_rank) is not int or not 1 <= estimated_rank <= 2**53 - 1):
+        raise ValueError("Hạng dự kiến phải là số nguyên dương.")
     tag = tag.strip().removeprefix("#").strip()
     if len(tag) > 32 or any(not c.isprintable() for c in tag):
         raise ValueError("Tag dùng tối đa 32 ký tự hiển thị.")
@@ -63,20 +78,61 @@ def edit(roster, request):
         if key(removed) not in account_keys:
             pending[key(removed)] = removed
     member["tag"], member["accounts"] = tag, accounts
+    if "estimatedRank" in request:
+        if estimated_rank is None:
+            member.pop("estimatedRank", None)
+        else:
+            member["estimatedRank"] = estimated_rank
     roster["unassigned"] = list(pending.values())
     roster["revision"] += 1
     return roster
 
 
-def save_roster(data):
-    fd, pathname = tempfile.mkstemp(prefix=".players-", dir=DIST, text=True)
+def save_json(path, data):
+    fd, pathname = tempfile.mkstemp(prefix=f".{path.stem}-", dir=path.parent, text=True)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=2)
             file.write("\n")
-        os.replace(pathname, ROSTER)
+        os.replace(pathname, path)
     finally:
         Path(pathname).unlink(missing_ok=True)
+
+
+def load_admin_password():
+    LOCAL_DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        with os.fdopen(os.open(ADMIN_PASSWORD, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as file:
+            file.write(secrets.token_urlsafe(24) + "\n")
+    except FileExistsError:
+        pass
+    return ADMIN_PASSWORD.read_text(encoding="utf-8").strip()
+
+
+def today_key():
+    return datetime.now(TEAM_TIME_ZONE).date().isoformat()
+
+
+def load_lineups():
+    try:
+        return json.loads(LINEUPS.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def lineup_from_request(request, roster):
+    blue, red = request.get("blue"), request.get("red")
+    if not all(isinstance(team, list) and len(team) == 5 for team in (blue, red)):
+        raise ValueError("Mỗi đội cần đúng 5 người.")
+    ids = blue + red
+    members = {member["id"]: member["name"] for member in roster["members"] if not member["archived"]}
+    if not all(isinstance(player_id, str) and player_id in members for player_id in ids) or len(set(ids)) != 10:
+        raise ValueError("Cần 10 thành viên khác nhau trong danh sách hiện tại.")
+    return {
+        "blue": [members[player_id] for player_id in blue],
+        "red": [members[player_id] for player_id in red],
+        "memberIds": ids,
+    }
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -92,40 +148,145 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def send_json(self, code, value):
+    def send_json(self, code, value, *, cookie=None):
         body = json.dumps(value, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        if cookie is not None:
+            self.send_header("Set-Cookie", cookie)
         self.end_headers()
         self.wfile.write(body)
 
-    def do_PUT(self):
-        if self.path != "/api/players":
-            self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
-            return
+    def is_local_write(self):
         port = self.server.server_port
         allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
         host = self.headers.get("Host")
-        if host not in allowed or self.headers.get("Origin") != f"http://{host}":
-            self.send_json(403, {"error": "Mở bản xem trước nội bộ để lưu thay đổi."})
+        return host in allowed and self.headers.get("Origin") == f"http://{host}"
+
+    def read_json(self):
+        size = int(self.headers.get("Content-Length", "0"))
+        if not 0 < size <= 8192:
+            raise ValueError("Kích thước dữ liệu chưa hợp lệ.")
+        try:
+            request = json.loads(self.rfile.read(size))
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ValueError("Dữ liệu gửi lên chưa hợp lệ.") from error
+        if not isinstance(request, dict):
+            raise ValueError("Dữ liệu gửi lên chưa hợp lệ.")
+        return request
+
+    def admin_token(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get(ADMIN_COOKIE)
+            return cookie.value if cookie else ""
+        except CookieError:
+            return ""
+
+    def is_admin(self):
+        with LOCK:
+            return self.server.admin_sessions.get(self.admin_token(), 0) > time.monotonic()
+
+    def do_GET(self):
+        parsed = urlsplit(self.path)
+        if parsed.path == "/api/admin/session":
+            self.send_json(200, {"admin": self.is_admin()})
+        elif parsed.path == "/api/team-lineups":
+            today = today_key()
+            day = parse_qs(parsed.query).get("date", [today])[0]
+            try:
+                if date.fromisoformat(day).isoformat() != day:
+                    raise ValueError
+            except ValueError:
+                self.send_json(400, {"error": "Ngày thi đấu chưa hợp lệ."})
+                return
+            try:
+                self.send_json(200, {"today": today, "date": day, "lineup": load_lineups().get(day)})
+            except (OSError, ValueError):
+                self.send_json(500, {"error": "Chưa tải được đội hình."})
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        if self.path != "/api/admin/session":
+            self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
+            return
+        if not self.is_local_write():
+            self.send_json(403, {"error": "Đăng nhập qua bản nội bộ."})
             return
         if self.headers.get_content_type() != "application/json":
             self.send_json(415, {"error": "Dữ liệu gửi lên phải là JSON."})
             return
         try:
-            size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 8192:
-                raise ValueError("Kích thước dữ liệu chưa hợp lệ.")
-            try:
-                request = json.loads(self.rfile.read(size))
-            except (json.JSONDecodeError, UnicodeDecodeError) as error:
-                raise ValueError("Dữ liệu chỉnh sửa chưa hợp lệ.") from error
+            password = self.read_json().get("password")
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+            return
+        if not isinstance(password, str) or not hmac.compare_digest(password.encode("utf-8", "replace"), self.server.admin_password.encode()):
+            self.send_json(401, {"error": "Mật khẩu quản trị không đúng."})
+            return
+        token = secrets.token_urlsafe(32)
+        now = time.monotonic()
+        with LOCK:
+            sessions = self.server.admin_sessions
+            self.server.admin_sessions = {key: end for key, end in sessions.items() if end > now}
+            self.server.admin_sessions[token] = now + ADMIN_SESSION_SECONDS
+        self.send_json(200, {"admin": True}, cookie=f"{ADMIN_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={ADMIN_SESSION_SECONDS}")
+
+    def do_DELETE(self):
+        if self.path != "/api/admin/session":
+            self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
+            return
+        if not self.is_local_write():
+            self.send_json(403, {"error": "Đăng xuất qua bản nội bộ."})
+            return
+        with LOCK:
+            self.server.admin_sessions.pop(self.admin_token(), None)
+        self.send_json(200, {"admin": False}, cookie=f"{ADMIN_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")
+
+    def save_lineup(self, request):
+        day = today_key()
+        revision = request.get("revision")
+        if request.get("date") != day or type(revision) is not int or revision < 0:
+            raise ValueError("Ngày thi đấu đã đổi. Hãy tải lại trang để chốt đội hình hôm nay.")
+        with LOCK:
+            lineups = load_lineups()
+            current = lineups.get(day)
+            if (current["revision"] if current else 0) == revision:
+                roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+                lineup = {**lineup_from_request(request, roster), "revision": revision + 1}
+                lineups[day] = lineup
+                save_json(LINEUPS, lineups)
+            else:
+                lineup = None
+        if lineup is None:
+            self.send_json(409, {"error": "Đội hình đã thay đổi. Hãy xem bản đã chốt trước khi cập nhật."})
+        else:
+            self.send_json(200, {"date": day, "lineup": lineup})
+
+    def do_PUT(self):
+        if self.path not in ("/api/players", "/api/team-lineups"):
+            self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
+            return
+        if not self.is_local_write():
+            self.send_json(403, {"error": "Mở bản xem trước nội bộ để lưu thay đổi."})
+            return
+        if self.path == "/api/team-lineups" and not self.is_admin():
+            self.send_json(403, {"error": "Chỉ quản trị viên được chốt đội hình."})
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.send_json(415, {"error": "Dữ liệu gửi lên phải là JSON."})
+            return
+        try:
+            request = self.read_json()
+            if self.path == "/api/team-lineups":
+                self.save_lineup(request)
+                return
             with LOCK:
                 roster = json.loads(ROSTER.read_text(encoding="utf-8"))
                 updated = edit(roster, request)
                 if updated is not None:
-                    save_roster(updated)
+                    save_json(ROSTER, updated)
             if updated is None:
                 self.send_json(409, {"error": "Danh sách vừa thay đổi. Hãy mở lại hồ sơ trước khi lưu.", "roster": roster})
                 return
@@ -133,7 +294,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(400, {"error": str(error)})
             return
         except OSError:
-            self.send_json(500, {"error": "Không lưu được danh sách vào file dự án."})
+            self.send_json(500, {"error": "Chưa lưu được dữ liệu. Hãy thử lại."})
             return
         self.send_json(200, updated)
 
@@ -143,5 +304,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        server.admin_password = load_admin_password()
+        server.admin_sessions = {}
         print(f"BPM LoL · http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()

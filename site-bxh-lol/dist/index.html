@@ -13,6 +13,8 @@
     <script defer src="history-data.js"></script>
     <script defer src="rune-data.js"></script>
     <script defer src="players.js"></script>
+    <script defer src="team-builder.js"></script>
+    <script defer src="team-day.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -28,7 +30,19 @@
           <a href="#lich-su" data-section="history">Lịch sử trận</a>
           <a href="#chia-team" data-section="teams">Chia team</a>
         </nav>
-        <button type="button" class="quiet-button rule-trigger" id="open-rules"><span class="icon-book" aria-hidden="true"></span>Luật tính điểm</button>
+        <div class="site-nav-actions">
+          <button type="button" class="quiet-button" id="open-rules"><span class="icon-book" aria-hidden="true"></span>Luật tính điểm</button>
+          <button type="button" class="icon-control" data-team-login aria-label="Đăng nhập quản trị" title="Đăng nhập quản trị" aria-haspopup="dialog" aria-controls="team-login-dialog" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M4 12h11m-4-4 4 4-4 4"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-control" data-team-logout aria-label="Đăng xuất quản trị" title="Đăng xuất quản trị" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4m0-8h10m-4-4 4 4-4 4"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <main class="shell" id="content"></main>
@@ -59,6 +73,17 @@
         <a class="quiet-button" href="assets/lich-su-bang-xep-hang-lol.md" download>Tải sổ trận Markdown</a>
       </div>
     </dialog>
+    <dialog id="team-login-dialog" class="team-login-dialog" aria-labelledby="team-login-title">
+      <div class="dialog-top">
+        <h2 id="team-login-title">Đăng nhập quản trị</h2>
+        <form method="dialog"><button class="quiet-button close-button" aria-label="Đóng">×</button></form>
+      </div>
+      <form class="team-login-form">
+        <label>Mật khẩu quản trị <input name="password" type="password" autocomplete="current-password" required autofocus></label>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="button">Đăng nhập</button>
+      </form>
+    </dialog>
     <dialog id="player-editor" class="profile-editor" aria-label="Chỉnh hồ sơ">
       <header class="profile-editor-header">
         <span id="player-editor-avatar" class="avatar" aria-hidden="true"></span>
@@ -66,6 +91,10 @@
       </header>
       <form id="player-editor-form" class="player-editor-form">
         <div class="profile-editor-fields">
+          <div id="player-estimated-rank" hidden>
+            <label>Hạng dự kiến <input name="estimatedRank" type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" aria-describedby="player-estimated-rank-help"></label>
+            <p id="player-estimated-rank-help">Chỉ dùng để chia đội. Có thể để trống.</p>
+          </div>
           <label>Tag trong nhóm
             <span class="player-tag-field"><span aria-hidden="true">#</span><input name="tag" maxlength="33" autocomplete="off"></span>
           </label>

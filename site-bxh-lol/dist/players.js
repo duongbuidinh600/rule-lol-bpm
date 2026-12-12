@@ -25,6 +25,26 @@ window.bpmPlayers = (() => {
     return active().find(member => [member.name, member.sourceName].some(value => identity(value) === id));
   }
 
+  const memberForEntry = entry => player(entry.id) ?? find(entry.name);
+
+  function ranking(standings, { includeEstimates = false } = {}) {
+    const confirmedMembers = new Set();
+    const rows = standings.map(entry => {
+      const member = memberForEntry(entry);
+      if (member) confirmedMembers.add(member.id);
+      return { ...entry, memberId: member?.id };
+    });
+    for (const member of active()) {
+      if (confirmedMembers.has(member.id)) continue;
+      const rank = includeEstimates && Number.isSafeInteger(member.estimatedRank) && member.estimatedRank > 0
+        ? member.estimatedRank : null;
+      rows.push({ id: member.id, memberId: member.id, name: member.name, rank, estimated: rank != null, games: 0 });
+    }
+    return rows.sort((left, right) => (left.rank ?? Infinity) - (right.rank ?? Infinity)
+      || Number(!!left.estimated) - Number(!!right.estimated)
+      || (left.estimated || left.rank == null ? left.name.localeCompare(right.name, "vi") : 0));
+  }
+
   function renderCards() {
     return active().map(member => {
       const nameId = `member-name-${escape(member.id)}`;
@@ -101,14 +121,20 @@ window.bpmPlayers = (() => {
     document.querySelector("#player-editor-name").textContent = editing.name;
     form.elements.namedItem("tag").value = editing.tag;
     form.elements.namedItem("accounts").value = editing.accounts.join("\n");
+    const standings = window.BPM_HISTORY?.findLast(game => game.standings.length)?.standings ?? [];
+    const hasConfirmedRank = standings.some(entry => memberForEntry(entry)?.id === id);
+    const estimatedRank = form.elements.namedItem("estimatedRank");
+    estimatedRank.value = editing.estimatedRank ?? "";
+    estimatedRank.disabled = hasConfirmedRank;
+    document.querySelector("#player-estimated-rank").hidden = hasConfirmedRank;
     dialog.showModal();
   }
 
-  async function save(member, tag, accounts, revision = roster.revision) {
+  async function save(member, tag, accounts, { revision = roster.revision, estimatedRank } = {}) {
     const response = await fetch("/api/players", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: member.id, revision, tag, accounts })
+      body: JSON.stringify({ id: member.id, revision, tag, accounts, estimatedRank })
     });
     if (response.status === 405 || response.status === 501 || response.status === 404) {
       throw new Error("Bản đang mở chỉ xem được. Mở bản xem trước nội bộ để lưu chỉnh sửa.");
@@ -127,11 +153,15 @@ window.bpmPlayers = (() => {
     const member = editing;
     if (!member) return;
     const button = form.querySelector('button[type="submit"]');
+    const estimatedRank = form.elements.namedItem("estimatedRank");
     button.disabled = true;
     formError.textContent = "";
     try {
       await save(member, form.elements.namedItem("tag").value,
-        form.elements.namedItem("accounts").value.split(/\r?\n/).map(account => account.trim()).filter(Boolean), editingRevision);
+        form.elements.namedItem("accounts").value.split(/\r?\n/).map(account => account.trim()).filter(Boolean), {
+          revision: editingRevision,
+          estimatedRank: estimatedRank.disabled ? undefined : estimatedRank.value === "" ? null : estimatedRank.valueAsNumber
+        });
       dialog.close();
       rerender();
       document.querySelector(`[data-edit-player="${CSS.escape(member.id)}"]`)?.focus();
@@ -183,5 +213,6 @@ window.bpmPlayers = (() => {
     }
   });
 
-  return { render, find, load, count: () => roster ? active().length : null };
+  const list = () => roster || loadError ? active() : null;
+  return { render, find, load, list, ranking, get: player, count: () => list()?.length ?? null };
 })();
