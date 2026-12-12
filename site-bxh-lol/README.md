@@ -1,13 +1,29 @@
 # BPM LoL · Bản xem trước
 
-Mở trang qua máy chủ xem trước ở thư mục này.
+## Làm tiếp trên PC
+
+Cài Git, Python 3.9 trở lên và Node.js. Từ PowerShell, clone repo và chạy máy chủ nội bộ.
+
+```powershell
+git clone https://github.com/duyhai59/rule-lol-bpm.git
+cd rule-lol-bpm/site-bxh-lol
+python -m pip install tzdata
+python serve.py
+```
+
+Mở [bản xem trước website](http://127.0.0.1:8765/). Trong tab **Chia team**, đăng nhập quản trị với mật khẩu được tạo trong `.local/admin-password.txt` ở lần chạy đầu trên PC. Đội hình đã xuất có sẵn trong [dist/team-lineup.json](dist/team-lineup.json). Các lần chỉnh tiếp trên PC lưu vào `.local/lineups.json`.
+
+## Cập nhật Sites
+
+Sau khi chốt đội hình, chạy `python serve.py --export-lineup` trong thư mục `site-bxh-lol` để cập nhật file cho khách xem. Trong workspace Sites cũ, đồng bộ `dist/` và `.openai/hosting.json` vào Site **BPM LoL** hiện có rồi deploy. Kiểm tra [tab Chia team trên tên miền cũ](https://bpm-lol-custom.nguy-n-kh-nh-8864.chatgpt.site/#chia-team) trong cửa sổ ẩn danh.
+
+## Bảng xếp hạng và lịch sử
 
 ```sh
 node sync-history.mjs
-python3 serve.py
 ```
 
-Mở [bản xem trước website](http://127.0.0.1:8765/). Bảng hiện hành và lịch sử lấy từ [sổ Markdown](../lich-su-bang-xep-hang-lol.md). Buổi đầu ngày 10/12/2026 bắt đầu từ 0,00 và cộng điểm đã chốt của hai trận.
+Bảng hiện hành và lịch sử lấy từ [sổ Markdown](../lich-su-bang-xep-hang-lol.md). Buổi đầu ngày 10/12/2026 bắt đầu từ 0,00 và cộng điểm đã chốt của hai trận.
 
 Khi sổ thay đổi, chạy lại `node sync-history.mjs` rồi tải lại trang. Ghi trận theo mẫu trong sổ và dùng mã trận duy nhất. Script lấy bảng sau từng trận theo thứ tự các mục trong sổ. Có thể bổ sung `**MVP** — …` và `**ACE** — …` nếu muốn hiện hai danh hiệu trong trang chi tiết.
 

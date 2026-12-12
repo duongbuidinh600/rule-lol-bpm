@@ -1,6 +1,7 @@
 const teamDay = (() => {
   const lineupsApi = "/api/team-lineups";
   const sessionApi = "/api/admin/session";
+  const isLocal = ["127.0.0.1", "localhost"].includes(location.hostname);
   let admin = false;
   let onAdminChange = () => {};
   const vietnamDate = new Intl.DateTimeFormat("en", {
@@ -27,7 +28,7 @@ const teamDay = (() => {
   }
 
   function initializeAdmin() {
-    if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
+    if (!isLocal) return;
     const login = document.querySelector("[data-team-login]");
     const logout = document.querySelector("[data-team-logout]");
     const dialog = document.querySelector("#team-login-dialog");
@@ -167,9 +168,10 @@ const teamDay = (() => {
       result.innerHTML = '<p class="empty" role="status">Đang tải đội hình…</p>';
       updateActions();
       try {
-        const data = await request(lineupsApi);
+        const data = await request(isLocal ? lineupsApi : "/team-lineup.json");
         if (!view.isConnected || id !== loadId) return;
-        showLineup(data);
+        const today = todayKey();
+        showLineup(isLocal || data.date === today ? data : { date: today, lineup: null });
       } catch (error) {
         if (view.isConnected && id === loadId) result.innerHTML = `<p class="empty" role="status">${esc(error.message)}</p>`;
       }

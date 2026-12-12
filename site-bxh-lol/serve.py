@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 DIST = Path(__file__).resolve().parent / "dist"
 ROSTER = DIST / "players.json"
+PUBLISHED_LINEUP = DIST / "team-lineup.json"
 LOCAL_DATA = DIST.parent / ".local"
 LINEUPS = LOCAL_DATA / "lineups.json"
 ADMIN_PASSWORD = LOCAL_DATA / "admin-password.txt"
@@ -114,10 +115,17 @@ def today_key():
 
 
 def load_lineups():
+    lineups = {}
     try:
-        return json.loads(LINEUPS.read_text(encoding="utf-8"))
+        published = json.loads(PUBLISHED_LINEUP.read_text(encoding="utf-8"))
+        lineups[published["date"]] = {"revision": 0, **published["lineup"]}
     except FileNotFoundError:
-        return {}
+        pass
+    try:
+        lineups.update(json.loads(LINEUPS.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        pass
+    return lineups
 
 
 def lineup_from_request(request, roster):
@@ -302,7 +310,16 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--export-lineup", action="store_true", help="Xuất đội hình hôm nay để deploy lên Sites.")
     args = parser.parse_args()
+    if args.export_lineup:
+        day = today_key()
+        lineup = load_lineups().get(day)
+        if lineup is None:
+            parser.error("Chưa có đội hình đã chốt hôm nay.")
+        save_json(PUBLISHED_LINEUP, {"date": day, "lineup": lineup})
+        print(f"Đã xuất đội hình ngày {day} vào {PUBLISHED_LINEUP}")
+        raise SystemExit(0)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.admin_password = load_admin_password()
         server.admin_sessions = {}
