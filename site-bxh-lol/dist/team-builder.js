@@ -10,6 +10,25 @@ const teamBuilder = (() => {
   const copyIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 4H6a2 2 0 0 0-2 2v9"/>
   </svg>`;
+  const rulesButton = `<button type="button" class="icon-control" data-team-rules aria-label="Luật chia đội" title="Luật chia đội" aria-haspopup="dialog" aria-controls="team-rules">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5m0-8h.01"/>
+    </svg>
+  </button>`;
+  const rulesDialog = `<dialog id="team-rules" aria-labelledby="team-rules-title">
+    <div class="dialog-top">
+      <h2 id="team-rules-title">Luật chia đội</h2>
+      <form method="dialog"><button class="quiet-button close-button" aria-label="Đóng">×</button></form>
+    </div>
+    <p>10 người đã chọn được xếp theo hạng từ cao xuống thấp và nhận suất từ 1 đến 10.</p>
+    <ul class="rules-summary">
+      <li><strong>Đội Xanh</strong> lấy suất ${blueSlots.join(" · ")}.</li>
+      <li><strong>Đội Đỏ</strong> lấy suất ${redSlots.join(" · ")}.</li>
+      <li>Nếu trùng hạng, hạng đã chốt đứng trước hạng dự kiến. Người cùng hạng đã chốt giữ thứ tự trên BXH. Người cùng hạng dự kiến xếp theo tên.</li>
+      <li>Người chưa có hạng đứng cuối, theo thứ tự tên.</li>
+    </ul>
+  </dialog>`;
   let proposal = readProposal();
 
   function readProposal() {
@@ -56,9 +75,9 @@ const teamBuilder = (() => {
       </table>`;
   }
 
-  function orderMarkup(players) {
+  function orderMarkup(players, rankHeading = "Hạng") {
     return `<table class="team-result-table team-order-table">
-      <thead><tr><th scope="col">Suất</th><th scope="col">Thành viên</th><th scope="col">Hạng</th><th scope="col">Đội</th></tr></thead>
+      <thead><tr><th scope="col">Suất</th><th scope="col">Thành viên</th><th scope="col">${rankHeading}</th><th scope="col">Đội</th></tr></thead>
       <tbody>${players.map((player, index) => {
         const slot = index + 1;
         const blue = blueSlots.includes(slot);
@@ -66,6 +85,13 @@ const teamBuilder = (() => {
           <td class="${blue ? "team-result-blue" : "team-result-red"}">${blue ? "Xanh" : "Đỏ"}</td></tr>`;
       }).join("")}</tbody>
     </table>`;
+  }
+
+  function orderDetails(markup = "") {
+    return `<details class="team-order">
+      <summary>Xem thứ tự 10 người đã chọn</summary>
+      <div class="team-order-content">${markup}</div>
+    </details>`;
   }
 
   function clipboardTable(rows) {
@@ -95,8 +121,26 @@ const teamBuilder = (() => {
     await clipboard.writeText(table.text);
   }
 
-  function publishedRows({ blue, red }) {
-    return blue.map((name, index) => [{ name }, { name: red[index] }]);
+  function publishedRows({ blue, red, memberIds = [] }) {
+    return blue.map((name, index) => [
+      { name, slot: blueSlots[index], id: memberIds[index] },
+      { name: red[index], slot: redSlots[index], id: memberIds[blueSlots.length + index] }
+    ]);
+  }
+
+  function ranking(history, profiles) {
+    const standings = history.findLast(game => game.standings.length)?.standings ?? [];
+    return profiles.ranking(standings, { includeEstimates: true });
+  }
+
+  function publishedMarkup(lineup, history, profiles) {
+    const rows = publishedRows(lineup);
+    const ranks = new Map(ranking(history, profiles).filter(row => row.memberId).map(row => [row.memberId, row]));
+    const players = rows.flat().sort((left, right) => left.slot - right.slot).map(({ name, id }) => ({
+      ...ranks.get(id ?? profiles.find(name)?.id),
+      name
+    }));
+    return resultMarkup(rows, false) + orderDetails(orderMarkup(players, "Hạng hiện tại"));
   }
 
   function hasProposal(date, revision) {
@@ -110,9 +154,8 @@ const teamBuilder = (() => {
       return;
     }
 
-    const standings = history.findLast(game => game.standings.length)?.standings ?? [];
     const rosterById = new Map();
-    for (const row of profiles.ranking(standings, { includeEstimates: true })) {
+    for (const row of ranking(history, profiles)) {
       const member = profiles.get(row.memberId);
       if (member && !rosterById.has(member.id)) {
         rosterById.set(member.id, { id: member.id, name: member.name, tag: member.tag, rank: row.rank, estimated: row.estimated });
@@ -162,12 +205,7 @@ const teamBuilder = (() => {
             <span class="team-published-badge">Đã chốt</span>
           </div>
           <div class="team-result-tools">
-            <button type="button" class="icon-control" data-team-rules aria-label="Luật chia đội" title="Luật chia đội" aria-haspopup="dialog" aria-controls="team-rules">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 11v5m0-8h.01"/>
-              </svg>
-            </button>
+            ${rulesButton}
             <div class="team-copy-control">
               <button type="button" class="icon-control" data-copy-teams aria-label="Sao chép đội hình" title="Sao chép đội hình">
                 ${copyIcon}
@@ -179,23 +217,7 @@ const teamBuilder = (() => {
         <div class="team-result-content"></div>
         <p class="team-copy-status" role="status"></p>
         <textarea class="team-copy-text" aria-label="Đội hình để sao chép" readonly hidden></textarea>
-        <details class="team-order">
-          <summary>Xem thứ tự 10 người đã chọn</summary>
-          <div class="team-order-content"></div>
-        </details>
-        <dialog id="team-rules" aria-labelledby="team-rules-title">
-          <div class="dialog-top">
-            <h2 id="team-rules-title">Luật chia đội</h2>
-            <form method="dialog"><button class="quiet-button close-button" aria-label="Đóng">×</button></form>
-          </div>
-          <p>10 người đã chọn được xếp theo hạng từ cao xuống thấp và nhận suất từ 1 đến 10.</p>
-          <ul class="rules-summary">
-            <li><strong>Đội Xanh</strong> lấy suất ${blueSlots.join(" · ")}.</li>
-            <li><strong>Đội Đỏ</strong> lấy suất ${redSlots.join(" · ")}.</li>
-            <li>Nếu trùng hạng, hạng đã chốt đứng trước hạng dự kiến. Người cùng hạng đã chốt giữ thứ tự trên BXH. Người cùng hạng dự kiến xếp theo tên.</li>
-            <li>Người chưa có hạng đứng cuối, theo thứ tự tên.</li>
-          </ul>
-        </dialog>
+        ${orderDetails()}
       </section>
     </div>`;
 
@@ -211,8 +233,6 @@ const teamBuilder = (() => {
     const result = resultsPanel.querySelector(".team-result-content");
     const order = resultsPanel.querySelector(".team-order-content");
     const back = resultsPanel.querySelector("[data-back-to-members]");
-    const rules = resultsPanel.querySelector("#team-rules");
-    resultsPanel.querySelector("[data-team-rules]").addEventListener("click", () => rules.showModal());
     const copy = content.querySelector("[data-copy-teams]");
     const copyConfirmation = content.querySelector(".team-copy-confirmation");
     const copyStatus = content.querySelector(".team-copy-status");
@@ -330,8 +350,10 @@ const teamBuilder = (() => {
     render,
     backIcon,
     copyIcon,
+    rulesButton,
+    rulesDialog,
     hasProposal,
-    publishedMarkup: lineup => resultMarkup(publishedRows(lineup), false),
+    publishedMarkup,
     copyPublished: lineup => writeClipboard(clipboardTable(publishedRows(lineup)))
   };
 })();

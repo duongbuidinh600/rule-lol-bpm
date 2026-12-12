@@ -91,6 +91,7 @@ const teamDay = (() => {
           </div>
           <div class="team-day-actions">
             <button type="button" class="button" data-team-edit hidden>Chia đội hôm nay</button>
+            ${teamBuilder.rulesButton}
             <div class="team-copy-control" hidden>
               <button type="button" class="icon-control" data-copy-published aria-label="Sao chép đội hình" title="Sao chép đội hình">${teamBuilder.copyIcon}</button>
               <span class="team-copy-confirmation" role="status"></span>
@@ -102,6 +103,7 @@ const teamDay = (() => {
       <section class="team-day-editor" hidden>
         <div class="team-editor-content"></div>
       </section>
+      ${teamBuilder.rulesDialog}
     </div>`;
 
     const view = content.querySelector(".team-day");
@@ -116,6 +118,7 @@ const teamDay = (() => {
     const status = copyControl.querySelector(".team-copy-confirmation");
     const edit = view.querySelector("[data-team-edit]");
     const closeEditor = view.querySelector("[data-close-team-editor]");
+    const rules = view.querySelector("#team-rules");
     let shown;
     let loadId = 0;
     let copyTimer;
@@ -150,7 +153,7 @@ const teamDay = (() => {
       badge.hidden = !data.lineup;
       copyControl.hidden = !data.lineup;
       clearCopyStatus();
-      result.innerHTML = data.lineup ? teamBuilder.publishedMarkup(data.lineup)
+      result.innerHTML = data.lineup ? teamBuilder.publishedMarkup(data.lineup, history, profiles)
         : '<p class="empty" role="status">Chưa có đội hình hôm nay.</p>';
       updateActions();
     }
@@ -196,6 +199,9 @@ const teamDay = (() => {
       if (!restoreResult) dateHeading.focus();
     }
 
+    view.addEventListener("click", event => {
+      if (event.target.closest("[data-team-rules]")) rules.showModal();
+    });
     edit.addEventListener("click", () => openEditor());
     closeEditor.addEventListener("click", () => {
       setEditorVisible(false);
