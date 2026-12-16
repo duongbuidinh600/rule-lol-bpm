@@ -3,7 +3,7 @@ window.bpmPlayers = (() => {
   const form = document.querySelector("#player-editor-form");
   const formError = document.querySelector("#player-editor-error");
   const status = document.querySelector("#player-save-status");
-  const canEdit = ["127.0.0.1", "localhost"].includes(location.hostname);
+  let canEdit = false;
   let roster;
   let rerender;
   let editing;
@@ -112,7 +112,15 @@ window.bpmPlayers = (() => {
     rerender();
   }
 
+  function setAdmin(admin) {
+    if (canEdit === admin) return;
+    canEdit = admin;
+    if (!admin && dialog.open) dialog.close();
+    if (content.querySelector(".directory-heading")) rerender?.();
+  }
+
   function openEditor(id) {
+    if (!canEdit) return;
     editing = player(id);
     if (!editing) return;
     editingRevision = roster.revision;
@@ -136,8 +144,13 @@ window.bpmPlayers = (() => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: member.id, revision, tag, accounts, estimatedRank })
     });
+    if (response.status === 401) {
+      teamDay.refreshAdmin();
+      window.alert("Phiên quản trị đã hết hạn. Hãy đăng nhập lại để chỉnh sửa hồ sơ.");
+      throw new Error("Phiên quản trị đã hết hạn.");
+    }
     if (response.status === 405 || response.status === 501 || response.status === 404) {
-      throw new Error("Bản đang mở chỉ xem được. Mở bản xem trước nội bộ để lưu chỉnh sửa.");
+      throw new Error("Chưa kết nối được dịch vụ lưu hồ sơ. Hãy tải lại trang.");
     }
     const payload = await response.json();
     if (!response.ok) {
@@ -194,7 +207,7 @@ window.bpmPlayers = (() => {
   });
   content.addEventListener("submit", async event => {
     const assignment = event.target.closest("form[data-assign-account]");
-    if (!assignment) return;
+    if (!assignment || !canEdit) return;
     event.preventDefault();
     const member = player(assignment.elements.namedItem("member").value);
     if (!member) return;
@@ -214,5 +227,5 @@ window.bpmPlayers = (() => {
   });
 
   const list = () => roster || loadError ? active() : null;
-  return { render, find, load, list, ranking, get: player, count: () => list()?.length ?? null };
+  return { render, find, load, setAdmin, list, ranking, get: player, count: () => list()?.length ?? null };
 })();

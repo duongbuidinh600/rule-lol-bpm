@@ -14,6 +14,7 @@
     <script defer src="rune-data.js"></script>
     <script defer src="players.js"></script>
     <script defer src="team-builder.js"></script>
+    <script defer src="team-fund.js"></script>
     <script defer src="team-day.js"></script>
     <script defer src="app.js"></script>
   </head>
@@ -65,8 +66,8 @@
       <ol class="rules-summary">
         <li><strong>Chấm theo vị trí.</strong> Mỗi người nhận hạng chữ từ D đến S+ dựa trên màn trình diễn.</li>
         <li><strong>Tính điểm trận.</strong> Hạng 1–3 bị trừ nhiều hơn khi đánh C hoặc D. Hạng 8–10 được thưởng thêm khi đạt A trở lên. Thắng cộng 0,25, thua trừ 0,25.</li>
-        <li><strong>Xét đối thủ.</strong> Khi cả hai đã có thứ hạng, chơi vượt kỳ vọng trước người cùng vị trí có thể được cộng thêm tối đa 0,40 điểm.</li>
-        <li><strong>Cập nhật bảng chung.</strong> Cộng tổng điểm các trận đã chốt trong buổi vào điểm BXH trước buổi. Buổi đầu bắt đầu từ 0,00. Ví dụ, đang có <strong>+0,77</strong> và buổi đó bị trừ <strong>1,50</strong> thì điểm BXH mới là <strong>−0,73</strong>.</li>
+        <li><strong>Đối đầu cùng vị trí.</strong> Cả buổi dùng chung điểm và thứ hạng trên BXH đầu buổi. Cách 0–2 hạng, điểm đối đầu tối đa ±0,40. Cách 3–4 hạng, người hạng cao được cộng tối đa 0,20. Từ 5 hạng, người hạng cao không được cộng đối đầu và có thể bị trừ tối đa 0,50 (5–7 hạng) hoặc 0,60 (từ 8 hạng). Người còn lại nhận điểm ngược dấu. Nếu một người chưa có hạng, cả hai nhận 0.</li>
+        <li><strong>Cập nhật bảng chung.</strong> Chỉ cập nhật BXH một lần vào cuối buổi bằng cách cộng tổng điểm các trận vào điểm đầu buổi. Buổi đầu bắt đầu từ 0,00. Ví dụ, đang có <strong>+0,77</strong> và buổi đó bị trừ <strong>1,50</strong> thì điểm BXH mới là <strong>−0,73</strong>.</li>
       </ol>
       <div class="document-links">
         <a class="button" href="assets/luat-cham-diem-lol.md" download>Tải luật chấm điểm</a>
@@ -83,6 +84,28 @@
         <p class="form-error" role="alert"></p>
         <button type="submit" class="button">Đăng nhập</button>
       </form>
+    </dialog>
+    <dialog id="fund-editor" class="profile-editor" aria-labelledby="fund-title">
+      <header><h2 id="fund-title">Quỹ team</h2><button type="button" class="icon-control" data-close aria-label="Đóng">×</button></header>
+      <div class="fund-total"><div>Số dư hiện tại<strong aria-live="polite"></strong></div>
+        <button type="button" class="button" hidden data-add>+ Ghi thu chi</button>
+        <button type="button" class="button" hidden data-retry>Thử lại</button>
+      </div>
+      <form class="player-editor-form" hidden>
+        <div class="profile-editor-fields">
+          <div class="fund-kinds">
+            <label><input type="radio" name="kind" value="income" checked>Thu</label>
+            <label><input type="radio" name="kind" value="expense">Chi</label>
+            <label><input type="radio" name="kind" value="balance">Đặt số dư</label>
+          </div>
+          <label><span data-amount>Số tiền (VNĐ)</span><input name="amount" inputmode="numeric" maxlength="21" required></label>
+          <label>Lý do<input name="reason" maxlength="200" required></label>
+          <div class="form-error" role="alert"></div>
+          <div class="fund-actions"><button type="button" class="button secondary" data-cancel>Hủy</button><button type="submit" class="button">Lưu</button></div>
+        </div>
+      </form>
+      <h3>Lịch sử thu chi</h3>
+      <ul class="fund-list"></ul>
     </dialog>
     <dialog id="player-editor" class="profile-editor" aria-label="Chỉnh hồ sơ">
       <header class="profile-editor-header">

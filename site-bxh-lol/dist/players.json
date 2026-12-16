@@ -1,5 +1,5 @@
 {
-  "revision": 26,
+  "revision": 27,
   "members": [
     {
       "id": "cad80700-5391-56f3-8e38-3e7a7a917552",
@@ -47,7 +47,8 @@
       "sourceName": "Dungpv5 (vdungx)",
       "tag": "dungpv",
       "accounts": [
-        "vdungx#4648"
+        "vdungx#4648",
+        "dangcapso1bpm#4648"
       ],
       "roles": [
         "MID",

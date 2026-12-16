@@ -1,9 +1,12 @@
 const teamBuilder = (() => {
   const selected = new Set();
-  const blueSlots = [1, 4, 6, 7, 10];
-  const redSlots = [2, 3, 5, 8, 9];
+  const blueSlots = [1, 3, 5, 8, 10];
+  const remainingSlots = blue => Array.from({ length: 10 }, (_, i) => i + 1).filter(slot => !blue.includes(slot));
+  const redSlots = remainingSlots(blueSlots);
+  // Older lineups stored the two teams without their original slot numbers.
+  const publishedSlots = lineup => lineup.blueSlots ?? [1, 4, 6, 7, 10];
   const required = blueSlots.length + redSlots.length;
-  const proposalKey = "bpm-team-proposal";
+  const proposalKey = `bpm-team-proposal:${blueSlots.join("-")}`;
   const backIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false">
     <path d="m12 6-6 6 6 6M6 12h12"/>
   </svg>`;
@@ -23,12 +26,19 @@ const teamBuilder = (() => {
     </div>
     <p>10 người đã chọn được xếp theo hạng từ cao xuống thấp và nhận suất từ 1 đến 10.</p>
     <ul class="rules-summary">
-      <li><strong>Đội Xanh</strong> lấy suất ${blueSlots.join(" · ")}.</li>
-      <li><strong>Đội Đỏ</strong> lấy suất ${redSlots.join(" · ")}.</li>
+      <li><strong>Đội Xanh</strong> lấy suất <span data-blue-slots>${blueSlots.join(" · ")}</span>.</li>
+      <li><strong>Đội Đỏ</strong> lấy suất <span data-red-slots>${redSlots.join(" · ")}</span>.</li>
       <li>Nếu trùng hạng, hạng đã chốt đứng trước hạng dự kiến. Người cùng hạng đã chốt giữ thứ tự trên BXH. Người cùng hạng dự kiến xếp theo tên.</li>
       <li>Người chưa có hạng đứng cuối, theo thứ tự tên.</li>
     </ul>
   </dialog>`;
+
+  function showRules(dialog, lineup) {
+    const blue = lineup ? publishedSlots(lineup) : blueSlots;
+    dialog.querySelector("[data-blue-slots]").textContent = blue.join(" · ");
+    dialog.querySelector("[data-red-slots]").textContent = remainingSlots(blue).join(" · ");
+    dialog.showModal();
+  }
   let proposal = readProposal();
 
   function readProposal() {
@@ -75,12 +85,12 @@ const teamBuilder = (() => {
       </table>`;
   }
 
-  function orderMarkup(players, rankHeading = "Hạng") {
+  function orderMarkup(players, rankHeading = "Hạng", blueOrder = blueSlots) {
     return `<table class="team-result-table team-order-table">
       <thead><tr><th scope="col">Suất</th><th scope="col">Thành viên</th><th scope="col">${rankHeading}</th><th scope="col">Đội</th></tr></thead>
       <tbody>${players.map((player, index) => {
         const slot = index + 1;
-        const blue = blueSlots.includes(slot);
+        const blue = blueOrder.includes(slot);
         return `<tr><th scope="row">${slot}</th><td>${esc(player.name)}</td><td>${rankLabel(player)}</td>
           <td class="${blue ? "team-result-blue" : "team-result-red"}">${blue ? "Xanh" : "Đỏ"}</td></tr>`;
       }).join("")}</tbody>
@@ -121,10 +131,13 @@ const teamBuilder = (() => {
     await clipboard.writeText(table.text);
   }
 
-  function publishedRows({ blue, red, memberIds = [] }) {
+  function publishedRows(lineup) {
+    const { blue, red, memberIds = [] } = lineup;
+    const blueOrder = publishedSlots(lineup);
+    const redOrder = remainingSlots(blueOrder);
     return blue.map((name, index) => [
-      { name, slot: blueSlots[index], id: memberIds[index] },
-      { name: red[index], slot: redSlots[index], id: memberIds[blueSlots.length + index] }
+      { name, slot: blueOrder[index], id: memberIds[index] },
+      { name: red[index], slot: redOrder[index], id: memberIds[blue.length + index] }
     ]);
   }
 
@@ -140,7 +153,7 @@ const teamBuilder = (() => {
       ...ranks.get(id ?? profiles.find(name)?.id),
       name
     }));
-    return resultMarkup(rows, false) + orderDetails(orderMarkup(players, "Hạng hiện tại"));
+    return resultMarkup(rows, false) + orderDetails(orderMarkup(players, "Hạng hiện tại", publishedSlots(lineup)));
   }
 
   function hasProposal(date, revision) {
@@ -297,7 +310,7 @@ const teamBuilder = (() => {
       saving = true;
       updateSelection();
       try {
-        const saved = await onConfirm({ blue: idsAt(blueSlots), red: idsAt(redSlots) }, currentRevision);
+        const saved = await onConfirm({ blue: idsAt(blueSlots), red: idsAt(redSlots), blueSlots }, currentRevision);
         currentRevision = saved.lineup.revision;
         saveProposal({ date, players, revision: currentRevision });
         if (layout.isConnected) {
@@ -352,6 +365,7 @@ const teamBuilder = (() => {
     copyIcon,
     rulesButton,
     rulesDialog,
+    showRules,
     hasProposal,
     publishedMarkup,
     copyPublished: lineup => writeClipboard(clipboardTable(publishedRows(lineup)))

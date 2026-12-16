@@ -4,6 +4,7 @@ const teamDay = (() => {
   const isLocal = ["127.0.0.1", "localhost"].includes(location.hostname);
   let admin = false;
   let onAdminChange = () => {};
+  let refreshAdmin = () => {};
   const vietnamDate = new Intl.DateTimeFormat("en", {
     timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit"
   });
@@ -38,6 +39,8 @@ const teamDay = (() => {
       admin = isAdmin;
       login.hidden = admin;
       logout.hidden = !admin;
+      window.bpmPlayers.setAdmin(admin);
+      teamFund.setAdmin(admin);
       onAdminChange();
     }
 
@@ -72,7 +75,8 @@ const teamDay = (() => {
         logout.disabled = false;
       }
     });
-    request(sessionApi).then(session => updateSession(session.admin === true)).catch(() => updateSession(false));
+    refreshAdmin = () => request(sessionApi).then(session => updateSession(session.admin === true)).catch(() => updateSession(false));
+    refreshAdmin();
   }
 
   function render(content, history, profiles) {
@@ -202,7 +206,9 @@ const teamDay = (() => {
     }
 
     view.addEventListener("click", event => {
-      if (event.target.closest("[data-team-rules]")) rules.showModal();
+      if (event.target.closest("[data-team-rules]")) {
+        teamBuilder.showRules(rules, editor.hidden ? shown?.lineup : null);
+      }
     });
     edit.addEventListener("click", () => openEditor());
     closeEditor.addEventListener("click", () => {
@@ -240,5 +246,5 @@ const teamDay = (() => {
     loadLineup().then(syncAdmin);
   }
 
-  return { initializeAdmin, render };
+  return { initializeAdmin, refreshAdmin: () => refreshAdmin(), render };
 })();

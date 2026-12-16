@@ -173,6 +173,13 @@ function renderRanking() {
   <section class="summary-grid" aria-label="Tổng quan">
     ${summaryItem("◈", window.bpmPlayers.count() ?? standings.length, "Người chơi", "#nguoi-choi")}
     ${summaryItem("▤", games.length, "Trận ghi nhận")}
+    <button type="button" class="summary-item" id="team-fund" aria-haspopup="dialog" title="Xem lịch sử thu chi">
+      <span class="small-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M20 8V6H5a2 2 0 0 1-.4-4L17 1v5M3 4v15a2 2 0 0 0 2 2h15v-5M21 10h-5a3 3 0 0 0 0 6h5z"/><circle cx="16" cy="13" r=".7"/>
+      </svg></span>
+      <div><b aria-live="polite">Đang tải…</b><span>Quỹ team</span></div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6L3 9m0-6v6h6m3-2v6l4 2"/></svg>
+    </button>
   </section>
   <div class="dashboard">
     <section class="panel" aria-labelledby="standings-title">
@@ -191,6 +198,7 @@ function renderRanking() {
       ${games.length ? '<a class="text-link aside-link" href="#lich-su">Xem toàn bộ lịch sử</a>' : ""}
     </aside>
   </div>`;
+  teamFund.refresh();
 }
 
 function dayScoreRows(matches) {

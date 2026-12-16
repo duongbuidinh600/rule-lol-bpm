@@ -1,13 +1,17 @@
-# Luật chấm điểm custom LoL và bảng xếp hạng
+# BPM LoL — Luật chấm điểm, xếp hạng và chia đội
 
-Áp dụng cho custom 5v5 Summoner’s Rift. Mỗi lượt chơi có một hạng hiệu suất và một mức điểm cộng hoặc trừ. Tất cả các trận đã xác nhận cập nhật cùng một bảng xếp hạng xuyên suốt.
+**Cập nhật ngày 16/12/2026** · Custom 5v5 Summoner’s Rift
 
-## 1. Trình tự chấm và trận đầu
+Nhóm dùng một bảng xếp hạng (BXH) xuyên suốt, không đặt lại theo tuần hay tháng. **Chấm từng trận, chỉ cập nhật điểm và thứ hạng khi kết thúc buổi.** Cả hai trận ngày 15/12 dùng BXH cuối ngày 10/12 để tính đối đầu. [Sổ điểm ngày 15/12](lich-su-bang-xep-hang-lol.md#trận-vn2-1673146530) đã cập nhật theo mốc này, chưa áp dụng ưu tiên cuối bảng cho buổi đó.
 
-1. Xác minh mã trận, người chơi, đội, vị trí thực tế, đội thắng và thống kê cuối trận của cả 10 người. Khi có tài khoản mượn, ghi người thực tế cầm tài khoản theo xác nhận của chính trận đó.
-2. Chụp lại điểm và thứ hạng của mọi người **trước trận**. Cả 10 người dùng cùng một bảng đã xác nhận cho bước tính này.
-3. Tính điểm hiệu suất, đổi sang hạng chữ, rồi tính điểm cộng hoặc trừ. Sau khi chấm xong cả trận, cộng trực tiếp điểm trận vào điểm BXH trước trận.
-4. **Trận đầu của bảng chưa có thứ hạng dùng cột cân bằng và điểm đối đầu bằng 0.** Khi đã có bảng xác nhận, dùng thứ hạng và điểm BXH trước trận. Người mới dùng cột cân bằng trong lần đầu tham gia, và điểm đối đầu của cặp bằng 0 nếu một trong hai người chưa có thứ hạng.
+## 1. Trình tự chấm một buổi
+
+1. **Đầu buổi**, lấy điểm và thứ hạng trên toàn BXH chính thức đã chốt gần nhất. Dùng cùng mốc này để tính điểm cơ sở, đối đầu và quyền ưu tiên cuối bảng cho tất cả các trận trong buổi.
+2. **Mỗi trận**, xác minh mã trận, người thực sự chơi, đội, vị trí, kết quả và thống kê của cả 10 người. Một hồ sơ có thể liên kết nhiều Riot ID. Khi mượn tài khoản, ghi điểm cho người cầm tài khoản đã được xác nhận.
+3. Chấm hiệu suất theo vị trí, đổi sang hạng chữ và tính điểm trận theo mục 2–4. Lưu riêng kết quả từng trận. Dù trận đầu có thể làm đảo hạng, trận tiếp theo vẫn dùng BXH đầu buổi.
+4. **Cuối buổi**, cộng điểm các trận đã chốt cho từng người, cập nhật số trận và xếp lại toàn bộ BXH một lần. Bảng này là mốc của buổi tiếp theo.
+
+Khi chưa có BXH, mọi người dùng cột cân bằng, điểm đối đầu bằng 0 và chưa có người hưởng ưu tiên cuối bảng. Người mới chưa có hạng dùng cột cân bằng trong cả buổi đầu tham gia. Nếu một người chưa có hạng, cả hai bên trong cặp đối đầu nhận 0 điểm đối đầu.
 
 ## 2. Điểm hiệu suất theo vị trí
 
@@ -74,11 +78,11 @@ Dùng điểm hiệu suất chưa làm tròn để xếp loại. Đọc ngưỡn
 | Support | 0–100 | 46,8 | 52,8 | 60,5 | 63,7 | 66,6 | 68,5 |
 | Rừng | 0–100 | 39,3 | 53,5 | 64,6 | 66,8 | 69,6 | 71,7 |
 
-Các ngưỡng Support và Rừng là ngưỡng thử từ 24 lượt lịch sử mỗi vị trí. Khi trao MVP và ACE, xét hạng chữ cao nhất trong đội thắng và đội thua. Quy ước khi hai người cùng hạng chữ là so tỷ lệ `(điểm hiệu suất − cận dưới) ÷ (cận trên − cận dưới)` trong khoảng của hạng đó. Dùng 0 làm cận dưới của D và điểm tối đa của thang làm cận trên của S+. Nếu tỷ lệ vẫn bằng nhau, đồng hạng.
+Các ngưỡng Support và Rừng là ngưỡng thử từ 24 lượt lịch sử mỗi vị trí. Khi trao MVP và ACE, xét hạng chữ cao nhất trong đội thắng và đội thua. Quy ước khi hai người cùng hạng chữ là so tỷ lệ `(điểm hiệu suất − cận dưới) ÷ (cận trên − cận dưới)` trong khoảng của hạng đó. Dùng 0 làm cận dưới của D và điểm tối đa của thang làm cận trên của S+. Nếu tỷ lệ vẫn bằng nhau, đồng hạng. MVP và ACE không có điểm thưởng riêng.
 
-## 4. Điểm cơ sở và điều chỉnh theo đối thủ
+## 4. Tính điểm từng trận
 
-### Điểm cơ sở theo thứ hạng trước trận
+### Điểm cơ sở theo thứ hạng đầu buổi
 
 Hạng **1–3** chịu mức trừ thêm khi đánh C hoặc D. Hạng **8–10** nhận thưởng thêm khi đánh từ A trở lên. Hạng **4–7**, từ **11 trở xuống** và người chưa có thứ hạng dùng mức cân bằng.
 
@@ -94,43 +98,91 @@ Hạng **1–3** chịu mức trừ thêm khi đánh C hoặc D. Hạng **8–10
 
 ### Điều chỉnh theo đối thủ cùng vị trí
 
-Khoản này đo mức vượt hoặc hụt kỳ vọng theo điểm xếp hạng trước trận, với mốc hiệu lực ở mục 1. Dùng điểm xếp hạng chưa làm tròn của cả hai người và vị trí thực tế trong trận. Nếu chưa xác định được cặp cùng vị trí, khoản điều chỉnh bằng 0.
+Áp dụng từ buổi **15/12/2026**. Lấy hạng chính thức của hai người trên toàn BXH lúc bắt đầu buổi. Hạng dự kiến chỉ dùng chia đội. Khi một người chưa có hạng hoặc chưa xác định được đúng cặp, cả hai nhận 0 điểm đối đầu.
 
-| Hạng chữ | D | C | B | A | A+ | S | S+ |
-|:---:|---:|---:|---:|---:|---:|---:|---:|
-| Bậc | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+Quy đổi D = 0, C = 1, B = 2, A = 3, A+ = 4, S = 5, S+ = 6. Tính từ phía người có hạng cao hơn đầu buổi. Nếu đồng hạng, chọn một trong hai phía, kết quả vẫn đối xứng.
 
-```text
-Chênh lệch kỳ vọng = (điểm BXH mình − điểm BXH đối thủ) / 1,25
-                    giới hạn trong [−2; +2] bậc
+| Chênh hạng | Kỳ vọng người hạng cao hơn | Khoảng điểm người hạng cao | Khoảng điểm người hạng thấp |
+|---|---|---|---|
+| 0–2 | Chênh điểm BXH chia 1,25, giới hạn từ −2 đến 2 bậc | −0,40 đến +0,40 | −0,40 đến +0,40 |
+| 3–4 | 1 bậc | −0,40 đến +0,20 | −0,20 đến +0,40 |
+| 5–7 | 2 bậc | −0,50 đến 0 | 0 đến +0,50 |
+| Từ 8 | 3 bậc | −0,60 đến 0 | 0 đến +0,60 |
 
-Chênh lệch thực tế = bậc của mình − bậc của đối thủ
+1. Lấy bậc hạng chữ của người hạng cao trừ bậc của người hạng thấp.
+2. Trừ kỳ vọng khỏi chênh lệch thực tế rồi nhân 0,20. Giới hạn kết quả theo cột người hạng cao. Giữ nguyên độ chính xác cho đến khi tính xong điểm trận.
+3. Điểm đối đầu của người hạng thấp bằng số đối của kết quả trên. Khi cách nhau từ 5 hạng, người hạng cao chỉ có thể hòa hoặc bị trừ ở phần đối đầu. Điểm cơ sở và điểm thắng thua vẫn tính riêng.
 
-Điểm đối đầu = 0,20 × (chênh lệch thực tế − chênh lệch kỳ vọng)
-               giới hạn trong [−0,40; +0,40]
-```
+Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạng 1 nhận 0. Nếu đạt A so với C thì nhận −0,20. Nếu cùng đạt B thì nhận −0,60 và người hạng 10 nhận +0,60.
 
-Ví dụ, hai người có điểm trước trận **+1,58** và **−0,93**. Người có điểm cao hơn được kỳ vọng hơn hai bậc. Nếu cả hai cùng đánh B, người có điểm cao hơn nhận **−0,40**, người còn lại nhận **+0,40**. Hai người ngang điểm trước trận và cùng đánh B nhận **0,00**. Hệ số 1,25 và trần 0,40 là thông số thử.
+### Kết quả trận và hệ số vị trí
 
-### Điểm cộng/trừ cuối trận
+1. Tính tổng bằng **điểm cơ sở + điểm kết quả + điểm đối đầu**. Thắng cộng **0,25**, thua trừ **0,25**.
+2. Nếu tổng dương, nhân **0,90** với Support, **1,00** với Rừng hoặc **1,05** với Top, Mid và ADC. Nếu tổng bằng 0 hoặc âm, giữ nguyên.
+3. Gọi kết quả sau bước 2 là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
 
-1. Cộng điểm cơ sở, điểm kết quả và điểm đối đầu. Thắng **+0,25**, thua **−0,25**.
-2. Nếu tổng dương, nhân **0,90** với Support, **1,00** với Rừng hoặc **1,05** với Top, Mid và ADC. Tổng âm hoặc bằng 0 giữ theo giá trị đã tính.
-3. Giới hạn điểm trong **[−2,50; +2,50]** rồi làm tròn hai chữ số thập phân. Giá trị này là điểm trận đưa vào bảng xếp hạng.
+### Ưu tiên người cuối BXH
 
-Ví dụ, người hạng 2 đánh C và thua, với điểm đối đầu bằng 0, nhận `−1,25 − 0,25 = −1,50`. Người hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`. Người hạng 9 đánh A+ ở ADC và thắng, với điểm đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 = +1,84` sau khi làm tròn.
+Xác định người đứng cuối **toàn bộ BXH chính thức đầu buổi**, bất kể điểm âm hay dương. Suất 10 khi chia đội và hạng dự kiến không xác định quyền này. Người cuối bảng giữ ưu tiên cho mọi trận mình chơi trong buổi. Nếu người đó nghỉ, không chuyển quyền cho người khác.
+
+| Hạng chữ | Điều chỉnh | Điểm sau ưu tiên |
+|:---:|---|---|
+| S+, S | Tăng 50% điểm cộng | Nếu X > 0, lấy X × 1,50 |
+| A+ | Tăng 40% điểm cộng | Nếu X > 0, lấy X × 1,40 |
+| A | Tăng 30% điểm cộng | Nếu X > 0, lấy X × 1,30 |
+| B | Cộng thêm 0,25 điểm | X + 0,25 |
+| C | Giảm 40% điểm trừ | Nếu X < 0, lấy X × 0,60 |
+| D | Giảm 25% điểm trừ | Nếu X < 0, lấy X × 0,75 |
+
+Nếu không thỏa điều kiện ở dòng tương ứng, giữ nguyên X. Người không được ưu tiên cũng giữ nguyên X.
+
+### Giới hạn và làm tròn
+
+| Đối tượng | Điểm thấp nhất mỗi trận | Điểm cao nhất mỗi trận |
+|---|---:|---:|
+| Người chơi thông thường | −2,50 | +2,50 |
+| Người hưởng ưu tiên cuối BXH | −2,50 | **Không giới hạn** |
+
+Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất kỳ bước nào của phép tính điểm trận. Áp dụng giới hạn tương ứng rồi làm tròn điểm trận đến hai chữ số thập phân.
+
+**Ví dụ tính điểm**
+
+- Hạng 2 đánh C và thua, đối đầu bằng 0, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
+- Hạng 9 không đứng cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
+- Người cuối BXH 12 người đánh ADC đạt S, thắng và được +0,40 đối đầu, nhận `(1,60 + 0,25 + 0,40) × 1,05 × 1,50 = 3,54375`, làm tròn thành **+3,54**.
+- Người cuối bảng đánh B với X bằng 0 nhận **+0,25**. Nếu đánh C với X bằng −1,00 thì nhận **−0,60**. Nếu đánh D với X bằng −1,50 thì nhận **−1,13**.
 
 ## 5. Bảng xếp hạng xuyên suốt
 
 ```text
-Điểm BXH sau trận = Điểm BXH trước trận + Điểm trận
-Điểm BXH sau buổi = Điểm BXH trước buổi + Tổng điểm các trận được chốt trong buổi
+Cộng/trừ buổi = Tổng điểm từng trận đã làm tròn và được chốt trong buổi
+Điểm BXH mới = Điểm trước buổi + Cộng/trừ buổi
 ```
 
-Ví dụ, điểm BXH trước buổi là **+0,77** và tổng điểm trận trong buổi là **−1,50**. Điểm BXH sau buổi là **−0,73**.
+Ví dụ, trận đầu được **+0,50**, trận sau bị **−2,00**. Tổng điểm buổi là **−1,50**. Với điểm trước buổi là **+0,77**, điểm BXH mới là **−0,73**.
 
-- **Buổi đầu ngày 10/12/2026** bắt đầu từ **0,00**. Mức cộng/trừ bằng tổng điểm đã chốt của hai trận. [Điểm BXH cuối buổi](lich-su-bang-xep-hang-lol.md#trận-vn2-1667767677) là mốc cho buổi tiếp theo. Với người mới, dùng điểm khởi tạo đã xác nhận hoặc **0,00** nếu chưa có điểm khởi tạo.
-- **Từ buổi kế tiếp**, các trận được chấm theo thứ tự thi đấu. Sau mỗi trận, điểm và thứ hạng mới trở thành mốc trước trận cho trận kế tiếp. Tổng điểm cả buổi là tổng các mức cộng/trừ đã tính theo thứ tự đó.
-- **Mỗi mã trận tính một lần**. Người tham gia một trận đã chốt được tăng số trận thêm 1. Người nghỉ giữ điểm và số trận hiện tại.
-- **Bảng hiển thị** hạng, người chơi, số trận, điểm trước buổi, cộng/trừ buổi và điểm BXH. Hạng chữ và điểm từng trận nằm trong lịch sử theo ngày. Dưới 5 trận đã tính, gắn nhãn *tạm tính*. Xếp hạng theo điểm BXH và hiển thị hai chữ số thập phân.
-- **Trận tính thử** giữ riêng khỏi sổ điểm. Khi sửa một trận đã xác nhận, tính lại theo thứ tự trận vì điểm và thứ hạng trước trận có thể ảnh hưởng các trận sau.
+- Buổi đầu ngày 10/12/2026 bắt đầu từ **0,00**. Người mới dùng điểm khởi tạo đã xác nhận hoặc **0,00** nếu chưa có điểm khởi tạo.
+- Mỗi mã trận chỉ tính một lần. Mỗi trận đã chốt tăng số trận của người tham gia thêm 1. Người nghỉ giữ điểm và số trận, thứ hạng có thể thay đổi theo kết quả của người khác.
+- Xếp theo điểm BXH giảm dần. Hiển thị hạng, người chơi, số trận, điểm trước buổi, cộng/trừ buổi và điểm BXH. Điểm hiển thị hai chữ số thập phân. Dưới 5 trận, gắn nhãn *tạm tính*.
+- Lưu hạng chữ và điểm từng trận trong lịch sử theo ngày. Giữ riêng kết quả thử nghiệm. Nếu sửa một trận đã chốt, tính lại buổi đó theo mốc đầu buổi và kiểm tra các buổi sau theo thứ tự thời gian, dùng phiên bản luật tương ứng.
+
+## 6. Chia đội
+
+Admin chọn 10 người tham gia, xếp theo thứ hạng rồi đánh số suất từ 1 đến 10 trong nhóm đã chọn. Điểm BXH dùng để xác định thứ hạng. Anh em tự chọn vị trí.
+
+| Đội | Suất trong 10 người đã chọn |
+|---|---|
+| Xanh | 1 · 3 · 5 · 8 · 10 |
+| Đỏ | 2 · 4 · 6 · 7 · 9 |
+
+Từ ngày 16/12/2026, nhóm thử phương án A cho các lần chia mới. Đội hình đã chốt giữ nguyên cho đến khi admin chủ động chia lại.
+
+- Admin có thể gán hạng dự kiến cho người chưa có hạng chính thức. Hạng dự kiến chỉ dùng để chia đội.
+- Khi trùng hạng, hạng chính thức đứng trước hạng dự kiến. Cùng hạng chính thức thì giữ thứ tự trên BXH. Cùng hạng dự kiến thì xếp theo tên. Người chưa có cả hai loại hạng đứng cuối theo tên.
+- Chỉ admin được chia, chỉnh sửa và chốt đội hình theo ngày. Khi chỉnh sửa, chọn sẵn 10 người đã chốt. Nếu thay người và chia lại, tính lại suất cho cả nhóm.
+- Mọi người có thể xem đội hình đã chốt, luật chia đội và thứ tự 10 người mà không cần đăng nhập.
+
+## 7. Hai trường hợp chưa chốt
+
+- Nếu nhiều người đồng hạng cuối BXH, ai được hưởng ưu tiên?
+- Nếu người cuối BXH cũng thuộc nhóm hạng 8–10, có cộng dồn thưởng cơ sở của nhóm này với ưu tiên cuối bảng không?

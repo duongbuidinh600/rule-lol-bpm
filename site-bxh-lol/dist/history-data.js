@@ -2321,5 +2321,2700 @@ window.BPM_HISTORY = [
         ]
       }
     ]
+  },
+  {
+    "id": "VN2-1673122202",
+    "date": "2026-12-15",
+    "result": "Đội Đỏ thắng · Xanh 8–27 Đỏ",
+    "winner": "red",
+    "duration": 1618,
+    "version": "16.24.846.9498",
+    "scoringRule": "Đối đầu theo BXH đầu buổi · 15/12/2026",
+    "sessionStandings": false,
+    "objectives": {
+      "blue": {
+        "tru": 0,
+        "rong": 0,
+        "baron": 0,
+        "su_gia": 0,
+        "bo_hu_khong": 3,
+        "rong_ngan_tuoi": 0
+      },
+      "red": {
+        "tru": 10,
+        "rong": 4,
+        "baron": 1,
+        "su_gia": 1,
+        "bo_hu_khong": 0,
+        "rong_ngan_tuoi": 0
+      }
+    },
+    "kills": {
+      "blue": 8,
+      "red": 27
+    },
+    "mvp": "DOI LA BE KHO#9268",
+    "ace": "HAShinichi#9193",
+    "players": [
+      {
+        "id": "HAShinichi#9193",
+        "name": "HAShinichi#9193",
+        "team": "blue",
+        "role": "Top",
+        "champion": "Aatrox",
+        "portrait": "assets/champions/Aatrox.png",
+        "kills": 0,
+        "deaths": 5,
+        "assists": 6,
+        "opponent": "Lào gì cũng tôn#5176",
+        "grade": "C",
+        "matchup": -0.5,
+        "delta": -2,
+        "scoreParts": {
+          "performance": 4.091378,
+          "base": -1.25,
+          "result": -0.25,
+          "matchup": -0.5,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 8389,
+          "cs": 199,
+          "damage": 18397,
+          "vision": 18
+        },
+        "utility": {
+          "cc": 43,
+          "heal": 0,
+          "shield": 0,
+          "dead": 156,
+          "epicDamage": 0,
+          "epic": 0
+        },
+        "loadout": {
+          "level": 15,
+          "items": [
+            {
+              "name": "Kiếm Doran",
+              "src": "assets/equipment/items/1055.png"
+            },
+            {
+              "name": "Thuốc Tái Sử Dụng",
+              "src": "assets/equipment/items/2031.png"
+            },
+            {
+              "name": "Trang bị #6610",
+              "src": "assets/equipment/items/6610.png"
+            },
+            {
+              "name": "Giày Thép Gai",
+              "src": "assets/equipment/items/3047.png"
+            },
+            {
+              "name": "Nguyệt Đao",
+              "src": "assets/equipment/items/6692.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đường Trên",
+            "src": "assets/equipment/items/1221.png"
+          },
+          "spells": [
+            {
+              "name": "Dịch Chuyển",
+              "src": "assets/equipment/spells/12.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8010,
+              "name": "Chinh Phục",
+              "src": "assets/equipment/runes/8010.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9105,
+              "name": "Huyền Thoại: Gia Tốc",
+              "src": "assets/equipment/runes/9105.png"
+            },
+            {
+              "id": 8299,
+              "name": "Chốt Chặn Cuối Cùng",
+              "src": "assets/equipment/runes/8299.png"
+            },
+            {
+              "id": 8473,
+              "name": "Giáp Cốt",
+              "src": "assets/equipment/runes/8473.png"
+            },
+            {
+              "id": 8453,
+              "name": "Tiếp Sức",
+              "src": "assets/equipment/runes/8453.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8400,
+          "shards": [
+            5008,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "JustLikeThat#4590",
+        "name": "JustLikeThat#4590",
+        "team": "blue",
+        "role": "Rừng",
+        "champion": "Qiyana",
+        "portrait": "assets/champions/Qiyana.png",
+        "kills": 2,
+        "deaths": 5,
+        "assists": 5,
+        "opponent": "duongdayroyy#1838",
+        "grade": "C",
+        "matchup": -0.3984,
+        "delta": -1.4,
+        "scoreParts": {
+          "performance": 48.4219,
+          "base": -0.75,
+          "result": -0.25,
+          "matchup": -0.3984,
+          "multiplier": 1
+        },
+        "stats": {
+          "gold": 9738,
+          "cs": 180,
+          "damage": 13103,
+          "vision": 19
+        },
+        "utility": {
+          "cc": 71,
+          "heal": 0,
+          "shield": 0,
+          "dead": 120,
+          "epicDamage": 8315,
+          "epic": 1
+        },
+        "loadout": {
+          "level": 14,
+          "items": [
+            {
+              "name": "Trang bị #6695",
+              "src": "assets/equipment/items/6695.png"
+            },
+            {
+              "name": "Trang bị #6699",
+              "src": "assets/equipment/items/6699.png"
+            },
+            {
+              "name": "Trang bị #6670",
+              "src": "assets/equipment/items/6670.png"
+            },
+            {
+              "name": "Giày Khai Sáng Ionia",
+              "src": "assets/equipment/items/3158.png"
+            },
+            {
+              "name": "Trang bị #3035",
+              "src": "assets/equipment/items/3035.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đi Rừng",
+            "src": "assets/equipment/items/1209.png"
+          },
+          "spells": [
+            {
+              "name": "Trừng Phạt",
+              "src": "assets/equipment/spells/11.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8369,
+              "name": "Đòn Phủ Đầu",
+              "src": "assets/equipment/runes/8369.png"
+            },
+            {
+              "id": 8304,
+              "name": "Bước Chân Màu Nhiệm",
+              "src": "assets/equipment/runes/8304.png"
+            },
+            {
+              "id": 8313,
+              "name": "Thuốc Thần Nhân Ba",
+              "src": "assets/equipment/runes/8313.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            },
+            {
+              "id": 8143,
+              "name": "Tác Động Bất Chợt",
+              "src": "assets/equipment/runes/8143.png"
+            },
+            {
+              "id": 8106,
+              "name": "Thợ Săn Tối Thượng",
+              "src": "assets/equipment/runes/8106.png"
+            }
+          ],
+          "primaryPath": 8300,
+          "secondaryPath": 8100,
+          "shards": [
+            5008,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "Dont Lie Me#vn2",
+        "name": "Dont Lie Me#vn2",
+        "team": "blue",
+        "role": "Mid",
+        "champion": "Syndra",
+        "portrait": "assets/champions/Syndra.png",
+        "kills": 3,
+        "deaths": 7,
+        "assists": 3,
+        "opponent": "DOI LA BE KHO#9268",
+        "grade": "C",
+        "matchup": -0.4,
+        "delta": -1.4,
+        "scoreParts": {
+          "performance": 3.600035,
+          "base": -0.75,
+          "result": -0.25,
+          "matchup": -0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 9621,
+          "cs": 189,
+          "damage": 12997,
+          "vision": 36
+        },
+        "utility": {
+          "cc": 102,
+          "heal": 0,
+          "shield": 0,
+          "dead": 175,
+          "epicDamage": 0,
+          "epic": 0
+        },
+        "loadout": {
+          "level": 14,
+          "items": [
+            {
+              "name": "Ngọn Lửa Hắc Hóa",
+              "src": "assets/equipment/items/4645.png"
+            },
+            {
+              "name": "Giáp Tay Vỡ Nát",
+              "src": "assets/equipment/items/2421.png"
+            },
+            {
+              "name": "Vọng Âm Luden",
+              "src": "assets/equipment/items/6655.png"
+            },
+            {
+              "name": "Trang bị #3171",
+              "src": "assets/equipment/items/3171.png"
+            },
+            {
+              "name": "Thấu Kính Viễn Thị",
+              "src": "assets/equipment/items/3363.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đường Giữa",
+            "src": "assets/equipment/items/1206.png"
+          },
+          "spells": [
+            {
+              "name": "Dịch Chuyển",
+              "src": "assets/equipment/spells/12.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8369,
+              "name": "Đòn Phủ Đầu",
+              "src": "assets/equipment/runes/8369.png"
+            },
+            {
+              "id": 8304,
+              "name": "Bước Chân Màu Nhiệm",
+              "src": "assets/equipment/runes/8304.png"
+            },
+            {
+              "id": 8345,
+              "name": "Giao Hàng Bánh Quy",
+              "src": "assets/equipment/runes/8345.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            },
+            {
+              "id": 8226,
+              "name": "Dải Băng Năng Lượng",
+              "src": "assets/equipment/runes/8226.png"
+            },
+            {
+              "id": 8210,
+              "name": "Thăng Tiến Sức Mạnh",
+              "src": "assets/equipment/runes/8210.png"
+            }
+          ],
+          "primaryPath": 8300,
+          "secondaryPath": 8200,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "Cao Minh (MinhNC)",
+        "name": "Tiên kiếm Yone#VN22",
+        "team": "blue",
+        "role": "ADC",
+        "champion": "Lucian",
+        "portrait": "assets/champions/Lucian.png",
+        "kills": 2,
+        "deaths": 5,
+        "assists": 2,
+        "opponent": "penaldo#haild",
+        "grade": "C",
+        "matchup": 0,
+        "delta": -1,
+        "scoreParts": {
+          "performance": 3.30124,
+          "base": -0.75,
+          "result": -0.25,
+          "matchup": 0,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 10437,
+          "cs": 233,
+          "damage": 11715,
+          "vision": 23
+        },
+        "utility": {
+          "cc": 0,
+          "heal": 0,
+          "shield": 0,
+          "dead": 154,
+          "epicDamage": 145,
+          "epic": 0
+        },
+        "loadout": {
+          "level": 13,
+          "items": [
+            {
+              "name": "Kiếm Doran",
+              "src": "assets/equipment/items/1055.png"
+            },
+            {
+              "name": "Vô Cực Kiếm",
+              "src": "assets/equipment/items/3031.png"
+            },
+            {
+              "name": "Trang bị #3035",
+              "src": "assets/equipment/items/3035.png"
+            },
+            {
+              "name": "Lưỡi Hái Linh Hồn",
+              "src": "assets/equipment/items/3508.png"
+            },
+            {
+              "name": "Trang bị #1036",
+              "src": "assets/equipment/items/1036.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Giày Cuồng Nộ",
+            "src": "assets/equipment/items/3006.png"
+          },
+          "spells": [
+            {
+              "name": "Lá Chắn",
+              "src": "assets/equipment/spells/21.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8005,
+              "name": "Sẵn Sàng Tấn Công",
+              "src": "assets/equipment/runes/8005.png"
+            },
+            {
+              "id": 8009,
+              "name": "Hiện Diện Trí Tuệ",
+              "src": "assets/equipment/runes/8009.png"
+            },
+            {
+              "id": 9103,
+              "name": "Huyền Thoại: Hút Máu",
+              "src": "assets/equipment/runes/9103.png"
+            },
+            {
+              "id": 8014,
+              "name": "Nhát Chém Ân Huệ",
+              "src": "assets/equipment/runes/8014.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            },
+            {
+              "id": 8345,
+              "name": "Giao Hàng Bánh Quy",
+              "src": "assets/equipment/runes/8345.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "dangcapso1bpm#4648",
+        "name": "dangcapso1bpm#4648",
+        "team": "blue",
+        "role": "Support",
+        "champion": "Braum",
+        "portrait": "assets/champions/Braum.png",
+        "kills": 1,
+        "deaths": 5,
+        "assists": 5,
+        "opponent": "MR RYZE#8330",
+        "grade": "C",
+        "matchup": 0,
+        "delta": -1,
+        "scoreParts": {
+          "performance": 47.0368,
+          "base": -0.75,
+          "result": -0.25,
+          "matchup": 0,
+          "multiplier": 0.9
+        },
+        "stats": {
+          "gold": 7056,
+          "cs": 34,
+          "damage": 5398,
+          "vision": 70
+        },
+        "utility": {
+          "cc": 118,
+          "heal": 1143,
+          "shield": 1077,
+          "dead": 108,
+          "epicDamage": 39,
+          "epic": 0
+        },
+        "loadout": {
+          "level": 11,
+          "items": [
+            {
+              "name": "Trang bị #3869",
+              "src": "assets/equipment/items/3869.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Áo Choàng Gai",
+              "src": "assets/equipment/items/3076.png"
+            },
+            {
+              "name": "Hỏa Ngọc",
+              "src": "assets/equipment/items/3067.png"
+            },
+            {
+              "name": "Trang bị #1031",
+              "src": "assets/equipment/items/1031.png"
+            },
+            {
+              "name": "Trang bị #3190",
+              "src": "assets/equipment/items/3190.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Mắt Kiểm Soát",
+            "src": "assets/equipment/items/2055.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Hồi Máu",
+              "src": "assets/equipment/spells/7.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8465,
+              "name": "Hộ Vệ",
+              "src": "assets/equipment/runes/8465.png"
+            },
+            {
+              "id": 8463,
+              "name": "Suối Nguồn Sinh Mệnh",
+              "src": "assets/equipment/runes/8463.png"
+            },
+            {
+              "id": 8473,
+              "name": "Giáp Cốt",
+              "src": "assets/equipment/runes/8473.png"
+            },
+            {
+              "id": 8242,
+              "name": "Kiên Cường",
+              "src": "assets/equipment/runes/8242.png"
+            },
+            {
+              "id": 8345,
+              "name": "Giao Hàng Bánh Quy",
+              "src": "assets/equipment/runes/8345.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            }
+          ],
+          "primaryPath": 8400,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5001,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "Lào gì cũng tôn#5176",
+        "name": "Lào gì cũng tôn#5176",
+        "team": "red",
+        "role": "Top",
+        "champion": "Irelia",
+        "portrait": "assets/champions/Irelia.png",
+        "kills": 6,
+        "deaths": 2,
+        "assists": 3,
+        "opponent": "HAShinichi#9193",
+        "grade": "S",
+        "matchup": 0.5,
+        "delta": 2.5,
+        "scoreParts": {
+          "performance": 6.875283,
+          "base": 1.85,
+          "result": 0.25,
+          "matchup": 0.5,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 14742,
+          "cs": 268,
+          "damage": 28700,
+          "vision": 24
+        },
+        "utility": {
+          "cc": 35,
+          "heal": 0,
+          "shield": 0,
+          "dead": 53,
+          "epicDamage": 3887,
+          "epic": 1
+        },
+        "loadout": {
+          "level": 18,
+          "items": [
+            {
+              "name": "Trang bị #3181",
+              "src": "assets/equipment/items/3181.png"
+            },
+            {
+              "name": "Gươm Suy Vong",
+              "src": "assets/equipment/items/3153.png"
+            },
+            {
+              "name": "Giày Thép Gai",
+              "src": "assets/equipment/items/3047.png"
+            },
+            {
+              "name": "Vũ Điệu Tử Thần",
+              "src": "assets/equipment/items/6333.png"
+            },
+            {
+              "name": "Trang bị #3091",
+              "src": "assets/equipment/items/3091.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Dịch Chuyển Tự Do (Phần Thưởng Đường Trên)",
+            "src": "assets/equipment/items/1220.png"
+          },
+          "spells": [
+            {
+              "name": "Thiêu Đốt",
+              "src": "assets/equipment/spells/14.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8010,
+              "name": "Chinh Phục",
+              "src": "assets/equipment/runes/8010.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9104,
+              "name": "Huyền Thoại: Tốc Độ Đánh",
+              "src": "assets/equipment/runes/9104.png"
+            },
+            {
+              "id": 8299,
+              "name": "Chốt Chặn Cuối Cùng",
+              "src": "assets/equipment/runes/8299.png"
+            },
+            {
+              "id": 8473,
+              "name": "Giáp Cốt",
+              "src": "assets/equipment/runes/8473.png"
+            },
+            {
+              "id": 8242,
+              "name": "Kiên Cường",
+              "src": "assets/equipment/runes/8242.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8400,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "duongdayroyy#1838",
+        "name": "duongdayroyy#1838",
+        "team": "red",
+        "role": "Rừng",
+        "champion": "Sion",
+        "portrait": "assets/champions/Sion.png",
+        "kills": 8,
+        "deaths": 2,
+        "assists": 9,
+        "opponent": "JustLikeThat#4590",
+        "grade": "A+",
+        "matchup": 0.3984,
+        "delta": 1.85,
+        "scoreParts": {
+          "performance": 67.659,
+          "base": 1.2,
+          "result": 0.25,
+          "matchup": 0.3984,
+          "multiplier": 1
+        },
+        "stats": {
+          "gold": 13673,
+          "cs": 199,
+          "damage": 19116,
+          "vision": 11
+        },
+        "utility": {
+          "cc": 179,
+          "heal": 0,
+          "shield": 0,
+          "dead": 46,
+          "epicDamage": 38900,
+          "epic": 6
+        },
+        "loadout": {
+          "level": 16,
+          "items": [
+            {
+              "name": "Trang bị #2502",
+              "src": "assets/equipment/items/2502.png"
+            },
+            {
+              "name": "Khiên Thái Dương",
+              "src": "assets/equipment/items/3068.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Trang bị #8020",
+              "src": "assets/equipment/items/8020.png"
+            },
+            {
+              "name": "Trang bị #6665",
+              "src": "assets/equipment/items/6665.png"
+            },
+            {
+              "name": "Trang bị #1036",
+              "src": "assets/equipment/items/1036.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đi Rừng",
+            "src": "assets/equipment/items/1209.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Trừng Phạt",
+              "src": "assets/equipment/spells/11.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8437,
+              "name": "Quyền Năng Bất Diệt",
+              "src": "assets/equipment/runes/8437.png"
+            },
+            {
+              "id": 8446,
+              "name": "Tàn Phá Hủy Diệt",
+              "src": "assets/equipment/runes/8446.png"
+            },
+            {
+              "id": 8429,
+              "name": "Kiểm Soát Điều Kiện",
+              "src": "assets/equipment/runes/8429.png"
+            },
+            {
+              "id": 8451,
+              "name": "Lan Tràn",
+              "src": "assets/equipment/runes/8451.png"
+            },
+            {
+              "id": 8410,
+              "name": "Vận Tốc Tiếp Cận",
+              "src": "assets/equipment/runes/8410.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            }
+          ],
+          "primaryPath": 8400,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "DOI LA BE KHO#9268",
+        "name": "DOI LA BE KHO#9268",
+        "team": "red",
+        "role": "Mid",
+        "champion": "Viktor",
+        "portrait": "assets/champions/Viktor.png",
+        "kills": 7,
+        "deaths": 2,
+        "assists": 7,
+        "opponent": "Dont Lie Me#vn2",
+        "grade": "S",
+        "matchup": 0.4,
+        "delta": 2.36,
+        "scoreParts": {
+          "performance": 7.448464,
+          "base": 1.6,
+          "result": 0.25,
+          "matchup": 0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 11829,
+          "cs": 192,
+          "damage": 27412,
+          "vision": 29
+        },
+        "utility": {
+          "cc": 177,
+          "heal": 0,
+          "shield": 0,
+          "dead": 57,
+          "epicDamage": 4382,
+          "epic": 3
+        },
+        "loadout": {
+          "level": 15,
+          "items": [
+            {
+              "name": "Ngọn Lửa Hắc Hóa",
+              "src": "assets/equipment/items/4645.png"
+            },
+            {
+              "name": "Thuốc Tái Sử Dụng",
+              "src": "assets/equipment/items/2031.png"
+            },
+            {
+              "name": "Giáp Tay Vỡ Nát",
+              "src": "assets/equipment/items/2421.png"
+            },
+            {
+              "name": "Vọng Âm Luden",
+              "src": "assets/equipment/items/6655.png"
+            },
+            {
+              "name": "Giày Ma Pháp Sư",
+              "src": "assets/equipment/items/3175.png"
+            },
+            {
+              "name": "Gậy Quá Khổ",
+              "src": "assets/equipment/items/1058.png"
+            },
+            {
+              "name": "Thấu Kính Viễn Thị",
+              "src": "assets/equipment/items/3363.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đường Giữa",
+            "src": "assets/equipment/items/1206.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Dịch Chuyển",
+              "src": "assets/equipment/spells/12.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8992,
+              "name": "Lửa Tử Thần",
+              "src": "assets/equipment/runes/8992.png"
+            },
+            {
+              "id": 8226,
+              "name": "Dải Băng Năng Lượng",
+              "src": "assets/equipment/runes/8226.png"
+            },
+            {
+              "id": 8234,
+              "name": "Mau Lẹ",
+              "src": "assets/equipment/runes/8234.png"
+            },
+            {
+              "id": 8237,
+              "name": "Thiêu Rụi",
+              "src": "assets/equipment/runes/8237.png"
+            },
+            {
+              "id": 8017,
+              "name": "Đốn Hạ",
+              "src": "assets/equipment/runes/8017.png"
+            },
+            {
+              "id": 9105,
+              "name": "Huyền Thoại: Gia Tốc",
+              "src": "assets/equipment/runes/9105.png"
+            }
+          ],
+          "primaryPath": 8200,
+          "secondaryPath": 8000,
+          "shards": [
+            5005,
+            5008,
+            5011
+          ]
+        }
+      },
+      {
+        "id": "penaldo#haild",
+        "name": "penaldo#haild",
+        "team": "red",
+        "role": "ADC",
+        "champion": "Tristana",
+        "portrait": "assets/champions/Tristana.png",
+        "kills": 4,
+        "deaths": 0,
+        "assists": 8,
+        "opponent": "Tiên kiếm Yone#VN22",
+        "grade": "S",
+        "matchup": 0,
+        "delta": 1.94,
+        "scoreParts": {
+          "performance": 6.867336,
+          "base": 1.6,
+          "result": 0.25,
+          "matchup": 0,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 11420,
+          "cs": 166,
+          "damage": 12204,
+          "vision": 37
+        },
+        "utility": {
+          "cc": 26,
+          "heal": 0,
+          "shield": 0,
+          "dead": 0,
+          "epicDamage": 9381,
+          "epic": 5
+        },
+        "loadout": {
+          "level": 14,
+          "items": [
+            {
+              "name": "Trang bị #3086",
+              "src": "assets/equipment/items/3086.png"
+            },
+            {
+              "name": "Mũi Tên Yun Tal",
+              "src": "assets/equipment/items/3032.png"
+            },
+            {
+              "name": "Trang bị #1042",
+              "src": "assets/equipment/items/1042.png"
+            },
+            {
+              "name": "Kiếm Doran",
+              "src": "assets/equipment/items/1055.png"
+            },
+            {
+              "name": "Trang bị #1042",
+              "src": "assets/equipment/items/1042.png"
+            },
+            {
+              "name": "Vô Cực Kiếm",
+              "src": "assets/equipment/items/3031.png"
+            },
+            {
+              "name": "Thấu Kính Viễn Thị",
+              "src": "assets/equipment/items/3363.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Giày Cuồng Nộ",
+            "src": "assets/equipment/items/3006.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Lá Chắn",
+              "src": "assets/equipment/spells/21.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8008,
+              "name": "Nhịp Độ Chết Người",
+              "src": "assets/equipment/runes/8008.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9103,
+              "name": "Huyền Thoại: Hút Máu",
+              "src": "assets/equipment/runes/9103.png"
+            },
+            {
+              "id": 8017,
+              "name": "Đốn Hạ",
+              "src": "assets/equipment/runes/8017.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            },
+            {
+              "id": 8313,
+              "name": "Thuốc Thần Nhân Ba",
+              "src": "assets/equipment/runes/8313.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5011
+          ]
+        }
+      },
+      {
+        "id": "MR RYZE#8330",
+        "name": "MR RYZE#8330",
+        "team": "red",
+        "role": "Support",
+        "champion": "Nautilus",
+        "portrait": "assets/champions/Nautilus.png",
+        "kills": 2,
+        "deaths": 2,
+        "assists": 15,
+        "opponent": "dangcapso1bpm#4648",
+        "grade": "A+",
+        "matchup": 0,
+        "delta": 1.31,
+        "scoreParts": {
+          "performance": 66.5323,
+          "base": 1.2,
+          "result": 0.25,
+          "matchup": 0,
+          "multiplier": 0.9
+        },
+        "stats": {
+          "gold": 8697,
+          "cs": 28,
+          "damage": 8277,
+          "vision": 84
+        },
+        "utility": {
+          "cc": 145,
+          "heal": 0,
+          "shield": 0,
+          "dead": 35,
+          "epicDamage": 2089,
+          "epic": 6
+        },
+        "loadout": {
+          "level": 12,
+          "items": [
+            {
+              "name": "Giáp Gai",
+              "src": "assets/equipment/items/3075.png"
+            },
+            {
+              "name": "Hỏa Ngọc",
+              "src": "assets/equipment/items/3067.png"
+            },
+            {
+              "name": "Trang bị #3876",
+              "src": "assets/equipment/items/3876.png"
+            },
+            {
+              "name": "Giày Thép Gai",
+              "src": "assets/equipment/items/3047.png"
+            },
+            {
+              "name": "Trang bị #3190",
+              "src": "assets/equipment/items/3190.png"
+            },
+            {
+              "name": "Trang bị #1029",
+              "src": "assets/equipment/items/1029.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Mắt Kiểm Soát",
+            "src": "assets/equipment/items/2055.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Kiệt Sức",
+              "src": "assets/equipment/spells/3.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8439,
+              "name": "Dư Chấn",
+              "src": "assets/equipment/runes/8439.png"
+            },
+            {
+              "id": 8401,
+              "name": "Nện Khiên",
+              "src": "assets/equipment/runes/8401.png"
+            },
+            {
+              "id": 8473,
+              "name": "Giáp Cốt",
+              "src": "assets/equipment/runes/8473.png"
+            },
+            {
+              "id": 8242,
+              "name": "Kiên Cường",
+              "src": "assets/equipment/runes/8242.png"
+            },
+            {
+              "id": 8345,
+              "name": "Giao Hàng Bánh Quy",
+              "src": "assets/equipment/runes/8345.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            }
+          ],
+          "primaryPath": 8400,
+          "secondaryPath": 8300,
+          "shards": [
+            5007,
+            5001,
+            5001
+          ]
+        }
+      }
+    ],
+    "standings": []
+  },
+  {
+    "id": "VN2-1673146530",
+    "date": "2026-12-15",
+    "result": "Đội Đỏ thắng · Xanh 28–42 Đỏ",
+    "winner": "red",
+    "duration": 2367,
+    "version": "16.24.846.9498",
+    "scoringRule": "Đối đầu theo BXH đầu buổi · 15/12/2026",
+    "sessionStandings": true,
+    "objectives": {
+      "blue": {
+        "tru": 2,
+        "rong": 1,
+        "baron": 0,
+        "su_gia": 1,
+        "bo_hu_khong": 0,
+        "rong_ngan_tuoi": 0
+      },
+      "red": {
+        "tru": 10,
+        "rong": 5,
+        "baron": 2,
+        "su_gia": 0,
+        "bo_hu_khong": 2,
+        "rong_ngan_tuoi": 0
+      }
+    },
+    "kills": {
+      "blue": 28,
+      "red": 42
+    },
+    "mvp": "JustLikeThat#4590",
+    "ace": "MR RYZE#8330",
+    "players": [
+      {
+        "id": "Lào gì cũng tôn#5176",
+        "name": "Lào gì cũng tôn#5176",
+        "team": "blue",
+        "role": "Top",
+        "champion": "Akali",
+        "portrait": "assets/champions/Akali.png",
+        "kills": 8,
+        "deaths": 10,
+        "assists": 2,
+        "opponent": "HAShinichi#9193",
+        "grade": "C",
+        "matchup": 0,
+        "delta": -1,
+        "scoreParts": {
+          "performance": 3.681162,
+          "base": -0.75,
+          "result": -0.25,
+          "matchup": 0,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 15546,
+          "cs": 279,
+          "damage": 38545,
+          "vision": 23
+        },
+        "utility": {
+          "cc": 42,
+          "heal": 0,
+          "shield": 0,
+          "dead": 428,
+          "epicDamage": 0,
+          "epic": 0
+        },
+        "loadout": {
+          "level": 20,
+          "items": [
+            {
+              "name": "Trang bị #3146",
+              "src": "assets/equipment/items/3146.png"
+            },
+            {
+              "name": "Đồng Hồ Cát Zhonya",
+              "src": "assets/equipment/items/3157.png"
+            },
+            {
+              "name": "Giày Pháp Sư",
+              "src": "assets/equipment/items/3020.png"
+            },
+            {
+              "name": "Mũ Phù Thủy Rabadon",
+              "src": "assets/equipment/items/3089.png"
+            },
+            {
+              "name": "Ngọn Lửa Hắc Hóa",
+              "src": "assets/equipment/items/4645.png"
+            },
+            {
+              "name": "Trang bị #1026",
+              "src": "assets/equipment/items/1026.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Dịch Chuyển Tự Do (Phần Thưởng Đường Trên)",
+            "src": "assets/equipment/items/1220.png"
+          },
+          "spells": [
+            {
+              "name": "Thiêu Đốt",
+              "src": "assets/equipment/spells/14.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8112,
+              "name": "Sốc Điện",
+              "src": "assets/equipment/runes/8112.png"
+            },
+            {
+              "id": 8143,
+              "name": "Tác Động Bất Chợt",
+              "src": "assets/equipment/runes/8143.png"
+            },
+            {
+              "id": 8140,
+              "name": "Ký Ức Kinh Hoàng",
+              "src": "assets/equipment/runes/8140.png"
+            },
+            {
+              "id": 8106,
+              "name": "Thợ Săn Tối Thượng",
+              "src": "assets/equipment/runes/8106.png"
+            },
+            {
+              "id": 8275,
+              "name": "Áo Choàng Mây",
+              "src": "assets/equipment/runes/8275.png"
+            },
+            {
+              "id": 8237,
+              "name": "Thiêu Rụi",
+              "src": "assets/equipment/runes/8237.png"
+            }
+          ],
+          "primaryPath": 8100,
+          "secondaryPath": 8200,
+          "shards": [
+            5008,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "duongdayroyy#1838",
+        "name": "duongdayroyy#1838",
+        "team": "blue",
+        "role": "Rừng",
+        "champion": "Gragas",
+        "portrait": "assets/champions/Gragas.png",
+        "kills": 8,
+        "deaths": 9,
+        "assists": 7,
+        "opponent": "JustLikeThat#4590",
+        "grade": "C",
+        "matchup": -0.4,
+        "delta": -1.9,
+        "scoreParts": {
+          "performance": 46.4064,
+          "base": -1.25,
+          "result": -0.25,
+          "matchup": -0.4,
+          "multiplier": 1
+        },
+        "stats": {
+          "gold": 16455,
+          "cs": 265,
+          "damage": 19676,
+          "vision": 37
+        },
+        "utility": {
+          "cc": 80,
+          "heal": 0,
+          "shield": 0,
+          "dead": 310,
+          "epicDamage": 18074,
+          "epic": 2
+        },
+        "loadout": {
+          "level": 17,
+          "items": [
+            {
+              "name": "Ngọn Lửa Hắc Hóa",
+              "src": "assets/equipment/items/4645.png"
+            },
+            {
+              "name": "Mũ Phù Thủy Rabadon",
+              "src": "assets/equipment/items/3089.png"
+            },
+            {
+              "name": "Đồng Hồ Cát Zhonya",
+              "src": "assets/equipment/items/3157.png"
+            },
+            {
+              "name": "Trang bị #3145",
+              "src": "assets/equipment/items/3145.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Trang bị #3100",
+              "src": "assets/equipment/items/3100.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đi Rừng",
+            "src": "assets/equipment/items/1209.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Trừng Phạt",
+              "src": "assets/equipment/spells/11.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8128,
+              "name": "Thu Thập Hắc Ám",
+              "src": "assets/equipment/runes/8128.png"
+            },
+            {
+              "id": 8143,
+              "name": "Tác Động Bất Chợt",
+              "src": "assets/equipment/runes/8143.png"
+            },
+            {
+              "id": 8137,
+              "name": "Giác Quan Thứ Sáu",
+              "src": "assets/equipment/runes/8137.png"
+            },
+            {
+              "id": 8135,
+              "name": "Thợ Săn Kho Báu",
+              "src": "assets/equipment/runes/8135.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            }
+          ],
+          "primaryPath": 8100,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "DOI LA BE KHO#9268",
+        "name": "DOI LA BE KHO#9268",
+        "team": "blue",
+        "role": "Mid",
+        "champion": "Yasuo",
+        "portrait": "assets/champions/Yasuo.png",
+        "kills": 8,
+        "deaths": 10,
+        "assists": 8,
+        "opponent": "Dont Lie Me#vn2",
+        "grade": "B",
+        "matchup": -0.4,
+        "delta": -0.65,
+        "scoreParts": {
+          "performance": 4.322679,
+          "base": 0,
+          "result": -0.25,
+          "matchup": -0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 14811,
+          "cs": 260,
+          "damage": 27056,
+          "vision": 43
+        },
+        "utility": {
+          "cc": 46,
+          "heal": 0,
+          "shield": 0,
+          "dead": 398,
+          "epicDamage": 2732,
+          "epic": 2
+        },
+        "loadout": {
+          "level": 17,
+          "items": [
+            {
+              "name": "Vô Cực Kiếm",
+              "src": "assets/equipment/items/3031.png"
+            },
+            {
+              "name": "Thuốc Tái Sử Dụng",
+              "src": "assets/equipment/items/2031.png"
+            },
+            {
+              "name": "Nỏ Tử Thủ",
+              "src": "assets/equipment/items/6673.png"
+            },
+            {
+              "name": "Gươm Suy Vong",
+              "src": "assets/equipment/items/3153.png"
+            },
+            {
+              "name": "Lời Nhắc Tử Vong",
+              "src": "assets/equipment/items/3033.png"
+            },
+            {
+              "name": "Trang bị #3172",
+              "src": "assets/equipment/items/3172.png"
+            },
+            {
+              "name": "Thấu Kính Viễn Thị",
+              "src": "assets/equipment/items/3363.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đường Giữa",
+            "src": "assets/equipment/items/1206.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Thiêu Đốt",
+              "src": "assets/equipment/spells/14.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8021,
+              "name": "Bước Chân Thần Tốc",
+              "src": "assets/equipment/runes/8021.png"
+            },
+            {
+              "id": 9101,
+              "name": "Hấp Thụ Sinh Mệnh",
+              "src": "assets/equipment/runes/9101.png"
+            },
+            {
+              "id": 9104,
+              "name": "Huyền Thoại: Tốc Độ Đánh",
+              "src": "assets/equipment/runes/9104.png"
+            },
+            {
+              "id": 8299,
+              "name": "Chốt Chặn Cuối Cùng",
+              "src": "assets/equipment/runes/8299.png"
+            },
+            {
+              "id": 8451,
+              "name": "Lan Tràn",
+              "src": "assets/equipment/runes/8451.png"
+            },
+            {
+              "id": 8444,
+              "name": "Ngọn Gió Thứ Hai",
+              "src": "assets/equipment/runes/8444.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8400,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "penaldo#haild",
+        "name": "penaldo#haild",
+        "team": "blue",
+        "role": "ADC",
+        "champion": "Jhin",
+        "portrait": "assets/champions/Jhin.png",
+        "kills": 2,
+        "deaths": 6,
+        "assists": 15,
+        "opponent": "Tiên kiếm Yone#VN22",
+        "grade": "B",
+        "matchup": -0.4,
+        "delta": -0.65,
+        "scoreParts": {
+          "performance": 5.083548,
+          "base": 0,
+          "result": -0.25,
+          "matchup": -0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 15229,
+          "cs": 252,
+          "damage": 25125,
+          "vision": 50
+        },
+        "utility": {
+          "cc": 110,
+          "heal": 0,
+          "shield": 0,
+          "dead": 194,
+          "epicDamage": 1186,
+          "epic": 1
+        },
+        "loadout": {
+          "level": 15,
+          "items": [
+            {
+              "name": "Đại Bác Liên Thanh",
+              "src": "assets/equipment/items/3094.png"
+            },
+            {
+              "name": "Vô Cực Kiếm",
+              "src": "assets/equipment/items/3031.png"
+            },
+            {
+              "name": "Kiếm Doran",
+              "src": "assets/equipment/items/1055.png"
+            },
+            {
+              "name": "Trang bị #3095",
+              "src": "assets/equipment/items/3095.png"
+            },
+            {
+              "name": "Nỏ Thần Dominik",
+              "src": "assets/equipment/items/3036.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Giày Bạc",
+            "src": "assets/equipment/items/3009.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Lá Chắn",
+              "src": "assets/equipment/spells/21.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8021,
+              "name": "Bước Chân Thần Tốc",
+              "src": "assets/equipment/runes/8021.png"
+            },
+            {
+              "id": 8009,
+              "name": "Hiện Diện Trí Tuệ",
+              "src": "assets/equipment/runes/8009.png"
+            },
+            {
+              "id": 9103,
+              "name": "Huyền Thoại: Hút Máu",
+              "src": "assets/equipment/runes/9103.png"
+            },
+            {
+              "id": 8017,
+              "name": "Đốn Hạ",
+              "src": "assets/equipment/runes/8017.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            },
+            {
+              "id": 8316,
+              "name": "Nhạc Nào Cũng Nhảy",
+              "src": "assets/equipment/runes/8316.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8300,
+          "shards": [
+            5008,
+            5008,
+            5011
+          ]
+        }
+      },
+      {
+        "id": "MR RYZE#8330",
+        "name": "MR RYZE#8330",
+        "team": "blue",
+        "role": "Support",
+        "champion": "Brand",
+        "portrait": "assets/champions/Brand.png",
+        "kills": 2,
+        "deaths": 7,
+        "assists": 17,
+        "opponent": "dangcapso1bpm#4648",
+        "grade": "A+",
+        "matchup": 0,
+        "delta": 0.86,
+        "scoreParts": {
+          "performance": 65.259,
+          "base": 1.2,
+          "result": -0.25,
+          "matchup": 0,
+          "multiplier": 0.9
+        },
+        "stats": {
+          "gold": 10594,
+          "cs": 53,
+          "damage": 25370,
+          "vision": 150
+        },
+        "utility": {
+          "cc": 453,
+          "heal": 0,
+          "shield": 0,
+          "dead": 216,
+          "epicDamage": 1942,
+          "epic": 1
+        },
+        "loadout": {
+          "level": 14,
+          "items": [
+            {
+              "name": "Giày Pháp Sư",
+              "src": "assets/equipment/items/3020.png"
+            },
+            {
+              "name": "Ngọc Quên Lãng",
+              "src": "assets/equipment/items/3916.png"
+            },
+            {
+              "name": "Ngòi Nổ Hư Không Zaz'Zak",
+              "src": "assets/equipment/items/3871.png"
+            },
+            {
+              "name": "Trượng Pha Lê Rylai",
+              "src": "assets/equipment/items/3116.png"
+            },
+            {
+              "name": "Đuốc Lửa Đen",
+              "src": "assets/equipment/items/2503.png"
+            },
+            {
+              "name": "Trang bị #3147",
+              "src": "assets/equipment/items/3147.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Mắt Kiểm Soát",
+            "src": "assets/equipment/items/2055.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Kiệt Sức",
+              "src": "assets/equipment/spells/3.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8229,
+              "name": "Thiên Thạch Bí Ẩn",
+              "src": "assets/equipment/runes/8229.png"
+            },
+            {
+              "id": 8226,
+              "name": "Dải Băng Năng Lượng",
+              "src": "assets/equipment/runes/8226.png"
+            },
+            {
+              "id": 8210,
+              "name": "Thăng Tiến Sức Mạnh",
+              "src": "assets/equipment/runes/8210.png"
+            },
+            {
+              "id": 8237,
+              "name": "Thiêu Rụi",
+              "src": "assets/equipment/runes/8237.png"
+            },
+            {
+              "id": 8345,
+              "name": "Giao Hàng Bánh Quy",
+              "src": "assets/equipment/runes/8345.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            }
+          ],
+          "primaryPath": 8200,
+          "secondaryPath": 8300,
+          "shards": [
+            5008,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "HAShinichi#9193",
+        "name": "HAShinichi#9193",
+        "team": "red",
+        "role": "Top",
+        "champion": "Mordekaiser",
+        "portrait": "assets/champions/Mordekaiser.png",
+        "kills": 18,
+        "deaths": 5,
+        "assists": 4,
+        "opponent": "Lào gì cũng tôn#5176",
+        "grade": "S",
+        "matchup": 0,
+        "delta": 1.94,
+        "scoreParts": {
+          "performance": 7.222832,
+          "base": 1.6,
+          "result": 0.25,
+          "matchup": 0,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 22034,
+          "cs": 294,
+          "damage": 50799,
+          "vision": 21
+        },
+        "utility": {
+          "cc": 13,
+          "heal": 0,
+          "shield": 0,
+          "dead": 197,
+          "epicDamage": 21051,
+          "epic": 6
+        },
+        "loadout": {
+          "level": 20,
+          "items": [
+            {
+              "name": "Trang bị #4633",
+              "src": "assets/equipment/items/4633.png"
+            },
+            {
+              "name": "Đồng Hồ Cát Zhonya",
+              "src": "assets/equipment/items/3157.png"
+            },
+            {
+              "name": "Trang bị #2510",
+              "src": "assets/equipment/items/2510.png"
+            },
+            {
+              "name": "Trang bị #3073",
+              "src": "assets/equipment/items/3073.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Giáp Tâm Linh",
+              "src": "assets/equipment/items/3065.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Dịch Chuyển Tự Do (Phần Thưởng Đường Trên)",
+            "src": "assets/equipment/items/1220.png"
+          },
+          "spells": [
+            {
+              "name": "Thiêu Đốt",
+              "src": "assets/equipment/spells/14.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8010,
+              "name": "Chinh Phục",
+              "src": "assets/equipment/runes/8010.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9105,
+              "name": "Huyền Thoại: Gia Tốc",
+              "src": "assets/equipment/runes/9105.png"
+            },
+            {
+              "id": 8299,
+              "name": "Chốt Chặn Cuối Cùng",
+              "src": "assets/equipment/runes/8299.png"
+            },
+            {
+              "id": 8453,
+              "name": "Tiếp Sức",
+              "src": "assets/equipment/runes/8453.png"
+            },
+            {
+              "id": 8401,
+              "name": "Nện Khiên",
+              "src": "assets/equipment/runes/8401.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8400,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "JustLikeThat#4590",
+        "name": "JustLikeThat#4590",
+        "team": "red",
+        "role": "Rừng",
+        "champion": "Lee Sin",
+        "portrait": "assets/champions/LeeSin.png",
+        "kills": 13,
+        "deaths": 4,
+        "assists": 15,
+        "opponent": "duongdayroyy#1838",
+        "grade": "S+",
+        "matchup": 0.4,
+        "delta": 2.5,
+        "scoreParts": {
+          "performance": 72.9333,
+          "base": 1.85,
+          "result": 0.25,
+          "matchup": 0.4,
+          "multiplier": 1
+        },
+        "stats": {
+          "gold": 18745,
+          "cs": 223,
+          "damage": 27909,
+          "vision": 64
+        },
+        "utility": {
+          "cc": 171,
+          "heal": 0,
+          "shield": 4310,
+          "dead": 81,
+          "epicDamage": 46345,
+          "epic": 7
+        },
+        "loadout": {
+          "level": 18,
+          "items": [
+            {
+              "name": "Rìu Đen",
+              "src": "assets/equipment/items/3071.png"
+            },
+            {
+              "name": "Nguyệt Đao",
+              "src": "assets/equipment/items/6692.png"
+            },
+            {
+              "name": "Trang bị #3026",
+              "src": "assets/equipment/items/3026.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Vũ Điệu Tử Thần",
+              "src": "assets/equipment/items/6333.png"
+            },
+            {
+              "name": "Trang bị #3053",
+              "src": "assets/equipment/items/3053.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đi Rừng",
+            "src": "assets/equipment/items/1209.png"
+          },
+          "spells": [
+            {
+              "name": "Trừng Phạt",
+              "src": "assets/equipment/spells/11.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8010,
+              "name": "Chinh Phục",
+              "src": "assets/equipment/runes/8010.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9104,
+              "name": "Huyền Thoại: Tốc Độ Đánh",
+              "src": "assets/equipment/runes/9104.png"
+            },
+            {
+              "id": 8014,
+              "name": "Nhát Chém Ân Huệ",
+              "src": "assets/equipment/runes/8014.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            },
+            {
+              "id": 8304,
+              "name": "Bước Chân Màu Nhiệm",
+              "src": "assets/equipment/runes/8304.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "Dont Lie Me#vn2",
+        "name": "Dont Lie Me#vn2",
+        "team": "red",
+        "role": "Mid",
+        "champion": "Orianna",
+        "portrait": "assets/champions/Orianna.png",
+        "kills": 7,
+        "deaths": 6,
+        "assists": 15,
+        "opponent": "DOI LA BE KHO#9268",
+        "grade": "A",
+        "matchup": 0.4,
+        "delta": 1.52,
+        "scoreParts": {
+          "performance": 6.028522,
+          "base": 0.8,
+          "result": 0.25,
+          "matchup": 0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 15179,
+          "cs": 244,
+          "damage": 30790,
+          "vision": 33
+        },
+        "utility": {
+          "cc": 140,
+          "heal": 0,
+          "shield": 3288,
+          "dead": 276,
+          "epicDamage": 7569,
+          "epic": 4
+        },
+        "loadout": {
+          "level": 18,
+          "items": [
+            {
+              "name": "Ngọc Quên Lãng",
+              "src": "assets/equipment/items/3916.png"
+            },
+            {
+              "name": "Đồng Hồ Cát Zhonya",
+              "src": "assets/equipment/items/3157.png"
+            },
+            {
+              "name": "Trang bị #4632",
+              "src": "assets/equipment/items/4632.png"
+            },
+            {
+              "name": "Vọng Âm Luden",
+              "src": "assets/equipment/items/6655.png"
+            },
+            {
+              "name": "Ngọn Lửa Hắc Hóa",
+              "src": "assets/equipment/items/4645.png"
+            },
+            {
+              "name": "Trang bị #3171",
+              "src": "assets/equipment/items/3171.png"
+            },
+            {
+              "name": "Thấu Kính Viễn Thị",
+              "src": "assets/equipment/items/3363.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Phần Thưởng Nhiệm Vụ Đường Giữa",
+            "src": "assets/equipment/items/1206.png"
+          },
+          "spells": [
+            {
+              "name": "Dịch Chuyển",
+              "src": "assets/equipment/spells/12.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8214,
+              "name": "Triệu Hồi Aery",
+              "src": "assets/equipment/runes/8214.png"
+            },
+            {
+              "id": 8226,
+              "name": "Dải Băng Năng Lượng",
+              "src": "assets/equipment/runes/8226.png"
+            },
+            {
+              "id": 8210,
+              "name": "Thăng Tiến Sức Mạnh",
+              "src": "assets/equipment/runes/8210.png"
+            },
+            {
+              "id": 8237,
+              "name": "Thiêu Rụi",
+              "src": "assets/equipment/runes/8237.png"
+            },
+            {
+              "id": 8014,
+              "name": "Nhát Chém Ân Huệ",
+              "src": "assets/equipment/runes/8014.png"
+            },
+            {
+              "id": 8009,
+              "name": "Hiện Diện Trí Tuệ",
+              "src": "assets/equipment/runes/8009.png"
+            }
+          ],
+          "primaryPath": 8200,
+          "secondaryPath": 8000,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "Cao Minh (MinhNC)",
+        "name": "Tiên kiếm Yone#VN22",
+        "team": "red",
+        "role": "ADC",
+        "champion": "Caitlyn",
+        "portrait": "assets/champions/Caitlyn.png",
+        "kills": 4,
+        "deaths": 5,
+        "assists": 11,
+        "opponent": "penaldo#haild",
+        "grade": "B",
+        "matchup": 0.4,
+        "delta": 0.68,
+        "scoreParts": {
+          "performance": 5.107053,
+          "base": 0,
+          "result": 0.25,
+          "matchup": 0.4,
+          "multiplier": 1.05
+        },
+        "stats": {
+          "gold": 16668,
+          "cs": 293,
+          "damage": 18931,
+          "vision": 31
+        },
+        "utility": {
+          "cc": 38,
+          "heal": 0,
+          "shield": 0,
+          "dead": 154,
+          "epicDamage": 18015,
+          "epic": 5
+        },
+        "loadout": {
+          "level": 18,
+          "items": [
+            {
+              "name": "Vô Cực Kiếm",
+              "src": "assets/equipment/items/3031.png"
+            },
+            {
+              "name": "Đại Bác Liên Thanh",
+              "src": "assets/equipment/items/3094.png"
+            },
+            {
+              "name": "Trang bị #3026",
+              "src": "assets/equipment/items/3026.png"
+            },
+            {
+              "name": "Trang bị #6670",
+              "src": "assets/equipment/items/6670.png"
+            },
+            {
+              "name": "Cuốc Chim",
+              "src": "assets/equipment/items/1037.png"
+            },
+            {
+              "name": "Trang bị #2523",
+              "src": "assets/equipment/items/2523.png"
+            },
+            {
+              "name": "Mắt Xanh",
+              "src": "assets/equipment/items/3340.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Giày Cuồng Nộ",
+            "src": "assets/equipment/items/3006.png"
+          },
+          "spells": [
+            {
+              "name": "Lá Chắn",
+              "src": "assets/equipment/spells/21.png"
+            },
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8008,
+              "name": "Nhịp Độ Chết Người",
+              "src": "assets/equipment/runes/8008.png"
+            },
+            {
+              "id": 8009,
+              "name": "Hiện Diện Trí Tuệ",
+              "src": "assets/equipment/runes/8009.png"
+            },
+            {
+              "id": 9103,
+              "name": "Huyền Thoại: Hút Máu",
+              "src": "assets/equipment/runes/9103.png"
+            },
+            {
+              "id": 8017,
+              "name": "Đốn Hạ",
+              "src": "assets/equipment/runes/8017.png"
+            },
+            {
+              "id": 8321,
+              "name": "Hoàn Tiền",
+              "src": "assets/equipment/runes/8321.png"
+            },
+            {
+              "id": 8347,
+              "name": "Thấu Thị Vũ Trụ",
+              "src": "assets/equipment/runes/8347.png"
+            }
+          ],
+          "primaryPath": 8000,
+          "secondaryPath": 8300,
+          "shards": [
+            5005,
+            5008,
+            5001
+          ]
+        }
+      },
+      {
+        "id": "dangcapso1bpm#4648",
+        "name": "dangcapso1bpm#4648",
+        "team": "red",
+        "role": "Support",
+        "champion": "Leona",
+        "portrait": "assets/champions/Leona.png",
+        "kills": 0,
+        "deaths": 8,
+        "assists": 25,
+        "opponent": "MR RYZE#8330",
+        "grade": "B",
+        "matchup": 0,
+        "delta": 0.23,
+        "scoreParts": {
+          "performance": 55.4681,
+          "base": 0,
+          "result": 0.25,
+          "matchup": 0,
+          "multiplier": 0.9
+        },
+        "stats": {
+          "gold": 11337,
+          "cs": 39,
+          "damage": 10574,
+          "vision": 138
+        },
+        "utility": {
+          "cc": 91,
+          "heal": 1294,
+          "shield": 656,
+          "dead": 211,
+          "epicDamage": 1380,
+          "epic": 5
+        },
+        "loadout": {
+          "level": 16,
+          "items": [
+            {
+              "name": "Trang bị #3869",
+              "src": "assets/equipment/items/3869.png"
+            },
+            {
+              "name": "Giáp Gai",
+              "src": "assets/equipment/items/3075.png"
+            },
+            {
+              "name": "Trang bị #3109",
+              "src": "assets/equipment/items/3109.png"
+            },
+            {
+              "name": "Trang bị #1033",
+              "src": "assets/equipment/items/1033.png"
+            },
+            {
+              "name": "Giày Thủy Ngân",
+              "src": "assets/equipment/items/3111.png"
+            },
+            {
+              "name": "Trang bị #3190",
+              "src": "assets/equipment/items/3190.png"
+            },
+            {
+              "name": "Máy Quét Oracle",
+              "src": "assets/equipment/items/3364.png"
+            }
+          ],
+          "roleItem": {
+            "name": "Mắt Kiểm Soát",
+            "src": "assets/equipment/items/2055.png"
+          },
+          "spells": [
+            {
+              "name": "Tốc Biến",
+              "src": "assets/equipment/spells/4.png"
+            },
+            {
+              "name": "Hồi Máu",
+              "src": "assets/equipment/spells/7.png"
+            }
+          ],
+          "runes": [
+            {
+              "id": 8439,
+              "name": "Dư Chấn",
+              "src": "assets/equipment/runes/8439.png"
+            },
+            {
+              "id": 8463,
+              "name": "Suối Nguồn Sinh Mệnh",
+              "src": "assets/equipment/runes/8463.png"
+            },
+            {
+              "id": 8444,
+              "name": "Ngọn Gió Thứ Hai",
+              "src": "assets/equipment/runes/8444.png"
+            },
+            {
+              "id": 8451,
+              "name": "Lan Tràn",
+              "src": "assets/equipment/runes/8451.png"
+            },
+            {
+              "id": 9111,
+              "name": "Đắc Thắng",
+              "src": "assets/equipment/runes/9111.png"
+            },
+            {
+              "id": 9105,
+              "name": "Huyền Thoại: Gia Tốc",
+              "src": "assets/equipment/runes/9105.png"
+            }
+          ],
+          "primaryPath": 8400,
+          "secondaryPath": 8000,
+          "shards": [
+            5007,
+            5001,
+            5001
+          ]
+        }
+      }
+    ],
+    "standings": [
+      {
+        "id": "penaldo#haild",
+        "name": "penaldo#haild",
+        "rank": 1,
+        "rankBefore": 3,
+        "initial": null,
+        "scoreBefore": 4.17,
+        "score": 5.46,
+        "games": 4,
+        "pending": false,
+        "delta": 2,
+        "form": [
+          "S",
+          "A",
+          "S",
+          "B"
+        ]
+      },
+      {
+        "id": "HAShinichi#9193",
+        "name": "HAShinichi#9193",
+        "rank": 2,
+        "rankBefore": 1,
+        "initial": null,
+        "scoreBefore": 4.96,
+        "score": 4.9,
+        "games": 4,
+        "pending": false,
+        "delta": -1,
+        "form": [
+          "S",
+          "S",
+          "C",
+          "S"
+        ]
+      },
+      {
+        "id": "duongdayroyy#1838",
+        "name": "duongdayroyy#1838",
+        "rank": 3,
+        "rankBefore": 2,
+        "initial": null,
+        "scoreBefore": 4.28,
+        "score": 4.23,
+        "games": 4,
+        "pending": false,
+        "delta": -1,
+        "form": [
+          "S+",
+          "A",
+          "A+",
+          "C"
+        ]
+      },
+      {
+        "id": "JustLikeThat#4590",
+        "name": "JustLikeThat#4590",
+        "rank": 4,
+        "rankBefore": 4,
+        "initial": null,
+        "scoreBefore": 3.02,
+        "score": 4.12,
+        "games": 4,
+        "pending": false,
+        "delta": 0,
+        "form": [
+          "A",
+          "A",
+          "C",
+          "S+"
+        ]
+      },
+      {
+        "id": "DOI LA BE KHO#9268",
+        "name": "DOI LA BE KHO#9268",
+        "rank": 5,
+        "rankBefore": 5,
+        "initial": null,
+        "scoreBefore": 2.34,
+        "score": 4.05,
+        "games": 4,
+        "pending": false,
+        "delta": 0,
+        "form": [
+          "S",
+          "C",
+          "S",
+          "B"
+        ]
+      },
+      {
+        "id": "MR RYZE#8330",
+        "name": "MR RYZE#8330",
+        "rank": 6,
+        "rankBefore": null,
+        "initial": null,
+        "scoreBefore": 0,
+        "score": 2.17,
+        "games": 2,
+        "pending": false,
+        "delta": null,
+        "form": [
+          "A+",
+          "A+"
+        ]
+      },
+      {
+        "id": "dangcapso1bpm#4648",
+        "name": "dangcapso1bpm#4648",
+        "rank": 7,
+        "rankBefore": null,
+        "initial": null,
+        "scoreBefore": 0,
+        "score": -0.77,
+        "games": 2,
+        "pending": false,
+        "delta": null,
+        "form": [
+          "C",
+          "B"
+        ]
+      },
+      {
+        "id": "Lào gì cũng tôn#5176",
+        "name": "Lào gì cũng tôn#5176",
+        "rank": 8,
+        "rankBefore": 8,
+        "initial": null,
+        "scoreBefore": -2.83,
+        "score": -1.33,
+        "games": 4,
+        "pending": false,
+        "delta": 0,
+        "form": [
+          "B",
+          "B",
+          "S",
+          "C"
+        ]
+      },
+      {
+        "id": "Dont Lie Me#vn2",
+        "name": "Dont Lie Me#vn2",
+        "rank": 9,
+        "rankBefore": 6,
+        "initial": null,
+        "scoreBefore": -1.5,
+        "score": -1.38,
+        "games": 4,
+        "pending": false,
+        "delta": -3,
+        "form": [
+          "B",
+          "B",
+          "C",
+          "A"
+        ]
+      },
+      {
+        "id": "Hùng (Em Kítttt)",
+        "name": "Hùng (Em Kítttt)",
+        "rank": 10,
+        "rankBefore": 7,
+        "initial": null,
+        "scoreBefore": -2.44,
+        "score": -2.44,
+        "games": 2,
+        "pending": false,
+        "delta": -3,
+        "form": [
+          "B",
+          "B"
+        ]
+      },
+      {
+        "id": "Hirosi#ltd02",
+        "name": "Hirosi#ltd02",
+        "rank": 11,
+        "rankBefore": 8,
+        "initial": null,
+        "scoreBefore": -2.83,
+        "score": -2.83,
+        "games": 2,
+        "pending": false,
+        "delta": -3,
+        "form": [
+          "C",
+          "B"
+        ]
+      },
+      {
+        "id": "Cao Minh (MinhNC)",
+        "name": "Cao Minh (MinhNC)",
+        "rank": 12,
+        "rankBefore": 10,
+        "initial": null,
+        "scoreBefore": -4.75,
+        "score": -5.07,
+        "games": 4,
+        "pending": false,
+        "delta": -2,
+        "form": [
+          "C",
+          "C",
+          "C",
+          "B"
+        ]
+      }
+    ]
   }
 ];

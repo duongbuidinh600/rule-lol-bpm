@@ -1,3 +1,4 @@
+import { matchup } from "./matchup.mjs";
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
 const doc = (name) => new URL(`../${name}.md`, import.meta.url);
@@ -65,6 +66,8 @@ const objectiveFields = ["tru", "rong", "baron", "su_gia", "bo_hu_khong", "rong_
 const games = [];
 const ids = new Set();
 const forms = new Map();
+let opening = new Map();
+const sessionPoints = new Map();
 
 function championPortrait(champion, patch) {
   if (!champion) return "";
@@ -143,6 +146,7 @@ for (const block of source.split(/(?=^### )/m).slice(1)) {
     const champion = invalid(row.tuong) ? "" : row.tuong;
     const portrait = championPortrait(champion, portraitPatch);
     const scoreParts = {
+      ...(row.hieu_suat ? { performance: numeric(row.hieu_suat) } : {}),
       base: numeric(row.diem_co_so),
       result: numeric(row.diem_ket_qua),
       matchup: numeric(row.diem_doi_dau),
@@ -166,14 +170,51 @@ for (const block of source.split(/(?=^### )/m).slice(1)) {
       delta: numeric(row.diem_tran),
       ...(Object.values(scoreParts).some(value => value !== null) ? { scoreParts } : {}),
       ...(stats && Object.values(stats).some(value => value !== null) ? { stats } : {}),
+      ...(row.khong_che ? { utility: {
+        cc: numeric(row.khong_che), heal: numeric(row.hoi_mau), shield: numeric(row.tao_khien),
+        dead: numeric(row.nam_xuong), epicDamage: numeric(row.sat_thuong_quai), epic: numeric(row.ha_quai)
+      }} : {}),
       ...(loadout ? { loadout } : {})
     };
   });
+  const date = gameDate(field(block, "Thời điểm thi đấu theo giờ Việt Nam"));
+  const last = games.at(-1);
+  if (last && date < last.date) throw Error(`${id} nằm sai thứ tự ngày thi đấu`);
+  if (date !== last?.date) {
+    if (last && !last.sessionStandings) throw Error(`Chưa chốt BXH cuối buổi ${last.date}`);
+    opening = new Map(last?.standings.map(p => [p.id, p]) ?? []);
+    sessionPoints.clear();
+  } else if (last.sessionStandings) {
+    throw Error(`${id} · Chỉ được chốt BXH ở trận cuối buổi ${date}`);
+  }
+  if (standings.length && standingsStatus !== "Đã chốt cuối buổi") {
+    throw Error(`${id} · Không ghi BXH giữa buổi`);
+  }
+  if (date >= "2026-12-15") {
+    for (const p of players) {
+      const other = players.find(q => q.team !== p.team && q.role === p.role && q.name === p.opponent);
+      const expected = other ? matchup(opening.get(p.id), opening.get(other.id), p.grade, other.grade) : 0;
+      if (p.matchup == null || Math.abs(p.matchup - expected) > 1e-8) {
+        throw Error(`${id} · ${p.name} cần điểm đối đầu ${expected}`);
+      }
+    }
+  }
   for (const p of players) {
+    if (p.delta == null) throw Error(`${id} · Thiếu điểm trận của ${p.name}`);
+    sessionPoints.set(p.id, (sessionPoints.get(p.id) ?? 0) + Math.round(p.delta * 100));
     if (invalid(p.grade)) continue;
     forms.set(p.id, [...(forms.get(p.id) || []), p.grade]);
   }
   for (const p of standings) {
+    const before = opening.get(p.id);
+    if (p.rankBefore !== (before?.rank ?? null) || p.scoreBefore == null ||
+        (before && p.scoreBefore !== before.score)) {
+      throw Error(`${id} · Sai mốc đầu buổi của ${p.name}`);
+    }
+    const total = Math.round(p.scoreBefore * 100) + (sessionPoints.get(p.id) ?? 0);
+    if (Math.round(p.score * 100) !== total) {
+      throw Error(`${id} · Điểm cuối buổi của ${p.name} phải là ${total / 100}`);
+    }
     p.delta = p.rankBefore == null ? null : p.rankBefore - p.rank;
     p.form = [...(forms.get(p.id) || [])];
   }
@@ -184,7 +225,7 @@ for (const block of source.split(/(?=^### )/m).slice(1)) {
   ids.add(id);
   games.push({
     id,
-    date: gameDate(field(block, "Thời điểm thi đấu theo giờ Việt Nam")),
+    date,
     result,
     winner: side(field(block, "Đội thắng")),
     duration: elapsedSeconds(field(block, "Thời lượng")),

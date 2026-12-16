@@ -22,6 +22,7 @@ DIST = Path(__file__).resolve().parent / "dist"
 ROSTER = DIST / "players.json"
 PUBLISHED_LINEUP = DIST / "team-lineup.json"
 LOCAL_DATA = DIST.parent / ".local"
+TEAM_FUND = LOCAL_DATA / "team-fund.json"
 LINEUPS = LOCAL_DATA / "lineups.json"
 ADMIN_PASSWORD = LOCAL_DATA / "admin-password.txt"
 ADMIN_COOKIE = "bpm_admin"
@@ -100,6 +101,15 @@ def save_json(path, data):
         Path(pathname).unlink(missing_ok=True)
 
 
+def load_team_fund():
+    if not TEAM_FUND.exists():
+        return {"balance": None, "revision": 0, "updatedAt": None}
+    data = json.loads(TEAM_FUND.read_text(encoding="utf-8"))
+    if "entries" not in data:
+        data["entries"] = [dict(data, delta=None, reason="Số dư đầu kỳ")]
+    return data
+
+
 def load_admin_password():
     LOCAL_DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
@@ -130,6 +140,9 @@ def load_lineups():
 
 def lineup_from_request(request, roster):
     blue, red = request.get("blue"), request.get("red")
+    blue_slots = request.get("blueSlots", [1, 4, 6, 7, 10])
+    if blue_slots not in ([1, 3, 5, 8, 10], [1, 4, 6, 7, 10]) or any(type(n) is not int for n in blue_slots):
+        raise ValueError("Suất chia đội không hợp lệ.")
     if not all(isinstance(team, list) and len(team) == 5 for team in (blue, red)):
         raise ValueError("Mỗi đội cần đúng 5 người.")
     ids = blue + red
@@ -140,6 +153,7 @@ def lineup_from_request(request, roster):
         "blue": [members[player_id] for player_id in blue],
         "red": [members[player_id] for player_id in red],
         "memberIds": ids,
+        "blueSlots": blue_slots,
     }
 
 
@@ -199,6 +213,16 @@ class Handler(SimpleHTTPRequestHandler):
         parsed = urlsplit(self.path)
         if parsed.path == "/api/admin/session":
             self.send_json(200, {"admin": self.is_admin()})
+        elif parsed.path == "/api/team-fund":
+            try:
+                fund = load_team_fund()
+                if parse_qs(parsed.query).get("history") == ["1"]:
+                    fund.setdefault("entries", [])
+                else:
+                    fund.pop("entries", None)
+                self.send_json(200, fund)
+            except (ValueError, OSError):
+                self.send_json(500, {"error": "Chưa tải được số dư quỹ."})
         elif parsed.path == "/api/team-lineups":
             today = today_key()
             day = parse_qs(parsed.query).get("date", [today])[0]
@@ -273,11 +297,14 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(200, {"date": day, "lineup": lineup})
 
     def do_PUT(self):
-        if self.path not in ("/api/players", "/api/team-lineups"):
+        if self.path not in ("/api/players", "/api/team-lineups", "/api/team-fund"):
             self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
             return
         if not self.is_local_write():
             self.send_json(403, {"error": "Mở bản xem trước nội bộ để lưu thay đổi."})
+            return
+        if self.path in ("/api/players", "/api/team-fund") and not self.is_admin():
+            self.send_json(401, {"error": "Hãy đăng nhập quản trị để lưu thay đổi."})
             return
         if self.path == "/api/team-lineups" and not self.is_admin():
             self.send_json(403, {"error": "Chỉ quản trị viên được chốt đội hình."})
@@ -287,6 +314,29 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             request = self.read_json()
+            if self.path == "/api/team-fund":
+                if not isinstance(request, dict):
+                    raise ValueError("Dữ liệu không hợp lệ.")
+                kind, amount, reason = request.get("kind"), request.get("amount"), request.get("reason")
+                if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 200:
+                    raise ValueError("Nhập lý do từ 1 đến 200 ký tự.")
+                if kind not in ("income", "expense", "balance") or type(amount) is not int or not (0 if kind == "balance" else 1) <= amount < 2**53 or type(request.get("revision")) is not int:
+                    raise ValueError("Khoản thu chi không hợp lệ.")
+                with LOCK:
+                    current = load_team_fund()
+                    if request["revision"] != current["revision"]:
+                        self.send_json(409, {"error": "Quỹ vừa thay đổi. Hãy kiểm tra số dư rồi nhập lại."})
+                        return
+                    before = current["balance"] or 0
+                    balance = amount if kind == "balance" else before + (amount if kind == "income" else -amount)
+                    if balance < 0 or balance >= 2**53 or current["balance"] == balance:
+                        raise ValueError("Kiểm tra lại số tiền và số dư quỹ.")
+                    updated = {"balance": balance, "revision": current["revision"] + 1,
+                               "updatedAt": datetime.now(TEAM_TIME_ZONE).isoformat()}
+                    entry = dict(updated, delta=balance-before, reason=reason.strip())
+                    save_json(TEAM_FUND, dict(updated, entries=[entry, *current.get("entries", [])]))
+                self.send_json(200, updated)
+                return
             if self.path == "/api/team-lineups":
                 self.save_lineup(request)
                 return
