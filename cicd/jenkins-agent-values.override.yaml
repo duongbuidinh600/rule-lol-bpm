@@ -1,0 +1,18 @@
+# Override cho Helm release `jenkins-agent` (chart jenkins-agent-0.2.0, namespace cicd-jenkins).
+# CHỈ chứa các giá trị cần đổi. Dùng với --reuse-values để giữ nguyên
+# jenkins.secret, kaniko.dockerConfigSecret, image, resources... đang chạy.
+#
+#   helm upgrade jenkins-agent <duong-dan-chart> -n cicd-jenkins \
+#     --reuse-values -f cicd/jenkins-agent-values.override.yaml --dry-run=server
+#
+# Xem kết quả dry-run, rồi bỏ --dry-run=server để áp dụng.
+
+fullnameOverride: jenkins-slave-1
+
+jenkins:
+  agentName: jenkins-slave-1
+  # Node đã bỏ nhãn trade-bot-persistent-build; để rỗng để không gắn lại.
+  label: ""
+
+serviceAccount:
+  name: jenkins-slave-1
