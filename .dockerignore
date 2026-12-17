@@ -1,0 +1,12 @@
+.git
+.gitignore
+Jenkinsfile
+cicd
+*.zip
+*.md
+site-bxh-lol/.local
+site-bxh-lol/.openai
+site-bxh-lol/serve.py
+site-bxh-lol/*.mjs
+site-bxh-lol/*.json
+site-bxh-lol/README.md
