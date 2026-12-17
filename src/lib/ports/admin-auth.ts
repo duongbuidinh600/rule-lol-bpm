@@ -18,6 +18,12 @@ export interface AdminAuthResult {
 /**
  * Authentication seam for Admin-only web mutations (backed by Supabase Auth in
  * production and StubAdminAuth in Route Handler seam tests).
+ *
+ * Implementations MUST enforce `app_metadata.role === "admin"` (never `user_metadata`):
+ * - `verifyAccessToken` / `refreshSession` return `null` when tokens are missing, invalid,
+ *   expired, or revoked.
+ * - They throw `AuthError(403, ...)` when a valid token belongs to an authenticated user
+ *   who lacks `app_metadata.role === "admin"`.
  */
 export interface AdminAuth {
   signIn(email: string, password: string): Promise<AdminAuthResult>;
