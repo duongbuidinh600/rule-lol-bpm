@@ -5,7 +5,7 @@ metadata:
     jenkins: kaniko
 spec:
   nodeSelector:
-    build: "true"
+    role: build
   restartPolicy: Never
   containers:
     - name: kaniko
