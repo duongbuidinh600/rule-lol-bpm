@@ -12,6 +12,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AdminAuthProvider } from "@/components/auth/admin-auth-provider";
 import { AdminNavControl } from "@/components/layout/admin-nav-control";
 import { DevNoticeDialog } from "@/components/layout/dev-notice-dialog";
 import { RulesDialog } from "@/components/layout/rules-dialog";
@@ -27,6 +28,14 @@ const NAV_ITEMS = [
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminAuthProvider>
+      <AppShellLayout>{children}</AppShellLayout>
+    </AdminAuthProvider>
+  );
+}
+
+function AppShellLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
