@@ -51,7 +51,7 @@ Dùng điểm thành phần 0–100 của BPM LoL v2 và thay trọng số theo 
 | Support | 7% | 12% | 5% | 24% | 3% | 10% | 4% | 24% | 8% | 3% |
 | Rừng | 12% | 18% | 11% | 10% | 11% | 10% | 4% | 9% | 9% | 6% |
 
-KDA, KP và chỉ số sau phút 15 cộng lại chiếm **22%** ở Support. Hỗ trợ thực tế tính từ khống chế, hồi máu và tạo khiên lên đồng đội. Ở Rừng, quái sử thi và trụ cộng lại chiếm **14%**. [Cách tính các thành phần BPM LoL](/Applications/Project/bpm-lol/.agents/skills/cham-diem-replay-lol/scripts/score_replays.py:134)
+KDA, KP và chỉ số sau phút 15 cộng lại chiếm **22%** ở Support. Hỗ trợ thực tế tính từ khống chế, hồi máu và tạo khiên lên đồng đội. Ở Rừng, quái sử thi và trụ cộng lại chiếm **14%**. Công thức chi tiết nằm trong bảng bên dưới.
 
 Để tính từ số liệu thô, giới hạn từng thành phần cá nhân trong **[0; 100]** và làm tròn hai chữ số. Làm tròn hai chữ số lần nữa sau khi đối chiếu cùng vị trí. Với Rừng, mốc sát thương tướng/phút là **550** và CS/phút là **5,4**. Với Support, hai mốc là **360** và **1,8**. CS gồm lính đường và quái rừng.
 
@@ -123,27 +123,30 @@ Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạn
 2. Nếu tổng dương, nhân với **1,05** cho Top, Rừng, Mid và ADC hoặc **0,80** cho Support. Nếu tổng bằng 0 hoặc âm, giữ nguyên ở bước này.
 3. Gọi kết quả sau bước 2 là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
 
-### Ưu tiên người cuối BXH
+### Ưu tiên 3 người cuối BXH
 
-Xác định người đứng cuối **toàn bộ BXH chính thức đầu buổi**, bất kể điểm âm hay dương. Suất 10 khi chia đội và hạng dự kiến không xác định quyền này. Người cuối bảng giữ ưu tiên cho mọi trận mình chơi trong buổi. Nếu người đó nghỉ, không chuyển quyền cho người khác.
+Từ **17/12/2026**, lấy 3 người đứng cuối **toàn bộ BXH chính thức đầu buổi**, bất kể điểm âm hay dương. Giữ nguyên mức ưu tiên cho từng người trong cả buổi. Ai nghỉ thì suất đó để trống. Hạng dự kiến và thứ tự trong 10 người tham gia chỉ dùng để chia đội.
 
-| Hạng chữ | Điều chỉnh | Điểm sau ưu tiên |
-|:---:|---|---|
-| S+, S | Tăng 50% điểm cộng | Nếu X > 0, lấy X × 1,50 |
-| A+ | Tăng 40% điểm cộng | Nếu X > 0, lấy X × 1,40 |
-| A | Tăng 30% điểm cộng | Nếu X > 0, lấy X × 1,30 |
-| B | Cộng thêm 0,25 điểm | X + 0,25 |
-| C | Giảm 40% điểm trừ | Nếu X < 0, lấy X × 0,60 |
-| D | Giảm 25% điểm trừ | Nếu X < 0, lấy X × 0,75 |
+Ưu tiên áp dụng vào điểm trận sau hệ số vị trí, giữ nguyên điểm hiệu suất và hạng chữ. Với BXH có 12 người, ba cột dưới lần lượt tương ứng hạng 10, 11 và 12.
 
-Nếu không thỏa điều kiện ở dòng tương ứng, giữ nguyên X. Người không được ưu tiên cũng giữ nguyên X.
+| Hạng chữ | Thứ 3 từ cuối | Áp chót | Cuối bảng |
+|:---:|---:|---:|---:|
+| S+, S | Tăng 15% | Tăng 30% | Tăng 50% |
+| A+ | Tăng 10% | Tăng 25% | Tăng 40% |
+| A | Tăng 10% | Tăng 20% | Tăng 30% |
+| B | +0,10 điểm | +0,15 điểm | +0,25 điểm |
+| C | Giảm trừ 15% | Giảm trừ 25% | Giảm trừ 40% |
+| D | Giảm trừ 5% | Giảm trừ 15% | Giảm trừ 25% |
+
+- **S+ đến A** chỉ tăng khi `X > 0`. **B** cộng số điểm cố định kể cả khi `X` bằng 0 hoặc âm. **C và D** chỉ giảm mức trừ khi `X < 0`. Các trường hợp khác giữ nguyên `X`.
+- **Nếu trùng nhóm hạng 8–10**, tính riêng hai phương án. Một phương án dùng điểm cơ sở hạng 8–10 và bỏ qua ưu tiên cuối bảng. Phương án còn lại dùng điểm cơ sở cân bằng và áp dụng ưu tiên cuối bảng. Cả hai cùng tính kết quả, đối đầu và hệ số vị trí. Lấy điểm cao hơn trước khi làm tròn, không cộng dồn.
 
 ### Giới hạn và làm tròn
 
 | Đối tượng | Điểm thấp nhất mỗi trận | Điểm cao nhất mỗi trận |
 |---|---:|---:|
 | Người chơi thông thường | −2,50 | +2,50 |
-| Người hưởng ưu tiên cuối BXH | −2,50 | **Không giới hạn** |
+| Cả 3 người cuối BXH | −2,50 | **Không giới hạn** |
 
 Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất kỳ bước nào của phép tính điểm trận. Áp dụng giới hạn tương ứng rồi làm tròn điểm trận đến hai chữ số thập phân.
 
@@ -151,7 +154,9 @@ Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất 
 
 - Với cùng tổng +2,00 trước hệ số và không có ưu tiên cuối bảng, Top, Rừng, Mid và ADC nhận **+2,10**, còn Support nhận **+1,60**. Nếu tổng là −1,00, cả năm vị trí đều nhận **−1,00**.
 - Hạng 2 đánh C và thua, đối đầu bằng 0, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
-- Hạng 9 không đứng cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
+- Hạng 9 ngoài nhóm 3 người cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
+- Hạng 10 trong BXH 12 người đánh Rừng đạt A, thắng, đối đầu bằng 0. Theo nhóm 8–10 được `(1,10 + 0,25) × 1,05 = 1,4175`. Theo ưu tiên thứ 3 từ cuối được `(0,80 + 0,25) × 1,05 × 1,10 = 1,21275`. Chọn mức cao hơn và ghi **+1,42**.
+- Nếu cả ba cùng đạt C với `X = −1,00`, lần lượt ghi **−0,85**, **−0,75** và **−0,60**.
 - Người cuối BXH 12 người đánh ADC đạt S, thắng và được +0,40 đối đầu, nhận `(1,60 + 0,25 + 0,40) × 1,05 × 1,50 = 3,54375`, làm tròn thành **+3,54**.
 - Người cuối bảng đánh B với X bằng 0 nhận **+0,25**. Nếu đánh C với X bằng −1,00 thì nhận **−0,60**. Nếu đánh D với X bằng −1,50 thì nhận **−1,13**.
 
@@ -185,7 +190,6 @@ Từ ngày 16/12/2026, nhóm thử phương án A cho các lần chia mới. Đ�
 - Chỉ admin được chia, chỉnh sửa và chốt đội hình theo ngày. Khi chỉnh sửa, chọn sẵn 10 người đã chốt. Nếu thay người và chia lại, tính lại suất cho cả nhóm.
 - Mọi người có thể xem đội hình đã chốt, luật chia đội và thứ tự 10 người mà không cần đăng nhập.
 
-## 7. Hai trường hợp chưa chốt
+## 7. Trường hợp chưa chốt
 
-- Nếu nhiều người đồng hạng cuối BXH, ai được hưởng ưu tiên?
-- Nếu người cuối BXH cũng thuộc nhóm hạng 8–10, có cộng dồn thưởng cơ sở của nhóm này với ưu tiên cuối bảng không?
+Nếu có người đồng hạng ở ranh giới hoặc trong nhóm 3 người cuối, nhóm chưa thống nhất cách phân bổ các mức ưu tiên cho những người đồng hạng.
