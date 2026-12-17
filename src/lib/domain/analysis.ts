@@ -281,12 +281,18 @@ function resolveMember(
           )),
     );
   }
-  const members = profiles.members ?? profiles.list?.() ?? [];
+  const profileObj = profiles as {
+    members?: Member[];
+    list?: () => Member[];
+    get?: (id: string) => Member | undefined;
+    find?: (name: string) => Member | undefined;
+  };
+  const members = profileObj.members ?? profileObj.list?.() ?? [];
   const byGet =
-    (person.playerId ? profiles.get?.(person.playerId) : undefined) ??
-    profiles.get?.(person.id);
+    (person.playerId ? profileObj.get?.(person.playerId) : undefined) ??
+    profileObj.get?.(person.id);
   if (byGet) return byGet;
-  const byFind = profiles.find?.(person.name);
+  const byFind = profileObj.find?.(person.name);
   if (byFind) return byFind;
   const targetName = normalized(person.name);
   return members.find(
