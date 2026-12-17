@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-esports-bg: #111317;
+  --color-esports-panel: #191c21;
+  --color-esports-surface: #22252b;
+  --color-esports-border: #30343c;
+  --color-esports-text: #f1f2f4;
+  --color-esports-muted: #b1b6bf;
+  --color-esports-violet: #baa5f3;
+  --color-esports-violet-strong: #9f84ef;
+  --color-esports-blue: #45d7ff;
+  --color-esports-red: #ff728d;
+  --color-esports-gain: #72e0b1;
+  --color-esports-gain-bright: #55ffc1;
+  --color-esports-loss: #ff9aab;
+  --color-esports-gold: #ffe56d;
+
+  --color-grade-s-fg: #ffe0a6;
+  --color-grade-s-bg: #483926;
+  --color-grade-aplus-fg: #f1d7ff;
+  --color-grade-aplus-bg: #4e315e;
+  --color-grade-a-fg: #ded2fb;
+  --color-grade-a-bg: #30283e;
+  --color-grade-b-fg: #c4d7ff;
+  --color-grade-b-bg: #293650;
+  --color-grade-c-fg: #f6c8bc;
+  --color-grade-c-bg: #4c3032;
+  --color-grade-d-fg: #f6b6bd;
+  --color-grade-d-bg: #4e2c38;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-esports-bg);
+    color: var(--color-esports-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--color-esports-border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-esports-violet);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
