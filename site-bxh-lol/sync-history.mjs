@@ -3,6 +3,9 @@ import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 
 const doc = (name) => new URL(`../${name}.md`, import.meta.url);
 const output = (name) => new URL(`./dist/${name}`, import.meta.url);
+const roleMultipliers = new Map([
+  ["Top", 1.05], ["Rừng", 1.05], ["Mid", 1.05], ["ADC", 1.05], ["Support", 0.80]
+]);
 const field = (body, name) =>
   body.split("\n").find(line => line.startsWith(`**${name}**`))
     ?.slice(name.length + 4).replace(/^\s*[—–:-]\s*/, "").trim() || "";
@@ -192,6 +195,13 @@ for (const block of source.split(/(?=^### )/m).slice(1)) {
   }
   if (date >= "2026-12-15") {
     for (const p of players) {
+      if (date >= "2026-12-17") {
+        const multiplier = roleMultipliers.get(p.role);
+        if (multiplier == null) throw Error(`${id} · Vị trí của ${p.name} không hợp lệ: ${p.role}`);
+        if (p.scoreParts?.multiplier !== multiplier) {
+          throw Error(`${id} · ${p.name} (${p.role}) cần hệ số vị trí ${multiplier.toFixed(2).replace(".", ",")}`);
+        }
+      }
       const other = players.find(q => q.team !== p.team && q.role === p.role && q.name === p.opponent);
       const expected = other ? matchup(opening.get(p.id), opening.get(other.id), p.grade, other.grade) : 0;
       if (p.matchup == null || Math.abs(p.matchup - expected) > 1e-8) {

@@ -1,6 +1,6 @@
 # BPM LoL — Luật chấm điểm, xếp hạng và chia đội
 
-**Cập nhật ngày 16/12/2026** · Custom 5v5 Summoner’s Rift
+**Cập nhật ngày 17/12/2026** · Custom 5v5 Summoner’s Rift
 
 Nhóm dùng một bảng xếp hạng (BXH) xuyên suốt, không đặt lại theo tuần hay tháng. **Chấm từng trận, chỉ cập nhật điểm và thứ hạng khi kết thúc buổi.** Cả hai trận ngày 15/12 dùng BXH cuối ngày 10/12 để tính đối đầu. [Sổ điểm ngày 15/12](lich-su-bang-xep-hang-lol.md#trận-vn2-1673146530) đã cập nhật theo mốc này, chưa áp dụng ưu tiên cuối bảng cho buổi đó.
 
@@ -117,8 +117,10 @@ Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạn
 
 ### Kết quả trận và hệ số vị trí
 
+**Hệ số đã chốt, áp dụng từ 17/12/2026.** Các trận trước ngày này giữ nguyên hệ số và điểm đã ghi trong sổ.
+
 1. Tính tổng bằng **điểm cơ sở + điểm kết quả + điểm đối đầu**. Thắng cộng **0,25**, thua trừ **0,25**.
-2. Nếu tổng dương, nhân **0,90** với Support, **1,00** với Rừng hoặc **1,05** với Top, Mid và ADC. Nếu tổng bằng 0 hoặc âm, giữ nguyên.
+2. Nếu tổng dương, nhân với **1,05** cho Top, Rừng, Mid và ADC hoặc **0,80** cho Support. Nếu tổng bằng 0 hoặc âm, giữ nguyên ở bước này.
 3. Gọi kết quả sau bước 2 là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
 
 ### Ưu tiên người cuối BXH
@@ -147,6 +149,7 @@ Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất 
 
 **Ví dụ tính điểm**
 
+- Với cùng tổng +2,00 trước hệ số và không có ưu tiên cuối bảng, Top, Rừng, Mid và ADC nhận **+2,10**, còn Support nhận **+1,60**. Nếu tổng là −1,00, cả năm vị trí đều nhận **−1,00**.
 - Hạng 2 đánh C và thua, đối đầu bằng 0, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
 - Hạng 9 không đứng cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
 - Người cuối BXH 12 người đánh ADC đạt S, thắng và được +0,40 đối đầu, nhận `(1,60 + 0,25 + 0,40) × 1,05 × 1,50 = 3,54375`, làm tròn thành **+3,54**.
