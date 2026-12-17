@@ -1,0 +1,21 @@
+name: Trigger Jenkins
+
+# Replaces a repository webhook: forwards the real push event to the Jenkins
+# GitHub plugin endpoint, which starts bpm/rule-lol-bpm/main.
+on:
+  push:
+    branches: [main]
+
+jobs:
+  notify-jenkins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send push event to Jenkins
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 \
+            -X POST "https://jenkins.169.58.153.62.nip.io/github-webhook/" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -H "X-GitHub-Delivery: ${GITHUB_RUN_ID}" \
+            --data-binary "@${GITHUB_EVENT_PATH}"
