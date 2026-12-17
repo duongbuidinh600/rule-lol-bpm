@@ -5070,7 +5070,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": 0.25,
           "matchup": 0,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 12655,
@@ -5188,7 +5190,9 @@ window.BPM_HISTORY = [
           "base": 1.85,
           "result": 0.25,
           "matchup": 0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 16438,
@@ -5310,7 +5314,9 @@ window.BPM_HISTORY = [
           "base": 1.6,
           "result": 0.25,
           "matchup": 0.2992,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 11759,
@@ -5432,7 +5438,9 @@ window.BPM_HISTORY = [
           "base": 1.85,
           "result": 0.25,
           "matchup": 0.2,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 14622,
@@ -5554,7 +5562,9 @@ window.BPM_HISTORY = [
           "base": 0.8,
           "result": 0.25,
           "matchup": 0.2624,
-          "multiplier": 0.8
+          "multiplier": 0.8,
+          "priority": 0.209984,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 8686,
@@ -5676,7 +5686,9 @@ window.BPM_HISTORY = [
           "base": 0.8,
           "result": -0.25,
           "matchup": 0,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 12000,
@@ -5798,7 +5810,9 @@ window.BPM_HISTORY = [
           "base": -2,
           "result": -0.25,
           "matchup": -0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 10172,
@@ -5916,7 +5930,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": -0.25,
           "matchup": -0.2992,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 10686,
@@ -6038,7 +6054,9 @@ window.BPM_HISTORY = [
           "base": -0.75,
           "result": -0.25,
           "matchup": -0.2,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0.48,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 11230,
@@ -6160,7 +6178,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": -0.25,
           "matchup": -0.2624,
-          "multiplier": 0.8
+          "multiplier": 0.8,
+          "priority": 0.1,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 9716,
@@ -6315,7 +6335,9 @@ window.BPM_HISTORY = [
           "base": -0.75,
           "result": -0.25,
           "matchup": -0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 9051,
@@ -6433,7 +6455,9 @@ window.BPM_HISTORY = [
           "base": -1.25,
           "result": -0.25,
           "matchup": -0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 8472,
@@ -6547,7 +6571,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": -0.25,
           "matchup": 0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0.1,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 8682,
@@ -6665,7 +6691,9 @@ window.BPM_HISTORY = [
           "base": -1.5,
           "result": -0.25,
           "matchup": -0.2,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0.4875,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 10111,
@@ -6783,7 +6811,9 @@ window.BPM_HISTORY = [
           "base": -0.75,
           "result": -0.25,
           "matchup": -0.5,
-          "multiplier": 0.8
+          "multiplier": 0.8,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 5469,
@@ -6901,7 +6931,9 @@ window.BPM_HISTORY = [
           "base": 1.5,
           "result": 0.25,
           "matchup": 0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 13076,
@@ -7023,7 +7055,9 @@ window.BPM_HISTORY = [
           "base": 1.2,
           "result": 0.25,
           "matchup": 0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 12924,
@@ -7137,7 +7171,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": 0.25,
           "matchup": -0.4,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 9742,
@@ -7259,7 +7295,9 @@ window.BPM_HISTORY = [
           "base": 2.1,
           "result": 0.25,
           "matchup": 0.2,
-          "multiplier": 1.05
+          "multiplier": 1.05,
+          "priority": 0,
+          "noUpperCap": false
         },
         "stats": {
           "gold": 14311,
@@ -7377,7 +7415,9 @@ window.BPM_HISTORY = [
           "base": 0,
           "result": 0.25,
           "matchup": 0.5,
-          "multiplier": 0.8
+          "multiplier": 0.8,
+          "priority": 0.15,
+          "noUpperCap": true
         },
         "stats": {
           "gold": 7272,

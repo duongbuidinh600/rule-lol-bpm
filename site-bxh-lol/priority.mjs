@@ -21,7 +21,7 @@ const rules = new Map([
   ["D",  [-1.50,-1.50,0.75, 0.85, 0.95]]
 ]);
 
-export function priorityScore(position, rank, grade, {result, matchup, multiplier}) {
+export function priorityBreakdown(position, rank, grade, {result, matchup, multiplier}) {
   if (![1, 2, 3].includes(position) || !rules.has(grade) ||
       ![result, matchup, multiplier].every(Number.isFinite)) {
     throw Error("Thiếu dữ liệu tính điểm ưu tiên cuối bảng");
@@ -32,10 +32,18 @@ export function priorityScore(position, rank, grade, {result, matchup, multiplie
     const sum = points + result + matchup;
     return sum > 0 ? sum * multiplier : sum;
   }
-  let value = score(base);
+  const subtotal = score(base);
+  let value = subtotal;
   if (grade === "B") value += adjust;
   else if (base * value > 0) value *= adjust;
-  if (rank >= 8 && rank <= 10) value = Math.max(value, score(boosted));
+  if (rank >= 8 && rank <= 10 && score(boosted) > value) {
+    return { base: boosted, priority: 0, value: score(boosted) };
+  }
+  return { base, priority: value - subtotal, value };
+}
+
+export function priorityScore(position, rank, grade, parts) {
+  const { value } = priorityBreakdown(position, rank, grade, parts);
   // Round halves away from zero, including negative scores such as -1.125.
   const cents = Math.round(Math.abs(value) * 100 + 1e-9);
   return Math.max(-2.50, Math.sign(value) * cents / 100);

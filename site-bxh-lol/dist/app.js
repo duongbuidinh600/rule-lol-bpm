@@ -213,7 +213,7 @@ function dayScoreRows(matches) {
     const entries = scores.map(match => match.get(person.id));
     const change = sessionChange(standings.get(person.id)?.score, openingScores.get(person.id) ?? 0);
     return `<tr>
-      <th scope="row">${playerName(person, { useFirstAccount: true })}</th>
+      <th scope="row"><a class="analysis-player-link" href="${window.BPMAnalysis.link(matches[0].date, (window.bpmPlayers.get(person.id) ?? window.bpmPlayers.find(person.name))?.id ?? person.id)}" aria-label="Phân tích ${esc(formatName(person.name).main)}">${playerName(person, { useFirstAccount: true })}<span>Xem phân tích</span></a></th>
       ${entries.map(entry => `<td class="n">${entry ? `<span class="day-score">${roundScore(entry)}</span>` : '<span class="neutral" aria-label="Không tham gia">—</span>'}</td>`).join("")}
       <td class="n point day-total ${signClass(change)}">${points(change)}</td>
     </tr>`;
@@ -238,6 +238,7 @@ function historyDay(date, matches, open) {
         <tbody>${rows || `<tr><td class="empty" colspan="${matches.length + 2}">Chưa có điểm từng người trong sổ trận.</td></tr>`}</tbody>
       </table>
     </div>
+    <div class="history-analysis-link"><div><strong>Mỗi người đã đóng góp thế nào?</strong><p>Xem từng trận và đối chiếu với người cùng vị trí.</p></div><a class="quiet-button" href="${window.BPMAnalysis.link(date)}">Phân tích cá nhân</a></div>
   </details>`;
 }
 
@@ -256,6 +257,13 @@ function renderHistory(openDate) {
   <section class="history-days" aria-label="Lịch sử theo ngày">
     ${days.map(date => historyDay(date, byDate.get(date), date === activeDay)).join("") || '<div class="panel empty"><strong>Chưa có trận đã chốt</strong>Kết quả sẽ xuất hiện ở đây sau khi được ghi vào sổ.</div>'}
   </section>`;
+}
+
+function renderAnalysis(date, playerId) {
+  const matches = games.filter(game => game.date === date);
+  content.innerHTML = `<a class="text-link back-link" href="${historyLink(date)}">Về lịch sử ngày ${esc(dateLabel(date))}</a>`
+    + (matches.length ? window.BPMAnalysis.render(matches, playerId, window.bpmPlayers)
+      : '<section class="panel empty"><h1 id="page-title" tabindex="-1">Chưa có dữ liệu phân tích</h1><p>Chọn ngày có trận đã chốt trong lịch sử.</p></section>');
 }
 
 function counterIcon(icon) {
@@ -569,6 +577,12 @@ function readRoute() {
   }
   if (hash === "lich-su") return { view: "history" };
   if (hash === "chia-team") return { view: "teams" };
+  if (hash.startsWith("phan-tich/")) {
+    try {
+      const [date, playerId] = hash.slice(10).split("/").map(decodeURIComponent);
+      return { view: "analysis", date, playerId };
+    } catch { return { view: "analysis" }; }
+  }
   if (hash.startsWith("lich-su/")) {
     try { return { view: "history", date: decodeURIComponent(hash.slice(8)) }; }
     catch { return { view: "history" }; }
@@ -595,11 +609,12 @@ function render({ focus = false } = {}) {
   const sameMatch = route.view === "match" && route.id === renderedMatchId;
   renderedMatchId = route.view === "match" ? route.id : undefined;
   for (const tab of document.querySelectorAll("[data-section]")) {
-    const section = route.view === "history" || route.view === "match" ? "history" : route.view === "teams" ? "teams" : "ranking";
+    const section = ["history", "match", "analysis"].includes(route.view) ? "history" : route.view === "teams" ? "teams" : "ranking";
     if (tab.dataset.section === section) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
   if (route.view === "history") renderHistory(route.date);
+  else if (route.view === "analysis") renderAnalysis(route.date, route.playerId);
   else if (route.view === "teams") teamDay.render(content, games, window.bpmPlayers);
   else if (route.view === "ranking") renderRanking();
   else if (route.view === "players") content.innerHTML = window.bpmPlayers.render();
@@ -692,6 +707,11 @@ content.addEventListener("focusout", event => {
 content.addEventListener("click", event => {
   const trigger = event.target.closest(".rune-trigger");
   if (trigger) showRunePreview(trigger);
+});
+content.addEventListener("change", event => {
+  if (event.target.id !== "analysis-player") return;
+  const route = readRoute();
+  if (route.view === "analysis") location.href = window.BPMAnalysis.link(route.date, event.target.value);
 });
 runePreview.addEventListener("pointerenter", () => clearTimeout(runeCloseTimer));
 runePreview.addEventListener("pointerleave", event => delayRuneClose(event.relatedTarget));

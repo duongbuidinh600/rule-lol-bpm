@@ -1,4 +1,4 @@
-import { priorityPosition, priorityScore } from "./priority.mjs";
+import { priorityBreakdown, priorityPosition, priorityScore } from "./priority.mjs";
 import { matchup } from "./matchup.mjs";
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
@@ -210,11 +210,16 @@ for (const block of source.split(/(?=^### )/m).slice(1)) {
       }
       if (date >= "2026-12-17") {
         const position = priorityPosition(opening, p.id);
+        p.scoreParts.priority = 0;
+        p.scoreParts.noUpperCap = Boolean(position);
         if (position === null) {
           console.warn(`${id} · ${p.name} đồng hạng cuối bảng, cần đối chiếu ưu tiên thủ công.`);
         } else if (position) {
           const delta = priorityScore(position, opening.get(p.id).rank, p.grade, p.scoreParts);
           if (p.delta !== delta) throw Error(`${id} · ${p.name} cần điểm sau ưu tiên ${delta}`);
+          const {base, priority} = priorityBreakdown(position, opening.get(p.id).rank, p.grade, p.scoreParts);
+          if (p.scoreParts.base !== base) throw Error(`${id} · ${p.name} cần điểm cơ sở ${base}`);
+          p.scoreParts.priority = Number(priority.toFixed(10));
         }
       }
     }
