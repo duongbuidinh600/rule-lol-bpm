@@ -1,0 +1,333 @@
+import { todayInVietnam } from "@/lib/domain/time";
+import type {
+  DailyLineup,
+  FundEntry,
+  LineupMode,
+  Match,
+  Roster,
+  SessionReview,
+  TeamFundState,
+} from "@/lib/domain/types";
+import {
+  normalizeKey,
+  validateDailyLineupInput,
+  validateFundEntryInput,
+  validateMemberEditInput,
+} from "@/lib/domain/validators";
+import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
+import type {
+  AppendFundEntryInput,
+  HealthCheckResult,
+  LatestStandingsSnapshot,
+  Store,
+  UpdateMemberProfileInput,
+  UpsertDailyLineupInput,
+} from "@/lib/ports/store";
+
+interface StoredLineup {
+  date: string;
+  blueMemberIds: string[];
+  redMemberIds: string[];
+  mode: LineupMode;
+  blueSlots: number[] | null;
+  revision: number;
+  updatedAt: string;
+  updatedBy?: string | null;
+}
+
+export interface MemoryStoreOptions {
+  roster?: Roster;
+  lineups?: Record<string, DailyLineup>;
+  fund?: TeamFundState;
+  matches?: Match[];
+  reviews?: Record<string, SessionReview>;
+  healthy?: boolean;
+  now?: () => Date;
+}
+
+export class MemoryStore implements Store {
+  private roster: Roster;
+  private lineups: Map<string, StoredLineup>;
+  private fundEntries: FundEntry[];
+  private matches: Match[];
+  private reviews: Map<string, SessionReview>;
+  private healthy: boolean;
+  private now: () => Date;
+
+  constructor(options: MemoryStoreOptions = {}) {
+    this.roster = options.roster
+      ? structuredClone(options.roster)
+      : { revision: 0, members: [], unassigned: [] };
+    this.lineups = new Map();
+    if (options.lineups) {
+      for (const [date, lineup] of Object.entries(options.lineups)) {
+        const blueIds = lineup.memberIds.slice(0, 5);
+        const redIds = lineup.memberIds.slice(5, 10);
+        this.lineups.set(date, {
+          date,
+          blueMemberIds: [...blueIds],
+          redMemberIds: [...redIds],
+          mode: lineup.mode,
+          blueSlots: lineup.blueSlots ? [...lineup.blueSlots] : null,
+          revision: lineup.revision,
+          updatedAt: lineup.updatedAt ?? new Date().toISOString(),
+        });
+      }
+    }
+    this.fundEntries = options.fund?.entries
+      ? structuredClone(options.fund.entries).sort((a, b) => b.revision - a.revision)
+      : options.fund && options.fund.revision > 0 && options.fund.balance !== null
+        ? [
+            {
+              revision: options.fund.revision,
+              delta: null,
+              balance: options.fund.balance,
+              reason: "Số dư đầu kỳ",
+              updatedAt: options.fund.updatedAt ?? new Date().toISOString(),
+            },
+          ]
+        : [];
+    this.matches = options.matches
+      ? structuredClone(options.matches).map((match, idx) => ({
+          ...match,
+          seq: match.seq ?? idx + 1,
+        }))
+      : [];
+    this.reviews = new Map();
+    if (options.reviews) {
+      for (const [date, review] of Object.entries(options.reviews)) {
+        this.reviews.set(date, structuredClone(review));
+      }
+    }
+    this.healthy = options.healthy ?? true;
+    this.now = options.now ?? (() => new Date());
+  }
+
+  setHealthy(healthy: boolean): void {
+    this.healthy = healthy;
+  }
+
+  async getRoster(): Promise<Roster> {
+    return structuredClone(this.roster);
+  }
+
+  async updateMemberProfile(
+    input: UpdateMemberProfileInput,
+    _adminUserId: string,
+  ): Promise<Roster> {
+    const validated = validateMemberEditInput(input, this.roster);
+    if (!validated.ok) {
+      if (validated.kind === "conflict") {
+        throw new StoreConflictError(validated.error, {
+          roster: structuredClone(this.roster),
+          revision: this.roster.revision,
+        });
+      }
+      throw new StoreValidationError(validated.error);
+    }
+
+    const { id, tag, accounts, hasEstimatedRank, estimatedRank } = validated.data;
+    const member = this.roster.members.find((m) => m.id === id)!;
+    const nextKeys = new Set(accounts.map(normalizeKey));
+
+    const pending = new Map<string, string>();
+    for (const acc of this.roster.unassigned) {
+      const k = normalizeKey(acc);
+      if (!nextKeys.has(k)) pending.set(k, acc);
+    }
+    for (const removed of member.accounts) {
+      const k = normalizeKey(removed);
+      if (!nextKeys.has(k)) pending.set(k, removed);
+    }
+
+    member.tag = tag;
+    member.accounts = accounts;
+    if (hasEstimatedRank) {
+      if (estimatedRank === null) {
+        delete member.estimatedRank;
+      } else {
+        member.estimatedRank = estimatedRank;
+      }
+    }
+    this.roster.unassigned = [...pending.values()];
+    this.roster.revision += 1;
+    return structuredClone(this.roster);
+  }
+
+  private resolveLineup(stored: StoredLineup): DailyLineup {
+    const namesById = new Map(this.roster.members.map((m) => [m.id, m.name]));
+    return {
+      date: stored.date,
+      blue: stored.blueMemberIds.map((id) => namesById.get(id) ?? id),
+      red: stored.redMemberIds.map((id) => namesById.get(id) ?? id),
+      memberIds: [...stored.blueMemberIds, ...stored.redMemberIds],
+      mode: stored.mode,
+      blueSlots: stored.blueSlots ? [...stored.blueSlots] : null,
+      revision: stored.revision,
+      updatedAt: stored.updatedAt,
+    };
+  }
+
+  async getDailyLineup(date: string): Promise<DailyLineup | null> {
+    const stored = this.lineups.get(date);
+    return stored ? this.resolveLineup(stored) : null;
+  }
+
+  async upsertDailyLineup(
+    input: UpsertDailyLineupInput,
+    adminUserId: string,
+    todayDate?: string,
+  ): Promise<DailyLineup> {
+    const today = todayDate ?? todayInVietnam(this.now());
+    const validated = validateDailyLineupInput(input, this.roster, today);
+    if (!validated.ok) {
+      throw new StoreValidationError(validated.error);
+    }
+
+    const current = this.lineups.get(today);
+    const currentRevision = current?.revision ?? 0;
+    if (validated.data.revision !== currentRevision) {
+      throw new StoreConflictError(
+        "Đội hình đã thay đổi. Hãy xem bản đã chốt trước khi cập nhật.",
+        { revision: currentRevision },
+      );
+    }
+
+    const next: StoredLineup = {
+      date: today,
+      blueMemberIds: [...validated.data.blue],
+      redMemberIds: [...validated.data.red],
+      mode: validated.data.mode,
+      blueSlots: validated.data.blueSlots ? [...validated.data.blueSlots] : null,
+      revision: currentRevision + 1,
+      updatedAt: this.now().toISOString(),
+      updatedBy: adminUserId,
+    };
+    this.lineups.set(today, next);
+    return this.resolveLineup(next);
+  }
+
+  async getTeamFund(
+    options: { includeHistory?: boolean } = {},
+  ): Promise<TeamFundState> {
+    const latest = this.fundEntries[0];
+    const base: TeamFundState = latest
+      ? {
+          balance: latest.balance,
+          revision: latest.revision,
+          updatedAt: latest.updatedAt,
+        }
+      : { balance: null, revision: 0, updatedAt: null };
+
+    if (options.includeHistory) {
+      return {
+        ...base,
+        entries: structuredClone(this.fundEntries),
+      };
+    }
+    return base;
+  }
+
+  async appendFundEntry(
+    input: AppendFundEntryInput,
+    adminUserId: string,
+  ): Promise<TeamFundState> {
+    const current = await this.getTeamFund();
+    const validated = validateFundEntryInput(input, current);
+    if (!validated.ok) {
+      if (validated.kind === "conflict") {
+        throw new StoreConflictError(validated.error, {
+          revision: current.revision,
+        });
+      }
+      throw new StoreValidationError(validated.error);
+    }
+
+    const updatedAt = this.now().toISOString();
+    const nextRevision = current.revision + 1;
+    const entry: FundEntry = {
+      id: `fund-${nextRevision}`,
+      revision: nextRevision,
+      kind: validated.data.kind,
+      amount: validated.data.amount,
+      delta: validated.data.delta,
+      balance: validated.data.balance,
+      reason: validated.data.reason,
+      updatedAt,
+      createdBy: adminUserId,
+    };
+    this.fundEntries.unshift(entry);
+    return {
+      balance: entry.balance,
+      revision: entry.revision,
+      updatedAt: entry.updatedAt,
+    };
+  }
+
+  async listMatches(): Promise<Match[]> {
+    return structuredClone(
+      [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0)),
+    );
+  }
+
+  async getMatchById(id: string): Promise<Match | null> {
+    const found = this.matches.find((m) => m.id === id);
+    return found ? structuredClone(found) : null;
+  }
+
+  async listMatchesByDate(date: string): Promise<Match[]> {
+    return structuredClone(
+      this.matches
+        .filter((m) => m.date === date)
+        .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0)),
+    );
+  }
+
+  async getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
+    const ordered = [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+    const latest = [...ordered].reverse().find((m) => m.standings.length > 0);
+    if (!latest) return null;
+    return {
+      date: latest.date,
+      matchId: latest.id,
+      standings: structuredClone(latest.standings),
+    };
+  }
+
+  async listSessionReviews(): Promise<Record<string, SessionReview>> {
+    const result: Record<string, SessionReview> = {};
+    for (const [date, review] of this.reviews.entries()) {
+      result[date] = structuredClone(review);
+    }
+    return result;
+  }
+
+  async getSessionReview(date: string): Promise<SessionReview | null> {
+    const found = this.reviews.get(date);
+    return found ? structuredClone(found) : null;
+  }
+
+  async upsertMatches(matches: Match[]): Promise<{ importedCount: number }> {
+    const byId = new Map(this.matches.map((m) => [m.id, m]));
+    for (let i = 0; i < matches.length; i++) {
+      const cloned = structuredClone(matches[i]);
+      cloned.seq = cloned.seq ?? i + 1;
+      byId.set(cloned.id, cloned);
+    }
+    this.matches = [...byId.values()].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+    return { importedCount: matches.length };
+  }
+
+  async upsertSessionReviews(
+    reviews: SessionReview[],
+  ): Promise<{ importedCount: number }> {
+    for (const review of reviews) {
+      this.reviews.set(review.date, structuredClone(review));
+    }
+    return { importedCount: reviews.length };
+  }
+
+  async checkHealth(): Promise<HealthCheckResult> {
+    return { ok: this.healthy, latencyMs: 1 };
+  }
+}

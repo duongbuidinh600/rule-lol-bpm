@@ -1,0 +1,36 @@
+import type { Roster } from "@/lib/domain/types";
+
+export class StoreConflictError extends Error {
+  readonly status = 409 as const;
+  readonly roster?: Roster;
+  readonly revision?: number;
+
+  constructor(
+    message: string,
+    options?: { roster?: Roster; revision?: number },
+  ) {
+    super(message);
+    this.name = "StoreConflictError";
+    this.roster = options?.roster;
+    this.revision = options?.revision;
+  }
+}
+
+export class StoreValidationError extends Error {
+  readonly status = 400 as const;
+
+  constructor(message: string) {
+    super(message);
+    this.name = "StoreValidationError";
+  }
+}
+
+export class AuthError extends Error {
+  readonly status: 401 | 403;
+
+  constructor(status: 401 | 403, message: string) {
+    super(message);
+    this.name = "AuthError";
+    this.status = status;
+  }
+}
