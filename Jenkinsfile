@@ -1,13 +1,8 @@
 // Pipeline for bpm/rule-lol-bpm/main
+// Runs on the permanent agent jenkins-slave-1.
 // Triggered on push to main by .github/workflows/trigger-jenkins.yml via the GitHub plugin endpoint (no polling).
 pipeline {
-  agent {
-    kubernetes {
-      label 'rule-lol-bpm-build'
-      yaml readTrusted('cicd/podTemplates/kaniko.yaml')
-      defaultContainer 'kaniko'
-    }
-  }
+  agent { label 'jenkins-slave-1' }
 
   triggers {
     githubPush()
@@ -20,9 +15,13 @@ pipeline {
   }
 
   environment {
-    IMAGE_REPO = 'docker.io/lamld2510/rule-lol-bpm'
-    IMAGE_TAG  = "${env.BUILD_NUMBER}"
-    NAMESPACE  = 'bpm'
+    // Used by /opt/jenkins-agent/build-kaniko.sh on the agent
+    DOCKER_REGISTRY = 'docker.io'
+    IMAGE_NAME      = 'lamld2510/rule-lol-bpm'
+    CACHE_REPO      = 'lamld2510/rule-lol-bpm-cache'
+    IMAGE_TAG       = "${env.BUILD_NUMBER}"
+    NAMESPACE       = 'bpm'
+    KUBECONFIG      = '/opt/jenkins-agent/kubeconfig'
   }
 
   stages {
@@ -38,41 +37,26 @@ pipeline {
 
     stage('Build & Push Image with Kaniko') {
       steps {
-        container('kaniko') {
-          sh '''
-            set -eu
-            /kaniko/executor \
-              --dockerfile="${WORKSPACE}/Dockerfile" \
-              --context="dir://${WORKSPACE}" \
-              --destination="${IMAGE_REPO}:${IMAGE_TAG}" \
-              --destination="${IMAGE_REPO}:latest" \
-              --cache=true \
-              --cache-repo="${IMAGE_REPO}-cache" \
-              --verbosity=info
-          '''
-        }
+        sh '/opt/jenkins-agent/build-kaniko.sh'
       }
     }
 
     stage('Deploy') {
       steps {
-        container('kubectl') {
-          sh '''
-            set -eu
-            export KUBECONFIG=/root/.kube/kubeconfig
-            sed "s|__IMAGE__|${IMAGE_REPO}:${IMAGE_TAG}|g" cicd/k8s/deployment.yaml > /tmp/rule-lol-bpm.yaml
-            kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
-            kubectl apply --dry-run=server -f /tmp/rule-lol-bpm.yaml
-            kubectl apply -f /tmp/rule-lol-bpm.yaml
-            kubectl -n "${NAMESPACE}" rollout status deployment/rule-lol-bpm --timeout=180s
-          '''
-        }
+        sh '''
+          set -eu
+          sed "s|__IMAGE__|${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}|g" cicd/k8s/deployment.yaml > rule-lol-bpm.rendered.yaml
+          kubectl apply --dry-run=server -f rule-lol-bpm.rendered.yaml
+          kubectl apply -f rule-lol-bpm.rendered.yaml
+          kubectl -n "${NAMESPACE}" rollout status deployment/rule-lol-bpm --timeout=180s
+        '''
       }
     }
   }
 
   post {
-    success { echo "Deployed ${IMAGE_REPO}:${IMAGE_TAG}" }
+    success { echo "Deployed ${env.DOCKER_REGISTRY}/${env.IMAGE_NAME}:${env.IMAGE_TAG}" }
     failure { echo 'Build failed.' }
+    cleanup { sh 'rm -f rule-lol-bpm.rendered.yaml' }
   }
 }
