@@ -1,5 +1,5 @@
 // Pipeline for bpm/rule-lol-bpm/main
-// Triggered by the GitHub push webhook on main (no SCM polling).
+// Triggered by a push to main (GitHub hook if configured, SCM polling every 5 min as fallback).
 pipeline {
   agent {
     kubernetes {
@@ -11,6 +11,7 @@ pipeline {
 
   triggers {
     githubPush()
+    pollSCM('H/5 * * * *')
   }
 
   options {
