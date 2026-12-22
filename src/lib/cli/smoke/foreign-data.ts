@@ -39,23 +39,18 @@ function isSeededMember(stored: Member, seeded: Member, partial: boolean): boole
   );
 }
 
-function findRosterChanges(
+/**
+ * The Members and Unassigned Accounts that are not as the seed writes them.
+ * `allowLeftovers` overlooks a test tag.
+ */
+export function findMemberChanges(
   stored: Roster,
   seeded: Roster,
-  allowLeftovers: boolean,
+  { allowLeftovers = false }: { allowLeftovers?: boolean } = {},
 ): string[] {
   const found: string[] = [];
   // The seed writes the revision last, so revision 0 means it has not finished.
   const partial = stored.revision === 0;
-  // A leftover test tag is one edit, so it explains one revision more.
-  const leftover = allowLeftovers && stored.members.some(hasMarkerTag);
-  const explained = leftover && stored.revision === seeded.revision + 1;
-  if (!partial && !explained && stored.revision !== seeded.revision) {
-    found.push(
-      `the roster revision is ${stored.revision}, where the seed writes ${seeded.revision}: Members were edited`,
-    );
-  }
-
   const seededById = new Map(seeded.members.map((member) => [member.id, member]));
   for (const member of stored.members) {
     const source = seededById.get(member.id);
@@ -74,6 +69,26 @@ function findRosterChanges(
     if (!seededUnassigned.has(riotId)) {
       found.push(`Unassigned Account ${riotId}, which the seed does not write`);
     }
+  }
+  return found;
+}
+
+function findRosterChanges(
+  stored: Roster,
+  seeded: Roster,
+  allowLeftovers: boolean,
+): string[] {
+  const found = findMemberChanges(stored, seeded, { allowLeftovers });
+  // A leftover test tag is one edit, so it explains one revision more.
+  const leftover = allowLeftovers && stored.members.some(hasMarkerTag);
+  const explained =
+    stored.revision === 0 ||
+    stored.revision === seeded.revision ||
+    (leftover && stored.revision === seeded.revision + 1);
+  if (!explained) {
+    found.unshift(
+      `the roster revision is ${stored.revision}, where the seed writes ${seeded.revision}: Members were edited`,
+    );
   }
   return found;
 }

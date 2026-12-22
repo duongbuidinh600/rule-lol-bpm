@@ -306,6 +306,64 @@ describe("Smoke check: leftovers and failures", () => {
     expect((await project.store.getTeamFund()).revision).toBe(0);
   });
 
+  it("removes both test tags when the Member revision check does not hold", async () => {
+    /** Saves every Member edit, whatever revision it names. */
+    class NoRosterRevision extends FakeStore {
+      override async updateMemberProfile(
+        ...[input, adminId]: Parameters<MemoryStore["updateMemberProfile"]>
+      ) {
+        try {
+          return await super.updateMemberProfile(input, adminId);
+        } catch {
+          const { revision } = await this.getRoster();
+          return super.updateMemberProfile({ ...input, revision }, adminId);
+        }
+      }
+    }
+    const project = new FakeProject();
+    project.store = new NoRosterRevision();
+
+    const { ok, failed } = await smoke(project);
+
+    expect(ok).toBe(false);
+    expect(failed).toEqual([
+      "FAIL  two simultaneous Member edits at one revision: one saved, one CONFLICT: both calls were saved",
+    ]);
+    expect(await contents(project)).toEqual(await contents(await seededProject()));
+  });
+
+  it("does not seed over an edit that an Admin made during the run", async () => {
+    let otherId = "";
+    /** An Admin edits another Member right after the check's own edit. */
+    class BusyProject extends FakeStore {
+      override async updateMemberProfile(
+        ...args: Parameters<MemoryStore["updateMemberProfile"]>
+      ) {
+        const roster = await super.updateMemberProfile(...args);
+        if (!otherId) {
+          const [, other] = roster.members;
+          otherId = other.id;
+          await super.updateMemberProfile(
+            { id: other.id, revision: roster.revision, tag: "captain", accounts: other.accounts },
+            ADMIN_ID,
+          );
+        }
+        return roster;
+      }
+    }
+    const project = new FakeProject();
+    project.store = new BusyProject();
+
+    const { ok, failed } = await smoke(project);
+
+    expect(ok).toBe(false);
+    expect(failed).toContainEqual(
+      expect.stringMatching(/test writes of this run are removed: the roster was edited/),
+    );
+    const roster = await project.store.getRoster();
+    expect(roster.members.find((member) => member.id === otherId)?.tag).toBe("captain");
+  });
+
   it("names the migration of a missing function and still runs the other checks", async () => {
     class NoHistoryFunction extends FakeStore {
       override async replaceMatches(): Promise<never> {
