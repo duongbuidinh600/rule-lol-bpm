@@ -77,7 +77,7 @@ function UnrankedList({ members }: { members: UnrankedMember[] }) {
 
 export default async function HomePage() {
   const store = getStore();
-  const [matches, roster] = await Promise.all([store.listMatches(), store.getRoster()]);
+  const [matches, roster] = await Promise.all([store.listMatches({ playerDetail: false }), store.getRoster()]);
   const board = buildLeaderboard(matches, roster);
   const memberCount = roster.members.filter((member) => !member.archived).length;
 

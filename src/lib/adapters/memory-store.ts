@@ -4,6 +4,7 @@ import type {
   FundEntry,
   LineupMode,
   Match,
+  MatchPlayer,
   Roster,
   SessionReview,
   TeamFundState,
@@ -19,6 +20,7 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ListMatchesOptions,
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
   UpdateMemberProfileInput,
@@ -58,6 +60,11 @@ export interface MemoryStoreOptions {
   reviews?: Record<string, SessionReview>;
   healthy?: boolean;
   now?: () => Date;
+}
+
+function withoutDetail(player: MatchPlayer): MatchPlayer {
+  const { stats, loadout, utility, scoreParts, ...rest } = player;
+  return rest;
 }
 
 export class MemoryStore implements SeedableStore {
@@ -291,8 +298,18 @@ export class MemoryStore implements SeedableStore {
     };
   }
 
-  async listMatches(): Promise<Match[]> {
-    return structuredClone(this.orderedMatches());
+  async listMatches(options: ListMatchesOptions = {}): Promise<Match[]> {
+    const matches = structuredClone(this.orderedMatches());
+    if (options.playerDetail ?? true) return matches;
+    return matches.map((match) => ({
+      ...match,
+      players: match.players.map(withoutDetail),
+    }));
+  }
+
+  async getLastMatch(): Promise<Match | null> {
+    const last = this.orderedMatches().at(-1);
+    return last ? structuredClone(last) : null;
   }
 
   async getMatchById(id: string): Promise<Match | null> {

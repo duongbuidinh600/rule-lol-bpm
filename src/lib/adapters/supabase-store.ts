@@ -16,6 +16,7 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ListMatchesOptions,
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
   Store,
@@ -54,6 +55,16 @@ import {
   toNullableUuid,
   type UnassignedAccountRow,
 } from "./supabase-mappers";
+
+const MATCH_COLUMNS =
+  "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives";
+
+/** What every page needs about a player of a Match. */
+const PLAYER_COLUMNS =
+  "match_id, slot_order, participant_ref, player_id, display_name, team, role, champion, portrait, kills, deaths, assists, opponent_name, grade, matchup, delta";
+
+/** Most of a player row's bytes; only the Match and analysis views read them. */
+const PLAYER_DETAIL_COLUMNS = "score_parts, stats, utility, loadout";
 
 const NON_PRINTABLE_REGEX = /[\p{C}\p{Zl}\p{Zp}]/u;
 
@@ -457,16 +468,20 @@ export class SupabaseStore implements SeedableStore {
     };
   }
 
-  private async hydrateMatchesByRows(matchRows: MatchRow[]): Promise<Match[]> {
+  private async hydrateMatchesByRows(
+    matchRows: MatchRow[],
+    { playerDetail = true }: ListMatchesOptions = {},
+  ): Promise<Match[]> {
     if (matchRows.length === 0) return [];
+    const playerColumns = playerDetail
+      ? `${PLAYER_COLUMNS}, ${PLAYER_DETAIL_COLUMNS}`
+      : PLAYER_COLUMNS;
     const matchIds = matchRows.map((m) => m.id);
     const [playerRows, standingRows] = await Promise.all([
       fetchAllRows<MatchPlayerRow>((from, to) =>
         this.client
           .from("match_players")
-          .select(
-            "match_id, slot_order, participant_ref, player_id, display_name, team, role, champion, portrait, kills, deaths, assists, opponent_name, grade, matchup, delta, score_parts, stats, utility, loadout",
-          )
+          .select(playerColumns)
           .in("match_id", matchIds)
           .order("match_id", { ascending: true })
           .order("slot_order", { ascending: true })
@@ -488,25 +503,33 @@ export class SupabaseStore implements SeedableStore {
     return hydrateMatches(matchRows, playerRows, standingRows);
   }
 
-  async listMatches(): Promise<Match[]> {
+  async listMatches(options: ListMatchesOptions = {}): Promise<Match[]> {
     const matchRows = await fetchAllRows<MatchRow>((from, to) =>
       this.client
         .from("matches")
-        .select(
-          "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives",
-        )
+        .select(MATCH_COLUMNS)
         .order("seq", { ascending: true })
         .range(from, to),
     );
-    return this.hydrateMatchesByRows(matchRows);
+    return this.hydrateMatchesByRows(matchRows, options);
+  }
+
+  async getLastMatch(): Promise<Match | null> {
+    const { data, error } = await this.client
+      .from("matches")
+      .select(MATCH_COLUMNS)
+      .order("seq", { ascending: false })
+      .limit(1);
+
+    if (error) throw mapPostgrestError(error);
+    const hydrated = await this.hydrateMatchesByRows((data as MatchRow[]) ?? []);
+    return hydrated[0] ?? null;
   }
 
   async getMatchById(id: string): Promise<Match | null> {
     const { data, error } = await this.client
       .from("matches")
-      .select(
-        "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives",
-      )
+      .select(MATCH_COLUMNS)
       .eq("id", id)
       .maybeSingle();
 
@@ -520,9 +543,7 @@ export class SupabaseStore implements SeedableStore {
   async listMatchesByDate(date: string): Promise<Match[]> {
     const { data, error } = await this.client
       .from("matches")
-      .select(
-        "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives",
-      )
+      .select(MATCH_COLUMNS)
       .eq("match_date", date)
       .order("seq", { ascending: true });
 

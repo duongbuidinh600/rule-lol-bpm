@@ -39,6 +39,11 @@ export interface LatestStandingsSnapshot {
   standings: SessionStanding[];
 }
 
+export interface ListMatchesOptions {
+  /** Defaults to true. */
+  playerDetail?: boolean;
+}
+
 export interface ReplaceMatchesOptions {
   /** Lets the import drop stored Matches that are no longer in the ledger. */
   allowRemoval?: boolean;
@@ -79,7 +84,13 @@ export interface Store {
     adminUserId: string,
   ): Promise<TeamFundState>;
 
-  listMatches(): Promise<Match[]>;
+  /**
+   * The full history in the order it was played. Without `playerDetail`, players carry
+   * no `stats`, `loadout`, `utility`, or `scoreParts`, which are most of the bytes.
+   */
+  listMatches(options?: ListMatchesOptions): Promise<Match[]>;
+  /** The Match played last, or null before the first one. */
+  getLastMatch(): Promise<Match | null>;
   getMatchById(id: string): Promise<Match | null>;
   listMatchesByDate(date: string): Promise<Match[]>;
   getLatestStandings(): Promise<LatestStandingsSnapshot | null>;

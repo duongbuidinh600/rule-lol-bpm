@@ -238,4 +238,24 @@ describe("MemoryStore simultaneous writes", () => {
     const fund = await store.getTeamFund({ includeHistory: true });
     expect(fund.entries?.map((entry) => entry.reason)).toEqual(["first"]);
   });
+
+  it("leaves the heavy columns out of the history when asked, and reads the last Match alone", async () => {
+    const stats = { gold: 1, cs: 2, damage: 3, vision: 4 };
+    const match = (id: string, seq: number) =>
+      ({
+        id,
+        seq,
+        date: "2026-12-10",
+        players: [{ id: "a", name: "a", grade: "S", stats }],
+        standings: [],
+      }) as unknown as Match;
+    const store = new MemoryStore({ matches: [match("second", 2), match("first", 1)] });
+
+    const listed = await store.listMatches({ playerDetail: false });
+
+    expect(listed[0].players[0]).toEqual({ id: "a", name: "a", grade: "S" });
+    expect((await store.listMatches())[0].players[0].stats).toEqual(stats);
+    expect((await store.getLastMatch())?.id).toBe("second");
+    expect(await new MemoryStore().getLastMatch()).toBeNull();
+  });
 });
