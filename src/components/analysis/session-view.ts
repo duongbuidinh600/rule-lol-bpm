@@ -86,14 +86,14 @@ export interface SessionView {
   people: PersonView[];
 }
 
-function outcomeOf({ game, person }: AnalysisParticipantEntry): MatchOutcome {
-  if (!game.winner || !person.team) return "unknown";
-  return game.winner === person.team ? "win" : "loss";
+function outcomeOf({ match, person }: AnalysisParticipantEntry): MatchOutcome {
+  if (!match.winner || !person.team) return "unknown";
+  return match.winner === person.team ? "win" : "loss";
 }
 
-function auditStatus(matches: boolean | null): AuditStatus {
-  if (matches === null) return "unverified";
-  return matches ? "match" : "mismatch";
+function auditStatus(agrees: boolean | null): AuditStatus {
+  if (agrees === null) return "unverified";
+  return agrees ? "match" : "mismatch";
 }
 
 /**
@@ -107,7 +107,7 @@ export function currentReview(
 ): SessionReview | null {
   if (!review) return null;
   const fingerprints = new Map(
-    matches.map((game) => [game.id, sourceFingerprint(game)]),
+    matches.map((match) => [match.id, sourceFingerprint(match)]),
   );
   const reviewed = Object.entries(review.reviewedMatches);
   const unchanged =
@@ -122,32 +122,32 @@ function toMatchView(
   entry: AnalysisParticipantEntry,
   review: SessionReview | null,
 ): PersonMatchView {
-  const { game, person, index } = entry;
-  const computed = report(game, person);
-  const spoken = matchCommentary(game, person, review);
+  const { match, person, index } = entry;
+  const computed = report(match, person);
+  const spoken = matchCommentary(match, person, review);
   return {
-    matchId: game.id,
+    matchId: match.id,
     number: index + 1,
     champion: person.champion,
     portrait: person.portrait,
     role: person.role,
-    duration: game.duration,
+    duration: match.duration,
     outcome: outcomeOf(entry),
     grade: person.grade,
     delta: person.delta,
     commentary: spoken ? { title: spoken.title, text: spoken.text } : null,
     build: spoken?.build
-      ? { ...spoken.build, source: resolveItemSource(game, review) }
+      ? { ...spoken.build, source: resolveItemSource(match, review) }
       : null,
     observations: computed.remarks,
     opponentName: computed.opponent?.name ?? null,
     opponentChampion: computed.opponent?.champion ?? null,
     rows: computed.rows,
     audit: {
-      status: auditStatus(computed.audit.matches),
+      status: auditStatus(computed.audit.agrees),
       rows: scoreRows(person),
       explanation: scoreExplanation(person),
-      scoringRule: game.scoringRule,
+      scoringRule: match.scoringRule,
     },
     missing: computed.missing,
   };

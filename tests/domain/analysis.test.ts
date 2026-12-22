@@ -89,10 +89,10 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     ) => audit({ scoreParts: parts, delta });
 
     expect(
-      check({ base: 1.6, result: 0.25, matchup: 0, multiplier: 1.05 }, 1.94).matches,
+      check({ base: 1.6, result: 0.25, matchup: 0, multiplier: 1.05 }, 1.94).agrees,
     ).toBe(true);
     expect(
-      check({ base: -1.25, result: -0.25, matchup: 0, multiplier: 0.9 }, -1.5).matches,
+      check({ base: -1.25, result: -0.25, matchup: 0, multiplier: 0.9 }, -1.5).agrees,
     ).toBe(true);
     expect(
       check({ base: 3, result: 0.25, matchup: 0.4, multiplier: 1.05 }, 2.5).calculated,
@@ -101,7 +101,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       check({ base: -3, result: -0.25, matchup: -0.4, multiplier: 1 }, -2.5).calculated,
     ).toBe(-2.5);
     expect(
-      check({ base: 1.6, result: 0.25, matchup: 0, multiplier: 1.05 }, 2.5).matches,
+      check({ base: 1.6, result: 0.25, matchup: 0, multiplier: 1.05 }, 2.5).agrees,
     ).toBe(false);
   });
 
@@ -213,7 +213,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       expect(story?.review).toBeTruthy();
       expect(md).toContain(`**Nhìn lại cả buổi — ${story!.title}**`);
       for (const entry of person.entries) {
-        const spoken = matchCommentary(entry.game, entry.person, reviews);
+        const spoken = matchCommentary(entry.match, entry.person, reviews);
         expect(spoken?.title).toBeTruthy();
         expect(spoken?.text).toBeTruthy();
         expect(md).toContain(`**${spoken!.title}**`);
@@ -259,7 +259,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       (p) => p.name === "penaldo#haild",
     )!;
     const build = morgana.entries
-      .map(({ game, person }) => matchCommentary(game, person, reviews)?.build)
+      .map(({ match, person }) => matchCommentary(match, person, reviews)?.build)
       .find((review) => review?.status === "Cần rà soát việc nâng đồ");
     expect(build?.text).toContain("Giáp Tay Vỡ Nát");
     expect(build?.text).toContain("chưa có vàng còn lại và lịch sử mua");
@@ -280,8 +280,8 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       const story = sessionCommentary(p, reviews);
       expect(story?.review).toBeTruthy();
       expect(markdown(day, profiles, reviews)).toContain(story!.title);
-      for (const { game, person } of p.entries) {
-        expect(audit(person).matches).toBe(true);
+      for (const { match: game, person } of p.entries) {
+        expect(audit(person).agrees).toBe(true);
         expect(audit(person).performance).toBeGreaterThan(0);
         expect(matchCommentary(game, person, reviews)?.build?.text).toBeTruthy();
         expect(report(game, person).missing).toHaveLength(0);
@@ -297,12 +297,12 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     for (const p of people) {
       expect(p.entries).toHaveLength(2);
       expect(sessionCommentary(p, reviews)?.review).toBeTruthy();
-      expect(p.entries.map(({ game }) => game.id)).toEqual([
+      expect(p.entries.map(({ match }) => match.id)).toEqual([
         "VN2-1675163109",
         "VN2-1675188370",
       ]);
       for (const { person } of p.entries) {
-        expect(audit(person).matches).toBe(true);
+        expect(audit(person).agrees).toBe(true);
       }
     }
     const md = markdown(day, profiles, reviews);

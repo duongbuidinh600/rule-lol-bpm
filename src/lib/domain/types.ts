@@ -369,7 +369,7 @@ export interface MemberLatestSessionReview {
 }
 
 /**
- * Aggregated internal BPM LoL performance dossier for an active Member.
+ * The Member Profile: aggregated internal BPM LoL performance of an active Member.
  * Never includes external Riot solo-queue rank.
  */
 export interface MemberProfile {

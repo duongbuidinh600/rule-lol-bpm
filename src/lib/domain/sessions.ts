@@ -48,7 +48,7 @@ export function sessionScores(session: Session, roster: Roster): SessionScore[] 
     name,
     tag,
     results: session.matches.map((match) => {
-      const entry = entries.find(({ game }) => game.id === match.id);
+      const entry = entries.find((entry) => entry.match.id === match.id);
       if (!entry) return null;
       const { grade, delta } = entry.person;
       return { matchId: match.id, grade, delta };

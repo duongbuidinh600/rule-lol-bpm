@@ -99,7 +99,7 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
         expect(sessionCommentary(person, storedReviews)?.title).toBeTruthy();
         for (const entry of person.entries) {
           expect(
-            matchCommentary(entry.game, entry.person, storedReviews)?.title,
+            matchCommentary(entry.match, entry.person, storedReviews)?.title,
           ).toBeTruthy();
         }
       }

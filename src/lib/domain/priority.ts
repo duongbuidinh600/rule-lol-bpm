@@ -1,3 +1,5 @@
+import { SCORE_LIMIT } from "./points";
+
 export interface PriorityStandingRow<TId = string> {
   id: TId;
   rank: number | null;
@@ -94,5 +96,5 @@ export function priorityScore(
   const { value } = priorityBreakdown(position, rank, grade, parts);
   // Round halves away from zero, including negative scores such as -1.125.
   const cents = Math.round(Math.abs(value) * 100 + 1e-9);
-  return Math.max(-2.5, (Math.sign(value) * cents) / 100);
+  return Math.max(-SCORE_LIMIT, (Math.sign(value) * cents) / 100);
 }
