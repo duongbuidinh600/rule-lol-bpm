@@ -12,6 +12,11 @@ const MIGRATION_2 = path.join(
   "0002_history_and_reviews.sql",
 );
 
+const MIGRATION_3 = path.join(
+  MIGRATIONS_DIR,
+  "0003_replace_match_history.sql",
+);
+
 describe("Supabase SQL migrations contract", () => {
   it("0001 defines all mutable tables, constraints, strict RLS with zero anon/authenticated policies, and three atomic RPCs", async () => {
     const sql = await readFile(MIGRATION_1, "utf8");
@@ -125,6 +130,23 @@ describe("Supabase SQL migrations contract", () => {
     expect(sql).toMatch(
       /session_reviews[\s\S]*?session_date\s+DATE\s+PRIMARY KEY[\s\S]*?reviewed_matches\s+JSONB[\s\S]*?players\s+JSONB/i,
     );
+  });
+
+  it("0003 replaces the Match history in one function that only service_role may call", async () => {
+    const sql = await readFile(MIGRATION_3, "utf8");
+
+    expect(sql).toMatch(
+      /CREATE OR REPLACE FUNCTION public\.replace_match_history\b/i,
+    );
+    expect(sql).toMatch(/SECURITY DEFINER\s+SET search_path = public/i);
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.replace_match_history\([^)]*\) FROM PUBLIC, anon, authenticated;/i,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.replace_match_history\([^)]*\) TO service_role;/i,
+    );
+    // Supabase's API roles refuse a DELETE without WHERE, also inside a function.
+    expect(sql).not.toMatch(/DELETE FROM public\.\w+\s*;/i);
   });
 
   it("grants table access to service_role only, without relying on Supabase default privileges", async () => {

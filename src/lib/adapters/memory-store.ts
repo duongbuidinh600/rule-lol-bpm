@@ -19,9 +19,15 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ReplaceMatchesOptions,
+  ReplaceMatchesResult,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
+import {
+  assertUniqueMatches,
+  selectRemovedMatchIds,
+} from "./history-plan";
 import {
   isRosterSeeded,
   selectMissingFundEntries,
@@ -216,6 +222,11 @@ export class MemoryStore implements SeedableStore {
     return this.resolveLineup(next);
   }
 
+  /* Read without an await, so that no other write can slip in between check and write. */
+  private orderedMatches(): Match[] {
+    return [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+  }
+
   async getTeamFund(
     options: { includeHistory?: boolean } = {},
   ): Promise<TeamFundState> {
@@ -274,9 +285,7 @@ export class MemoryStore implements SeedableStore {
   }
 
   async listMatches(): Promise<Match[]> {
-    return structuredClone(
-      [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0)),
-    );
+    return structuredClone(this.orderedMatches());
   }
 
   async getMatchById(id: string): Promise<Match | null> {
@@ -293,8 +302,9 @@ export class MemoryStore implements SeedableStore {
   }
 
   async getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
-    const ordered = [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
-    const latest = [...ordered].reverse().find((m) => m.standings.length > 0);
+    const latest = this.orderedMatches()
+      .reverse()
+      .find((m) => m.standings.length > 0);
     if (!latest) return null;
     return {
       date: latest.date,
@@ -316,15 +326,21 @@ export class MemoryStore implements SeedableStore {
     return found ? structuredClone(found) : null;
   }
 
-  async upsertMatches(matches: Match[]): Promise<{ importedCount: number }> {
-    const byId = new Map(this.matches.map((m) => [m.id, m]));
-    for (let i = 0; i < matches.length; i++) {
-      const cloned = structuredClone(matches[i]);
-      cloned.seq = cloned.seq ?? i + 1;
-      byId.set(cloned.id, cloned);
-    }
-    this.matches = [...byId.values()].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
-    return { importedCount: matches.length };
+  async replaceMatches(
+    matches: Match[],
+    options: ReplaceMatchesOptions = {},
+  ): Promise<ReplaceMatchesResult> {
+    assertUniqueMatches(matches);
+    const removedIds = selectRemovedMatchIds(
+      this.orderedMatches().map((match) => match.id),
+      matches,
+      Boolean(options.allowRemoval),
+    );
+    this.matches = structuredClone(matches).map((match, idx) => ({
+      ...match,
+      seq: match.seq ?? idx + 1,
+    }));
+    return { importedCount: matches.length, removedIds };
   }
 
   async upsertSessionReviews(
