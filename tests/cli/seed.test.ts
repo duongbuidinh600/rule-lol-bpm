@@ -155,6 +155,23 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
     ).toThrow(/legacy fingerprint/i);
   });
 
+  it("rejects a typed input path that does not exist instead of importing other data", async () => {
+    const pathOptions = [
+      "playersPath",
+      "lineupPath",
+      "reviewsPath",
+      "legacyHistoryPath",
+      "fundPath",
+      "lineupsPath",
+    ] as const;
+    for (const option of pathOptions) {
+      await expect(
+        prepareSeedBundle({ [option]: "missing/typo.json" }),
+        option,
+      ).rejects.toThrow(/File not found: .*typo\.json/);
+    }
+  });
+
   it("keeps live Admin edits when the seed runs again", async () => {
     const store = new MemoryStore();
     await runSeed({ store });
@@ -217,10 +234,15 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
     tempDirs.push(tmpDir);
 
-    // Absent optional files -> clean no-op without throwing
+    // No .local/ files under cwd -> clean no-op without throwing
+    const repo = process.cwd();
     const missingBundle = await prepareSeedBundle({
-      fundPath: path.join(tmpDir, "missing-fund.json"),
-      lineupsPath: path.join(tmpDir, "missing-lineups.json"),
+      cwd: tmpDir,
+      playersPath: path.join(repo, "tests/fixtures/legacy-players.json"),
+      lineupPath: path.join(repo, "tests/fixtures/legacy-lineup.json"),
+      reviewsPath: path.join(repo, "tests/fixtures/legacy-reviews.json"),
+      legacyHistoryPath: path.join(repo, "tests/fixtures/legacy-history.json"),
+      ledgerPath: path.join(repo, "lich-su-bang-xep-hang-lol.md"),
     });
     expect(missingBundle.fundEntries).toEqual([]);
     expect(missingBundle.dailyLineups).toHaveLength(1);

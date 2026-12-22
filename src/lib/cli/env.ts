@@ -59,6 +59,21 @@ export async function resolveFirstExistingPath(
   return null;
 }
 
+/**
+ * Resolves an input file. A path the user typed must exist, because falling back would
+ * silently import different data. Default locations are optional.
+ */
+export async function resolveInputPath(
+  typedPath: string | undefined,
+  defaultPaths: string[],
+): Promise<string | null> {
+  if (typedPath === undefined) return resolveFirstExistingPath(defaultPaths);
+  if (!(await fileExists(typedPath))) {
+    throw new Error(`File not found: ${typedPath}`);
+  }
+  return typedPath;
+}
+
 export function createCliSupabaseStore(): SupabaseStore {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();

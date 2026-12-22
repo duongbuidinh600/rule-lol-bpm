@@ -21,7 +21,7 @@ import type {
 } from "@/lib/domain/types";
 import { normalizeKey } from "@/lib/domain/validators";
 import { derivePatch, getItemDataUrl } from "@/lib/riot-assets";
-import { fileExists, resolveFirstExistingPath } from "./env";
+import { resolveInputPath } from "./env";
 
 const DDRAGON_ITEM_URL_REGEX =
   /^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/\d+\.\d+\.\d+\/img\/item\/.+\.png$/;
@@ -513,9 +513,10 @@ export async function prepareSeedBundle(
   options: PrepareSeedBundleOptions = {},
 ): Promise<PreparedSeedBundle> {
   const cwd = options.cwd ?? process.cwd();
+  const typed = (file?: string): string | undefined =>
+    file === undefined ? undefined : path.resolve(cwd, file);
 
-  const playersPath = await resolveFirstExistingPath([
-    options.playersPath ? path.resolve(cwd, options.playersPath) : undefined,
+  const playersPath = await resolveInputPath(typed(options.playersPath), [
     path.resolve(cwd, "site-bxh-lol/dist/players.json"),
     path.resolve(cwd, "tests/fixtures/legacy-players.json"),
   ]);
@@ -526,8 +527,7 @@ export async function prepareSeedBundle(
   }
   const roster = JSON.parse(await readFile(playersPath, "utf8")) as Roster;
 
-  const lineupPath = await resolveFirstExistingPath([
-    options.lineupPath ? path.resolve(cwd, options.lineupPath) : undefined,
+  const lineupPath = await resolveInputPath(typed(options.lineupPath), [
     path.resolve(cwd, "site-bxh-lol/dist/team-lineup.json"),
     path.resolve(cwd, "tests/fixtures/legacy-lineup.json"),
   ]);
@@ -546,16 +546,12 @@ export async function prepareSeedBundle(
   }
 
   // Optional .local/lineups.json
-  const candidateLineupsPath = options.lineupsPath
-    ? path.resolve(cwd, options.lineupsPath)
-    : path.resolve(cwd, "site-bxh-lol/.local/lineups.json");
-  let resolvedLineupsPath: string | null = null;
-  let lineupsSkipped = true;
-  if (await fileExists(candidateLineupsPath)) {
-    resolvedLineupsPath = candidateLineupsPath;
-    lineupsSkipped = false;
+  const lineupsPath = await resolveInputPath(typed(options.lineupsPath), [
+    path.resolve(cwd, "site-bxh-lol/.local/lineups.json"),
+  ]);
+  if (lineupsPath) {
     const localLineups = JSON.parse(
-      await readFile(candidateLineupsPath, "utf8"),
+      await readFile(lineupsPath, "utf8"),
     ) as Record<string, LegacyLineupPayload>;
     for (const [date, payload] of Object.entries(localLineups)) {
       lineupsByDate.set(
@@ -566,23 +562,18 @@ export async function prepareSeedBundle(
   }
 
   // Optional .local/team-fund.json
-  const candidateFundPath = options.fundPath
-    ? path.resolve(cwd, options.fundPath)
-    : path.resolve(cwd, "site-bxh-lol/.local/team-fund.json");
-  let resolvedFundPath: string | null = null;
-  let fundSkipped = true;
+  const fundPath = await resolveInputPath(typed(options.fundPath), [
+    path.resolve(cwd, "site-bxh-lol/.local/team-fund.json"),
+  ]);
   let fundEntries: SeedFundEntryRecord[] = [];
-  if (await fileExists(candidateFundPath)) {
-    resolvedFundPath = candidateFundPath;
-    fundSkipped = false;
+  if (fundPath) {
     const rawFund = JSON.parse(
-      await readFile(candidateFundPath, "utf8"),
+      await readFile(fundPath, "utf8"),
     ) as LegacyFundFile;
     fundEntries = parseLegacyFundEntries(rawFund);
   }
 
-  const reviewsPath = await resolveFirstExistingPath([
-    options.reviewsPath ? path.resolve(cwd, options.reviewsPath) : undefined,
+  const reviewsPath = await resolveInputPath(typed(options.reviewsPath), [
     path.resolve(cwd, "site-bxh-lol/dist/analysis-commentary.js"),
     path.resolve(cwd, "tests/fixtures/legacy-reviews.json"),
   ]);
@@ -592,10 +583,7 @@ export async function prepareSeedBundle(
     );
   }
 
-  const legacyHistoryPath = await resolveFirstExistingPath([
-    options.legacyHistoryPath
-      ? path.resolve(cwd, options.legacyHistoryPath)
-      : undefined,
+  const legacyHistoryPath = await resolveInputPath(typed(options.legacyHistoryPath), [
     path.resolve(cwd, "tests/fixtures/legacy-history.json"),
     path.resolve(cwd, "site-bxh-lol/dist/history-data.js"),
   ]);
@@ -638,12 +626,12 @@ export async function prepareSeedBundle(
       reviewsPath,
       legacyHistoryPath,
       ledgerPath,
-      fundPath: resolvedFundPath,
-      lineupsPath: resolvedLineupsPath,
+      fundPath,
+      lineupsPath,
     },
     optionalSkipped: {
-      fund: fundSkipped,
-      lineups: lineupsSkipped,
+      fund: fundPath === null,
+      lineups: lineupsPath === null,
     },
   };
 }
