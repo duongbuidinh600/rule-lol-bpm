@@ -1,5 +1,6 @@
 import { Trophy } from "lucide-react";
 import { LegacyHashRedirect } from "@/components/layout/legacy-hash-redirect";
+import { TeamFundCard } from "@/components/team-fund/team-fund-card";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -24,6 +25,8 @@ export default function HomePage() {
         </div>
         <Badge variant="default">Đang phát triển</Badge>
       </section>
+
+      <TeamFundCard />
 
       <Card>
         <CardHeader>
