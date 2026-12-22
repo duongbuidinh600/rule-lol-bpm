@@ -69,6 +69,11 @@ export interface PrepareSeedBundleOptions {
   lineupsPath?: string;
 }
 
+export interface SkippedLineup {
+  date: string;
+  reason: string;
+}
+
 export interface PreparedSeedBundle {
   roster: Roster;
   dailyLineups: SeedDailyLineupRecord[];
@@ -87,6 +92,8 @@ export interface PreparedSeedBundle {
     fund: boolean;
     lineups: boolean;
   };
+  /** `lineups.json` entries that could not be resolved and are not seeded. */
+  skippedLineups: SkippedLineup[];
 }
 
 export interface RunSeedOptions extends PrepareSeedBundleOptions {
@@ -545,7 +552,9 @@ export async function prepareSeedBundle(
     }
   }
 
-  // Optional .local/lineups.json
+  // Optional .local/lineups.json. It is a live local file, so an old entry may name a
+  // Member who has since been archived or renamed. That must not block the rest.
+  const skippedLineups: SkippedLineup[] = [];
   const lineupsPath = await resolveInputPath(typed(options.lineupsPath), [
     path.resolve(cwd, "site-bxh-lol/.local/lineups.json"),
   ]);
@@ -554,10 +563,17 @@ export async function prepareSeedBundle(
       await readFile(lineupsPath, "utf8"),
     ) as Record<string, LegacyLineupPayload>;
     for (const [date, payload] of Object.entries(localLineups)) {
-      lineupsByDate.set(
-        date,
-        parseLegacyLineupRecord(date, payload, roster),
-      );
+      try {
+        lineupsByDate.set(
+          date,
+          parseLegacyLineupRecord(date, payload, roster),
+        );
+      } catch (error) {
+        skippedLineups.push({
+          date,
+          reason: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
   }
 
@@ -633,6 +649,7 @@ export async function prepareSeedBundle(
       fund: fundPath === null,
       lineups: lineupsPath === null,
     },
+    skippedLineups,
   };
 }
 

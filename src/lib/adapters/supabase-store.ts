@@ -16,6 +16,8 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ReplaceMatchesOptions,
+  ReplaceMatchesResult,
   Store,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
@@ -604,54 +606,25 @@ export class SupabaseStore implements SeedableStore {
     return hydrateSessionReview(data as SessionReviewRow);
   }
 
-  async upsertMatches(matches: Match[]): Promise<{ importedCount: number }> {
-    if (matches.length === 0) {
-      return { importedCount: 0 };
-    }
-
-    const nowIso = new Date().toISOString();
+  /** One RPC, so that Postgres applies the whole history in a single transaction. */
+  async replaceMatches(
+    matches: Match[],
+    options: ReplaceMatchesOptions = {},
+  ): Promise<ReplaceMatchesResult> {
     const serialized = matches.map((match, idx) =>
       serializeMatchForDb(match, match.seq ?? idx + 1),
     );
-
-    const { error: matchesErr } = await this.client.from("matches").upsert(
-      serialized.map((s) => ({ ...s.matchRow, updated_at: nowIso })),
-      { onConflict: "id" },
-    );
-    if (matchesErr) throw mapPostgrestError(matchesErr);
-
-    const allPlayerRows = serialized.flatMap((s) => s.playerRows);
-    if (allPlayerRows.length > 0) {
-      const { error: playersErr } = await this.client
-        .from("match_players")
-        .upsert(allPlayerRows, { onConflict: "match_id,slot_order" });
-      if (playersErr) throw mapPostgrestError(playersErr);
-    }
-
-    // Trim any stale slots and replace standings cleanly per match using exact eq(match_id)
-    for (const { matchRow, playerRows, standingRows } of serialized) {
-      const { error: trimPlayersErr } = await this.client
-        .from("match_players")
-        .delete()
-        .eq("match_id", matchRow.id)
-        .gte("slot_order", playerRows.length);
-      if (trimPlayersErr) throw mapPostgrestError(trimPlayersErr);
-
-      const { error: clearStandingsErr } = await this.client
-        .from("session_standings")
-        .delete()
-        .eq("match_id", matchRow.id);
-      if (clearStandingsErr) throw mapPostgrestError(clearStandingsErr);
-
-      if (standingRows.length > 0) {
-        const { error: standingsErr } = await this.client
-          .from("session_standings")
-          .upsert(standingRows, { onConflict: "match_id,participant_ref" });
-        if (standingsErr) throw mapPostgrestError(standingsErr);
-      }
-    }
-
-    return { importedCount: matches.length };
+    const { data, error } = await this.client.rpc("replace_match_history", {
+      p_matches: serialized.map((s) => s.matchRow),
+      p_players: serialized.flatMap((s) => s.playerRows),
+      p_standings: serialized.flatMap((s) => s.standingRows),
+      p_allow_removal: Boolean(options.allowRemoval),
+    });
+    if (error) throw mapPostgrestError(error);
+    return {
+      importedCount: matches.length,
+      removedIds: (data as string[] | null) ?? [],
+    };
   }
 
   async upsertSessionReviews(

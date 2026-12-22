@@ -17,7 +17,7 @@ const reviews = fixture<Record<string, SessionReview>>("legacy-reviews.json");
 
 async function useStore(matches: Match[] = games) {
   const store = new MemoryStore({ roster });
-  await store.upsertMatches(structuredClone(matches));
+  await store.replaceMatches(structuredClone(matches));
   await store.upsertSessionReviews(Object.values(reviews));
   setStoreOverride(store);
   return store;

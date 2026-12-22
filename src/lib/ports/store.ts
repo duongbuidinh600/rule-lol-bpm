@@ -39,6 +39,16 @@ export interface LatestStandingsSnapshot {
   standings: SessionStanding[];
 }
 
+export interface ReplaceMatchesOptions {
+  /** Lets the import drop stored Matches that are no longer in the ledger. */
+  allowRemoval?: boolean;
+}
+
+export interface ReplaceMatchesResult {
+  importedCount: number;
+  removedIds: string[];
+}
+
 export interface HealthCheckResult {
   ok: boolean;
   latencyMs?: number;
@@ -77,7 +87,14 @@ export interface Store {
   listSessionReviews(): Promise<Record<string, SessionReview>>;
   getSessionReview(date: string): Promise<SessionReview | null>;
 
-  upsertMatches(matches: Match[]): Promise<{ importedCount: number }>;
+  /**
+   * Makes the stored Matches equal to `matches`, which is the full history, all or
+   * nothing. Dropping a stored Match needs `allowRemoval`.
+   */
+  replaceMatches(
+    matches: Match[],
+    options?: ReplaceMatchesOptions,
+  ): Promise<ReplaceMatchesResult>;
   upsertSessionReviews(
     reviews: SessionReview[],
   ): Promise<{ importedCount: number }>;
