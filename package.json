@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import-history": "tsx scripts/import-history.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2",
