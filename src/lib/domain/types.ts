@@ -2,17 +2,9 @@ export type TeamSide = "blue" | "red";
 
 export type MemberRole = "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT";
 
-export type Grade = "D" | "C" | "B" | "A" | "A+" | "S" | "S+";
-
 export type LineupMode = "slots" | "custom";
 
-export type BlueSlotPreset =
-  | readonly [1, 3, 5, 8, 10]
-  | readonly [1, 4, 6, 7, 10];
-
 export type FundEntryKind = "income" | "expense" | "balance";
-
-export type UnassignedAccount = string;
 
 export interface Member {
   id: string;
@@ -28,7 +20,7 @@ export interface Member {
 export interface Roster {
   revision: number;
   members: Member[];
-  unassigned: UnassignedAccount[];
+  unassigned: string[];
 }
 
 export interface EquipmentRef {

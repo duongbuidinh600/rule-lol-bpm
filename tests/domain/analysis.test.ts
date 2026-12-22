@@ -7,7 +7,6 @@ import {
   matchCommentary,
   metrics,
   participants,
-  renderAnalysisHtml,
   report,
   resolveItemSource,
   sessionCommentary,
@@ -106,7 +105,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     ).toBe(false);
   });
 
-  it("gộp tài khoản cùng thành viên, giữ người chưa gán và thoát ký tự HTML", () => {
+  it("gộp tài khoản cùng thành viên, giữ người chưa gán", () => {
     const roster: Roster = {
       revision: 1,
       unassigned: [],
@@ -199,32 +198,31 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     expect(people).toHaveLength(2);
     expect(people[0].total).toBe(3);
     expect(people[1].total).toBeNull();
-    const html = renderAnalysisHtml(syntheticMatches, "C#3", roster, reviews);
-    expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
+    // The name stays as written: React and the plain-text download need no escaping here.
+    expect(people.map((p) => p.name)).toContain("<script>#3");
+    expect(markdown(syntheticMatches, roster, reviews)).toContain("## <script>#3");
   });
 
   it("đủ nhận xét riêng cho 10 người, 20 lượt; trang và bản tải ưu tiên phần văn nói", () => {
     const original = JSON.stringify(firstDay);
+    const md = markdown(firstDay, profiles, reviews);
     for (const person of participants(firstDay, profiles)) {
       const story = sessionCommentary(person, reviews);
       expect(story?.title).toBeTruthy();
       expect(story?.summary).toBeTruthy();
       expect(story?.review).toBeTruthy();
+      expect(md).toContain(`**Nhìn lại cả buổi — ${story!.title}**`);
       for (const entry of person.entries) {
         const spoken = matchCommentary(entry.game, entry.person, reviews);
         expect(spoken?.title).toBeTruthy();
         expect(spoken?.text).toBeTruthy();
+        expect(md).toContain(`**${spoken!.title}**`);
       }
-      const html = renderAnalysisHtml(firstDay, person.id, profiles, reviews);
-      expect(html).toContain("Nhìn lại cả buổi");
-      expect(html).toContain(story!.title);
-      expect((html.match(/class="analysis-spoken"/g) ?? []).length).toBe(2);
-      expect(html).not.toContain('class="analysis-stats-details" open');
     }
-    const md = markdown(firstDay, profiles, reviews);
     expect((md.match(/\*\*Nhìn lại cả buổi —/g) ?? []).length).toBe(10);
     expect(md).toContain("Trận hai cho thấy sự cải thiện rõ");
+    // The written review takes the place of the computed remarks.
+    expect(md).not.toContain("- Tham gia ");
     expect(JSON.stringify(firstDay)).toBe(original);
   });
 
@@ -237,9 +235,9 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       (p) => p.name === "Dont Lie Me#vn2",
     )!;
     expect(sessionCommentary(selected, reviews)).toBeNull();
-    expect(
-      renderAnalysisHtml(changed, selected.id, profiles, reviews),
-    ).not.toContain("Viktor là nguồn sát thương lớn của đội");
+    expect(markdown(changed, profiles, reviews)).not.toContain(
+      "Viktor là nguồn sát thương lớn của đội",
+    );
 
     const changedBuild = structuredClone(firstDay[0]);
     const kassadin = changedBuild.players.find((p) => p.champion === "Kassadin")!;
@@ -260,11 +258,12 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     const morgana = participants(firstDay, profiles).find(
       (p) => p.name === "penaldo#haild",
     )!;
-    const html = renderAnalysisHtml(firstDay, morgana.id, profiles, reviews);
-    expect(html).toContain("Cần rà soát việc nâng đồ");
-    expect(html).toContain("Giáp Tay Vỡ Nát");
-    expect(html).toContain("chưa có vàng còn lại và lịch sử mua");
-    expect(html).toContain(
+    const build = morgana.entries
+      .map(({ game, person }) => matchCommentary(game, person, reviews)?.build)
+      .find((review) => review?.status === "Cần rà soát việc nâng đồ");
+    expect(build?.text).toContain("Giáp Tay Vỡ Nát");
+    expect(build?.text).toContain("chưa có vàng còn lại và lịch sử mua");
+    expect(markdown(firstDay, profiles, reviews)).toContain(
       "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/vi_VN/item.json",
     );
     expect(markdown(firstDay, profiles, reviews)).toContain(
@@ -280,8 +279,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
       expect(p.entries).toHaveLength(2);
       const story = sessionCommentary(p, reviews);
       expect(story?.review).toBeTruthy();
-      const html = renderAnalysisHtml(day, p.id, profiles, reviews);
-      expect(html).toContain(story!.title);
+      expect(markdown(day, profiles, reviews)).toContain(story!.title);
       for (const { game, person } of p.entries) {
         expect(audit(person).matches).toBe(true);
         expect(audit(person).performance).toBeGreaterThan(0);
@@ -299,15 +297,17 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     for (const p of people) {
       expect(p.entries).toHaveLength(2);
       expect(sessionCommentary(p, reviews)?.review).toBeTruthy();
-      const rendered = renderAnalysisHtml(day, p.id, profiles, reviews);
-      expect(rendered).toMatch(/Diễn biến và chênh lệch hai đội/);
-      expect(rendered).toMatch(/1675163109/);
-      expect(rendered).toMatch(/1675188370/);
+      expect(p.entries.map(({ game }) => game.id)).toEqual([
+        "VN2-1675163109",
+        "VN2-1675188370",
+      ]);
       for (const { person } of p.entries) {
         expect(audit(person).matches).toBe(true);
       }
     }
-    expect(markdown(day, profiles, reviews)).toMatch(/Ưu tiên cuối BXH/);
+    const md = markdown(day, profiles, reviews);
+    expect(md).toMatch(/Ưu tiên cuối BXH/);
+    expect(md).toContain("## Tổng quan buổi đấu");
   });
 
   it("resolves active session itemSource instead of hardcoding 10/12 and falls back to game.version patch", async () => {
