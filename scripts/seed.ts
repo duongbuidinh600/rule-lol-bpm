@@ -42,6 +42,9 @@ async function main(): Promise<void> {
       `  review ${review.date}: ${hashes}${review.itemSource ? ` (itemSource=${review.itemSource.patch})` : ""}`,
     );
   }
+  for (const skipped of bundle.skippedLineups) {
+    console.warn(`  [skipped] lineup ${skipped.date}: ${skipped.reason}`);
+  }
   if (bundle.optionalSkipped.fund) {
     console.log("  [optional] local team-fund.json absent -> skipped");
   }
