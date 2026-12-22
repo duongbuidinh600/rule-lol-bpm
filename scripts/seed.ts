@@ -29,6 +29,11 @@ async function main(): Promise<void> {
   console.log(
     `[seed] ${summary.dryRun ? "DRY RUN" : "SEEDED"} roster=${mutableResult.playersCount} members (${mutableResult.accountsCount} Riot IDs, revision=${mutableResult.rosterRevision}), lineups=${mutableResult.lineupsCount}, fundEntries=${mutableResult.fundEntriesCount}, reviews=${reviewsCount}`,
   );
+  if (mutableResult.rosterSkipped) {
+    console.log(
+      `  [roster] database is already at revision ${mutableResult.rosterRevision} -> left unchanged`,
+    );
+  }
   for (const review of bundle.sessionReviews) {
     const hashes = Object.entries(review.reviewedMatches)
       .map(([id, hash]) => `${id}=${hash}`)

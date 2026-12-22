@@ -155,6 +155,64 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
     ).toThrow(/legacy fingerprint/i);
   });
 
+  it("keeps live Admin edits when the seed runs again", async () => {
+    const store = new MemoryStore();
+    await runSeed({ store });
+    const seeded = await store.getRoster();
+    const active = seeded.members.filter((m) => !m.archived);
+    const editedRoster = await store.updateMemberProfile(
+      {
+        id: active[0].id,
+        revision: seeded.revision,
+        tag: "live-tag",
+        accounts: [...active[0].accounts, "Live Account#VN2"],
+      },
+      "admin-1",
+    );
+    const seededLineup = await store.getDailyLineup("2026-12-12");
+    const ids = active.map((m) => m.id);
+    const editedLineup = await store.upsertDailyLineup(
+      {
+        date: "2026-12-12",
+        revision: seededLineup!.revision,
+        blue: ids.slice(0, 5),
+        red: ids.slice(5, 10),
+        mode: "custom",
+      },
+      "admin-1",
+      "2026-12-12",
+    );
+
+    const { mutableResult } = await runSeed({ store });
+
+    expect(mutableResult.rosterSkipped).toBe(true);
+    expect(await store.getRoster()).toEqual(editedRoster);
+    expect(await store.getDailyLineup("2026-12-12")).toEqual(editedLineup);
+  });
+
+  it("refuses to replace live Team Fund entries and writes nothing", async () => {
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
+    tempDirs.push(tmpDir);
+    const fundPath = path.join(tmpDir, "team-fund.json");
+    await writeFile(
+      fundPath,
+      JSON.stringify({ balance: 800000, revision: 1 }),
+      "utf8",
+    );
+    const store = new MemoryStore();
+    await store.appendFundEntry(
+      { kind: "balance", amount: 900000, reason: "Số dư thật", revision: 0 },
+      "admin-1",
+    );
+
+    await expect(runSeed({ store, fundPath })).rejects.toThrow(
+      /already exists with different content/,
+    );
+
+    expect((await store.getTeamFund()).balance).toBe(900000);
+    expect((await store.getRoster()).members).toHaveLength(0);
+  });
+
   it("cleanly skips absent optional --fund / --lineups files and idempotently imports them when provided", async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
     tempDirs.push(tmpDir);

@@ -687,6 +687,7 @@ export async function runSeed(
         ),
         unassignedCount: bundle.roster.unassigned.length,
         rosterRevision: bundle.roster.revision,
+        rosterSkipped: false,
         lineupsCount: bundle.dailyLineups.length,
         fundEntriesCount: bundle.fundEntries.length,
       },

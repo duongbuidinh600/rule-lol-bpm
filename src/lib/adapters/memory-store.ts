@@ -22,6 +22,11 @@ import type {
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
+import {
+  isRosterSeeded,
+  selectMissingFundEntries,
+  selectNewerLineups,
+} from "./seed-plan";
 import type {
   SeedMutableDataInput,
   SeedMutableDataResult,
@@ -345,8 +350,22 @@ export class MemoryStore implements SeedableStore {
     let lineupsCount = 0;
     let fundEntriesCount = 0;
 
-    if (input.roster) {
-      const cloned = structuredClone(input.roster);
+    const rosterSkipped =
+      input.roster !== undefined &&
+      isRosterSeeded(this.roster.revision, input.roster.revision);
+    const roster = rosterSkipped ? undefined : input.roster;
+    const lineups = selectNewerLineups(
+      new Map([...this.lineups.values()].map((l) => [l.date, l.revision])),
+      input.dailyLineups ?? [],
+    );
+    const fundEntries = selectMissingFundEntries(
+      this.fundEntries,
+      input.fundEntries ?? [],
+    );
+    if (input.roster) rosterRevision = this.roster.revision;
+
+    if (roster) {
+      const cloned = structuredClone(roster);
       cloned.revision = Math.max(this.roster.revision, cloned.revision);
       this.roster = cloned;
       playersCount = cloned.members.length;
@@ -358,8 +377,8 @@ export class MemoryStore implements SeedableStore {
       rosterRevision = cloned.revision;
     }
 
-    if (input.dailyLineups && input.dailyLineups.length > 0) {
-      for (const lineup of input.dailyLineups) {
+    if (lineups.length > 0) {
+      for (const lineup of lineups) {
         this.lineups.set(lineup.matchDate, {
           date: lineup.matchDate,
           blueMemberIds: [...lineup.blueMemberIds],
@@ -375,14 +394,14 @@ export class MemoryStore implements SeedableStore {
           updatedAt: lineup.updatedAt ?? this.now().toISOString(),
         });
       }
-      lineupsCount = input.dailyLineups.length;
+      lineupsCount = lineups.length;
     }
 
-    if (input.fundEntries && input.fundEntries.length > 0) {
+    if (fundEntries.length > 0) {
       const byRevision = new Map<number, FundEntry>(
         this.fundEntries.map((e) => [e.revision, e]),
       );
-      for (const entry of input.fundEntries) {
+      for (const entry of fundEntries) {
         byRevision.set(entry.revision, {
           id: `fund-${entry.revision}`,
           revision: entry.revision,
@@ -397,7 +416,7 @@ export class MemoryStore implements SeedableStore {
       this.fundEntries = [...byRevision.values()].sort(
         (a, b) => b.revision - a.revision,
       );
-      fundEntriesCount = input.fundEntries.length;
+      fundEntriesCount = fundEntries.length;
     }
 
     return {
@@ -405,6 +424,7 @@ export class MemoryStore implements SeedableStore {
       accountsCount,
       unassignedCount,
       rosterRevision,
+      rosterSkipped,
       lineupsCount,
       fundEntriesCount,
     };

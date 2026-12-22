@@ -21,6 +21,11 @@ import type {
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
 import {
+  isRosterSeeded,
+  selectMissingFundEntries,
+  selectNewerLineups,
+} from "./seed-plan";
+import {
   type DailyLineupRow,
   type FundEntryRow,
   hydrateDailyLineup,
@@ -36,6 +41,8 @@ import {
   type PlayerRow,
   type PostgrestLikeError,
   type RosterMetaRow,
+  type SeedDailyLineupRecord,
+  type SeedFundEntryRecord,
   type SeedMutableDataInput,
   type SeedMutableDataResult,
   serializeMatchForDb,
@@ -683,10 +690,50 @@ export class SupabaseStore implements SeedableStore {
     }
   }
 
+  private async getRosterRevision(): Promise<number> {
+    const { data, error } = await this.client
+      .from("roster_meta")
+      .select("revision")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) throw mapPostgrestError(error);
+    return data ? Number(data.revision) : 0;
+  }
+
+  private async planLineups(
+    lineups: SeedDailyLineupRecord[],
+  ): Promise<SeedDailyLineupRecord[]> {
+    if (lineups.length === 0) return [];
+    const { data, error } = await this.client
+      .from("daily_lineups")
+      .select("match_date, revision")
+      .in(
+        "match_date",
+        lineups.map((lineup) => lineup.matchDate),
+      );
+    if (error) throw mapPostgrestError(error);
+    const stored = (data ?? []) as Pick<DailyLineupRow, "match_date" | "revision">[];
+    return selectNewerLineups(
+      new Map(stored.map((row) => [row.match_date, Number(row.revision)])),
+      lineups,
+    );
+  }
+
+  private async planFundEntries(
+    entries: SeedFundEntryRecord[],
+  ): Promise<SeedFundEntryRecord[]> {
+    if (entries.length === 0) return [];
+    const { entries: stored = [] } = await this.getTeamFund({
+      includeHistory: true,
+    });
+    return selectMissingFundEntries(stored, entries);
+  }
+
   /**
    * Idempotently seeds mutable entities (roster + revision, historical daily
    * lineups, and optional append-only fund entries) for the one-time legacy
-   * seed CLI and real-Supabase smoke checks.
+   * seed CLI and real-Supabase smoke checks. Data that changed since an earlier
+   * seed is kept, see `seed-plan.ts`.
    */
   async seedMutableData(
     input: SeedMutableDataInput,
@@ -698,9 +745,19 @@ export class SupabaseStore implements SeedableStore {
     let lineupsCount = 0;
     let fundEntriesCount = 0;
 
-    if (input.roster) {
+    // Plan every write first, so that a refused Team Fund leaves the database untouched.
+    const storedRevision = input.roster ? await this.getRosterRevision() : null;
+    const rosterSkipped =
+      input.roster !== undefined &&
+      isRosterSeeded(storedRevision ?? 0, input.roster.revision);
+    const roster = rosterSkipped ? undefined : input.roster;
+    const lineups = await this.planLineups(input.dailyLineups ?? []);
+    const fundEntries = await this.planFundEntries(input.fundEntries ?? []);
+    rosterRevision = storedRevision;
+
+    if (roster) {
       const nowIso = new Date().toISOString();
-      const playerRows = input.roster.members.map((member, index) => {
+      const playerRows = roster.members.map((member, index) => {
         const tag = (member.tag ?? "").trim().replace(/^#/, "").trim();
         return {
           id: member.id,
@@ -726,7 +783,7 @@ export class SupabaseStore implements SeedableStore {
 
       const accountRows: PlayerAccountRow[] = [];
       const assignedKeys = new Set<string>();
-      for (const member of input.roster.members) {
+      for (const member of roster.members) {
         member.accounts.forEach((rawAccount, position) => {
           const riotId = rawAccount.trim().normalize("NFC");
           const riotIdKey = normalizeKey(riotId);
@@ -741,7 +798,7 @@ export class SupabaseStore implements SeedableStore {
       }
 
       // Clear existing accounts for seeded players and any conflicting riot_id_key rows
-      const seededPlayerIds = input.roster.members.map((m) => m.id);
+      const seededPlayerIds = roster.members.map((m) => m.id);
       if (seededPlayerIds.length > 0) {
         const { error: clearPlayerAccErr } = await this.client
           .from("player_accounts")
@@ -772,7 +829,7 @@ export class SupabaseStore implements SeedableStore {
         accountsCount = accountRows.length;
       }
 
-      const unassignedRows = input.roster.unassigned
+      const unassignedRows = roster.unassigned
         .map((rawAccount) => {
           const riotId = rawAccount.trim().normalize("NFC");
           return {
@@ -790,15 +847,7 @@ export class SupabaseStore implements SeedableStore {
         unassignedCount = unassignedRows.length;
       }
 
-      const { data: metaRow, error: metaSelectErr } = await this.client
-        .from("roster_meta")
-        .select("revision")
-        .eq("id", 1)
-        .maybeSingle();
-      if (metaSelectErr) throw mapPostgrestError(metaSelectErr);
-
-      const currentRev = metaRow ? Number(metaRow.revision) : 0;
-      const targetRev = Math.max(currentRev, input.roster.revision);
+      const targetRev = Math.max(storedRevision ?? 0, roster.revision);
       const { error: metaUpsertErr } = await this.client
         .from("roster_meta")
         .upsert(
@@ -809,9 +858,9 @@ export class SupabaseStore implements SeedableStore {
       rosterRevision = targetRev;
     }
 
-    if (input.dailyLineups && input.dailyLineups.length > 0) {
+    if (lineups.length > 0) {
       const nowIso = new Date().toISOString();
-      const rows = input.dailyLineups.map((lineup) => ({
+      const rows = lineups.map((lineup) => ({
         match_date: lineup.matchDate,
         blue_member_ids: lineup.blueMemberIds,
         red_member_ids: lineup.redMemberIds,
@@ -827,8 +876,8 @@ export class SupabaseStore implements SeedableStore {
       lineupsCount = rows.length;
     }
 
-    if (input.fundEntries && input.fundEntries.length > 0) {
-      const ordered = [...input.fundEntries].sort(
+    if (fundEntries.length > 0) {
+      const ordered = [...fundEntries].sort(
         (a, b) => a.revision - b.revision,
       );
       const rows = ordered.map((entry) => ({
@@ -842,7 +891,7 @@ export class SupabaseStore implements SeedableStore {
       }));
       const { error: fundErr } = await this.client
         .from("fund_entries")
-        .upsert(rows, { onConflict: "revision" });
+        .insert(rows);
       if (fundErr) throw mapPostgrestError(fundErr);
       fundEntriesCount = rows.length;
     }
@@ -852,6 +901,7 @@ export class SupabaseStore implements SeedableStore {
       accountsCount,
       unassignedCount,
       rosterRevision,
+      rosterSkipped,
       lineupsCount,
       fundEntriesCount,
     };

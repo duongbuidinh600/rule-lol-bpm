@@ -180,6 +180,8 @@ export interface SeedMutableDataResult {
   accountsCount: number;
   unassignedCount: number;
   rosterRevision: number | null;
+  /** True when the stored roster was already seeded and was left unchanged. */
+  rosterSkipped: boolean;
   lineupsCount: number;
   fundEntriesCount: number;
 }
