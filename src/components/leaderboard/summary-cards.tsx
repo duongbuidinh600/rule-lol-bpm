@@ -1,33 +1,32 @@
 import Link from "next/link";
 import { Swords, Users, type LucideIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { formatCount } from "@/lib/domain/format";
-import { cn } from "@/lib/utils";
 
+/** Laid out like the Team Fund card that shares the row. */
 function StatCard({
   icon: Icon,
-  value,
   label,
+  value,
+  hint,
   href,
 }: {
   icon: LucideIcon;
-  value: number;
   label: string;
+  value: number;
+  hint: string;
   href: string;
 }) {
   return (
-    <Link href={href} className="rounded-xl">
-      <Card className="flex h-full items-center gap-3 p-4 transition-colors hover:bg-esports-surface">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-esports-violet/15 text-esports-violet">
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-2xl font-bold leading-none tabular-nums">
-            {formatCount(value)}
-          </span>
-          <span className="mt-1 block text-xs text-esports-muted">{label}</span>
-        </span>
-      </Card>
+    <Link
+      href={href}
+      className="rounded-xl border border-esports-border bg-esports-panel p-5 shadow-sm transition-colors hover:border-esports-violet/50"
+    >
+      <span className="flex items-center gap-2 text-sm text-esports-muted">
+        <Icon aria-hidden="true" className="size-4 text-esports-violet" />
+        {label}
+      </span>
+      <span className="mt-2 block text-2xl font-bold tabular-nums">{formatCount(value)}</span>
+      <span className="mt-1 block text-xs text-esports-muted">{hint}</span>
     </Link>
   );
 }
@@ -35,21 +34,35 @@ function StatCard({
 export function SummaryCards({
   memberCount,
   matchCount,
-  className,
+  children,
 }: {
   memberCount: number;
   matchCount: number;
-  className?: string;
+  /** The Team Fund card. */
+  children?: React.ReactNode;
 }) {
   return (
     <section
       aria-label="Tổng quan"
-      className={cn("grid grid-cols-2 gap-3 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none", className)}
+      className="grid grid-cols-2 gap-3 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none"
     >
-      <StatCard icon={Users} value={memberCount} label="Thành viên" href="/nguoi-choi" />
-      <StatCard icon={Swords} value={matchCount} label="Trận đã ghi" href="/lich-su" />
-      {/* TEAM FUND SLOT (Ticket 07): render the Team Fund card inside this element. */}
-      <div data-slot="team-fund" className="col-span-2 empty:hidden sm:col-span-1" />
+      <StatCard
+        icon={Users}
+        label="Thành viên"
+        value={memberCount}
+        hint="Xem danh sách"
+        href="/nguoi-choi"
+      />
+      <StatCard
+        icon={Swords}
+        label="Trận đã ghi"
+        value={matchCount}
+        hint="Xem lịch sử"
+        href="/lich-su"
+      />
+      <div data-slot="team-fund" className="col-span-2 empty:hidden sm:col-span-1 *:h-full">
+        {children}
+      </div>
     </section>
   );
 }

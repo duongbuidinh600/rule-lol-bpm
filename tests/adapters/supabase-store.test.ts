@@ -319,6 +319,55 @@ describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
     }
   });
 
+  it("replaces the Match history in one database call, so it cannot be half applied", async () => {
+    const { matches } = parseLedgerMarkdown(await readFile(LEDGER_PATH, "utf8"));
+    const calls: Array<{ path: string; body: Record<string, unknown> }> = [];
+    let reply = () => Response.json(["VN2-OLD"]);
+    const store = new SupabaseStore(
+      createClient("http://supabase.test", "test-key", {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: {
+          fetch: async (input, init) => {
+            const url = new URL(
+              input instanceof Request ? input.url : String(input),
+            );
+            calls.push({
+              path: url.pathname,
+              body: JSON.parse(String(init?.body)),
+            });
+            return reply();
+          },
+        },
+      }),
+    );
+
+    await expect(
+      store.replaceMatches(matches, { allowRemoval: true }),
+    ).resolves.toEqual({ importedCount: 6, removedIds: ["VN2-OLD"] });
+    expect(calls.map((call) => call.path)).toEqual([
+      "/rest/v1/rpc/replace_match_history",
+    ]);
+    expect(calls[0].body.p_allow_removal).toBe(true);
+    expect(calls[0].body.p_matches).toHaveLength(6);
+    expect(calls[0].body.p_players).toHaveLength(60);
+    expect(calls[0].body.p_standings).toHaveLength(10 + 12 + 12);
+
+    reply = () =>
+      Response.json(
+        {
+          code: "P0001",
+          message:
+            "VALIDATION: Import would remove 1 stored Match(es): VN2-OLD.",
+          details: "VALIDATION",
+        },
+        { status: 400 },
+      );
+    const refused = store.replaceMatches(matches);
+    await expect(refused).rejects.toThrow(StoreValidationError);
+    await expect(refused).rejects.toThrow(/^Import would remove 1/);
+    expect(calls[1].body.p_allow_removal).toBe(false);
+  });
+
   it("wires SupabaseStore in getStore() when Supabase env vars are set and falls back to MemoryStore when unset", () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;

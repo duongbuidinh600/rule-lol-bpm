@@ -4,6 +4,7 @@ import { SummaryCards } from "@/components/leaderboard/summary-cards";
 import { LegacyHashRedirect } from "@/components/layout/legacy-hash-redirect";
 import { DownloadLinks } from "@/components/match/download-links";
 import { MatchCard } from "@/components/match/match-card";
+import { TeamFundCard } from "@/components/team-fund/team-fund-card";
 import { splitRiotId } from "@/lib/domain/format";
 import { buildLeaderboard, type UnrankedMember } from "@/lib/domain/leaderboard";
 import { groupSessions } from "@/lib/domain/sessions";
@@ -91,7 +92,9 @@ export default async function HomePage() {
         </p>
       </header>
 
-      <SummaryCards memberCount={memberCount} matchCount={matches.length} />
+      <SummaryCards memberCount={memberCount} matchCount={matches.length}>
+        <TeamFundCard />
+      </SummaryCards>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <Card className="overflow-hidden">
