@@ -1,3 +1,4 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
 import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
@@ -16,14 +17,37 @@ let defaultAdminAuth: AdminAuth | null = null;
 let defaultAdminAuthEnvKey: string | null = null;
 
 /**
+ * Without settings the app uses in-memory services, so that tests, `next dev` and the CI
+ * build work. A running production site must not: Admin writes would vanish and the
+ * health check would stay green.
+ */
+function refuseFallbackInProduction(settings: Record<string, string>): void {
+  const missing = Object.keys(settings).filter((name) => !settings[name]);
+  if (
+    missing.length === 0 ||
+    process.env.NODE_ENV !== "production" ||
+    process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD
+  ) {
+    return;
+  }
+  const message = `Missing Supabase settings: ${missing.join(", ")}`;
+  console.error(message);
+  throw new Error(message);
+}
+
+/**
  * Resolves the active Store implementation.
  * Uses SupabaseStore whenever NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
- * are set; falls back to MemoryStore when unset so local builds/tests never crash.
+ * are set. When unset it falls back to MemoryStore, or throws on a production site.
  */
 export function getStore(): Store {
   if (storeOverride) return storeOverride;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  refuseFallbackInProduction({
+    NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
+    SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
+  });
   const envKey =
     supabaseUrl && serviceRoleKey ? `${supabaseUrl}\0${serviceRoleKey}` : "";
 
@@ -42,13 +66,17 @@ export function getStore(): Store {
 /**
  * Resolves the active AdminAuth implementation.
  * Uses SupabaseAdminAuth when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
- * are configured, falling back to StubAdminAuth otherwise.
+ * are configured. Otherwise it falls back to StubAdminAuth, or throws on a production site.
  */
 export function getAdminAuth(): AdminAuth {
   if (adminAuthOverride) return adminAuthOverride;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || "";
+  refuseFallbackInProduction({
+    NEXT_PUBLIC_SUPABASE_URL: url,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
+  });
   const envKey = `${url}|${anonKey}`;
 
   if (!defaultAdminAuth || defaultAdminAuthEnvKey !== envKey) {
