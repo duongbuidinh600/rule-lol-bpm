@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { formatVnd } from "@/lib/domain/format";
 import type { Roster, TeamFundState } from "@/lib/domain/types";
 import {
-  formatVnd,
   parseVndAmount,
   validateDailyLineupInput,
   validateFundEntryInput,

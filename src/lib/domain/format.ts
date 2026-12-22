@@ -37,3 +37,12 @@ export function splitRiotId(name: string): { main: string; tag: string } {
   if (hashIndex < 0) return { main: name, tag: "" };
   return { main: name.slice(0, hashIndex), tag: name.slice(hashIndex) };
 }
+
+const vndFormatter = new Intl.NumberFormat("vi-VN");
+
+export function formatVnd(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return "Chưa cập nhật";
+  }
+  return `${vndFormatter.format(value)} ₫`;
+}

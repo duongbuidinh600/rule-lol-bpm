@@ -1,9 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_BLUE_SLOTS, isValidBlueSlotPreset } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
 import type {
   DailyLineup,
-  LineupMode,
   Match,
   Roster,
   SessionReview,
@@ -11,7 +9,13 @@ import type {
   TeamFundState,
 } from "@/lib/domain/types";
 import {
-  cleanTag, normalizeKey } from "@/lib/domain/validators";
+  cleanTag,
+  normalizeKey,
+  parseFundFields,
+  parseLineupFields,
+  parseMemberEditFields,
+  type ValidationResult,
+} from "@/lib/domain/validators";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import type {
   AppendFundEntryInput,
@@ -67,8 +71,6 @@ const PLAYER_COLUMNS =
 /** Most of a player row's bytes; only the Match and analysis views read them. */
 const PLAYER_DETAIL_COLUMNS = "score_parts, stats, utility, loadout";
 
-const NON_PRINTABLE_REGEX = /[\p{C}\p{Zl}\p{Zp}]/u;
-
 /** Supabase cuts every response at 1000 rows by default, without an error. */
 const PAGE_SIZE = 1000;
 
@@ -92,79 +94,10 @@ async function fetchAllRows<T>(
   }
 }
 
-function isSafeInt(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value);
-}
-
-function isPrintable(value: string): boolean {
-  return !NON_PRINTABLE_REGEX.test(value);
-}
-
-function preValidateMemberEditFields(input: UpdateMemberProfileInput): {
-  tag: string;
-  accounts: string[];
-  hasEstimatedRank: boolean;
-  estimatedRank: number | null;
-} {
-  if (typeof input.id !== "string" || !input.id.trim()) {
-    throw new StoreValidationError("Hồ sơ này không thể chỉnh sửa.");
-  }
-  if (typeof input.tag !== "string" || !Array.isArray(input.accounts)) {
-    throw new StoreValidationError("Dữ liệu tag hoặc Riot ID chưa hợp lệ.");
-  }
-
-  const hasEstimatedRank =
-    Object.prototype.hasOwnProperty.call(input, "estimatedRank") &&
-    input.estimatedRank !== undefined;
-  let estimatedRank: number | null = null;
-  if (hasEstimatedRank && input.estimatedRank !== null) {
-    if (
-      !isSafeInt(input.estimatedRank) ||
-      input.estimatedRank < 1 ||
-      input.estimatedRank > Number.MAX_SAFE_INTEGER
-    ) {
-      throw new StoreValidationError("Hạng dự kiến phải là số nguyên dương.");
-    }
-    estimatedRank = input.estimatedRank;
-  }
-
-  const tag = cleanTag(input.tag);
-  if (tag.length > 32 || !isPrintable(tag)) {
-    throw new StoreValidationError("Tag dùng tối đa 32 ký tự hiển thị.");
-  }
-
-  if (
-    input.accounts.length > 30 ||
-    input.accounts.some((account) => typeof account !== "string")
-  ) {
-    throw new StoreValidationError("Mỗi hồ sơ dùng tối đa 30 Riot ID.");
-  }
-
-  const accounts = input.accounts.map((a) => a.trim().normalize("NFC"));
-  for (const account of accounts) {
-    const hashIdx = account.indexOf("#");
-    const gameName = hashIdx >= 0 ? account.slice(0, hashIdx) : "";
-    const tagLine = hashIdx >= 0 ? account.slice(hashIdx + 1) : "";
-    if (
-      hashIdx < 0 ||
-      !gameName.trim() ||
-      !tagLine.trim() ||
-      tagLine.includes("#") ||
-      account.length > 80
-    ) {
-      throw new StoreValidationError("Nhập Riot ID theo dạng Tên#TAG.");
-    }
-    if (!isPrintable(account)) {
-      throw new StoreValidationError("Riot ID chứa ký tự không hợp lệ.");
-    }
-  }
-
-  const accountKeys = new Set(accounts.map(normalizeKey));
-  if (accountKeys.size !== accounts.length) {
-    throw new StoreValidationError("Danh sách đang có Riot ID bị lặp.");
-  }
-
-  return { tag, accounts, hasEstimatedRank, estimatedRank };
+/** The value of a passed format check, or the refusal that the check words. */
+function checked<T>(result: ValidationResult<T>): T {
+  if (!result.ok) throw new StoreValidationError(result.error);
+  return result.data;
 }
 
 /**
@@ -237,7 +170,7 @@ export class SupabaseStore implements SeedableStore {
     input: UpdateMemberProfileInput,
     adminUserId: string,
   ): Promise<Roster> {
-    if (!isSafeInt(input.revision) || input.revision < 0) {
+    if (!Number.isSafeInteger(input.revision) || input.revision < 0) {
       const freshRoster = await this.getRoster();
       throw new StoreConflictError(
         "Danh sách vừa thay đổi. Hãy mở lại hồ sơ trước khi lưu.",
@@ -245,13 +178,18 @@ export class SupabaseStore implements SeedableStore {
       );
     }
 
-    const fields = preValidateMemberEditFields(input);
+    if (typeof input.id !== "string" || !input.id.trim()) {
+      throw new StoreValidationError("Hồ sơ này không thể chỉnh sửa.");
+    }
+    const fields = checked(parseMemberEditFields(input));
 
     const { error } = await this.client.rpc("update_player_profile", {
       p_player_id: input.id,
       p_expected_revision: input.revision,
       p_tag: fields.tag,
+      p_tag_key: fields.tag ? normalizeKey(fields.tag) : null,
       p_accounts: fields.accounts,
+      p_account_keys: fields.accounts.map(normalizeKey),
       p_update_estimated_rank: fields.hasEstimatedRank,
       p_estimated_rank: fields.hasEstimatedRank ? fields.estimatedRank : null,
       p_admin_user_id: toNullableUuid(adminUserId),
@@ -312,52 +250,15 @@ export class SupabaseStore implements SeedableStore {
     todayDate?: string,
   ): Promise<DailyLineup> {
     const today = todayDate ?? todayInVietnam();
-    if (
-      input.date !== today ||
-      !isSafeInt(input.revision) ||
-      input.revision < 0
-    ) {
-      throw new StoreValidationError(
-        "Ngày thi đấu đã đổi. Hãy tải lại trang để chốt đội hình hôm nay.",
-      );
-    }
-
-    const mode: LineupMode =
-      input.mode === undefined ? "slots" : input.mode;
-    if (mode !== "slots" && mode !== "custom") {
-      throw new StoreValidationError("Suất chia đội không hợp lệ.");
-    }
-
-    let blueSlots: number[] | null = null;
-    if (mode === "slots") {
-      const candidate =
-        input.blueSlots === undefined
-          ? [...DEFAULT_BLUE_SLOTS]
-          : input.blueSlots;
-      if (!Array.isArray(candidate) || !isValidBlueSlotPreset(candidate)) {
-        throw new StoreValidationError("Suất chia đội không hợp lệ.");
-      }
-      blueSlots = [...candidate];
-    } else if (input.blueSlots !== undefined && input.blueSlots !== null) {
-      throw new StoreValidationError("Suất chia đội không hợp lệ.");
-    }
-
-    if (
-      !Array.isArray(input.blue) ||
-      !Array.isArray(input.red) ||
-      input.blue.length !== 5 ||
-      input.red.length !== 5
-    ) {
-      throw new StoreValidationError("Mỗi đội cần đúng 5 người.");
-    }
+    const fields = checked(parseLineupFields(input, today));
 
     const { data, error } = await this.client.rpc("upsert_daily_lineup", {
       p_match_date: today,
-      p_expected_revision: input.revision,
-      p_blue_member_ids: input.blue,
-      p_red_member_ids: input.red,
-      p_mode: mode,
-      p_blue_slots: blueSlots,
+      p_expected_revision: fields.revision,
+      p_blue_member_ids: fields.blue,
+      p_red_member_ids: fields.red,
+      p_mode: fields.mode,
+      p_blue_slots: fields.blueSlots,
       p_admin_user_id: toNullableUuid(adminUserId),
     });
 
@@ -416,34 +317,13 @@ export class SupabaseStore implements SeedableStore {
     input: AppendFundEntryInput,
     adminUserId: string,
   ): Promise<TeamFundState> {
-    const reason = typeof input.reason === "string" ? input.reason.trim() : "";
-    if (
-      typeof input.reason !== "string" ||
-      reason.length < 1 ||
-      reason.length > 200
-    ) {
-      throw new StoreValidationError("Nhập lý do từ 1 đến 200 ký tự.");
-    }
-
-    const minAmount = input.kind === "balance" ? 0 : 1;
-    if (
-      (input.kind !== "income" &&
-        input.kind !== "expense" &&
-        input.kind !== "balance") ||
-      !isSafeInt(input.amount) ||
-      input.amount < minAmount ||
-      input.amount > Number.MAX_SAFE_INTEGER ||
-      !isSafeInt(input.revision) ||
-      input.revision < 0
-    ) {
-      throw new StoreValidationError("Khoản thu chi không hợp lệ.");
-    }
+    const fields = checked(parseFundFields(input));
 
     const { data, error } = await this.client.rpc("append_fund_entry", {
-      p_kind: input.kind,
-      p_amount: input.amount,
-      p_reason: reason,
-      p_expected_revision: input.revision,
+      p_kind: fields.kind,
+      p_amount: fields.amount,
+      p_reason: fields.reason,
+      p_expected_revision: fields.revision,
       p_admin_user_id: toNullableUuid(adminUserId),
     });
 

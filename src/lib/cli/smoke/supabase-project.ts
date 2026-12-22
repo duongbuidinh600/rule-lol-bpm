@@ -32,7 +32,9 @@ const CALL_OF: Record<FunctionName, Record<string, unknown>> = {
     p_player_id: NOBODY,
     p_expected_revision: -1,
     p_tag: "",
+    p_tag_key: null,
     p_accounts: [],
+    p_account_keys: [],
   },
   upsert_daily_lineup: {
     p_match_date: null,
