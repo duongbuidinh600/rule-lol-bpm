@@ -13,15 +13,13 @@ import type {
   ReferenceSplitSlot,
   SessionStanding,
 } from "./types";
+import { findActiveMember } from "./member-identity";
+import { normalizeKey } from "./validators";
 
 export const DEFAULT_BLUE_SLOTS = [1, 3, 5, 8, 10] as const;
 export const LEGACY_BLUE_SLOTS = [1, 4, 6, 7, 10] as const;
 
 const ALL_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-
-function normalizeIdentity(value: string): string {
-  return value.normalize("NFC").trim().toLocaleLowerCase("vi");
-}
 
 function normalizeAttendeeInput(value: string): string {
   return value
@@ -85,32 +83,6 @@ export function isValidBlueSlotPreset(
   return matchesDefault || matchesLegacy;
 }
 
-export function findActiveMemberForStanding(
-  entry: Pick<SessionStanding, "id" | "name" | "playerId">,
-  activeMembers: Member[],
-): Member | undefined {
-  if (entry.playerId) {
-    const byPlayerId = activeMembers.find((m) => m.id === entry.playerId);
-    if (byPlayerId) return byPlayerId;
-  }
-  const byId = activeMembers.find((m) => m.id === entry.id);
-  if (byId) return byId;
-
-  const findByValue = (raw: string): Member | undefined => {
-    const key = normalizeIdentity(raw);
-    if (!key) return undefined;
-    const byAccount = activeMembers.find((m) =>
-      m.accounts.some((account) => normalizeIdentity(account) === key),
-    );
-    if (byAccount || key.includes("#")) return byAccount;
-    return activeMembers.find((m) =>
-      [m.name, m.sourceName].some((val) => normalizeIdentity(val) === key),
-    );
-  };
-
-  return findByValue(entry.name) ?? findByValue(entry.id);
-}
-
 /**
  * Combines latest finalized Leaderboard standings with active Members,
  * ordering by Official Rank ascending -> Estimated Rank ascending (Vietnamese tie-break)
@@ -126,7 +98,7 @@ export function rankMembers(
   const rows: RankedMember[] = [];
 
   for (const entry of standings) {
-    const member = findActiveMemberForStanding(entry, activeMembers);
+    const member = findActiveMember(entry, activeMembers);
     if (!member || confirmedMembers.has(member.id)) continue;
     confirmedMembers.add(member.id);
     rows.push({
@@ -263,7 +235,7 @@ function memberMatchesExact(member: Member, normalizedKey: string): boolean {
   if (member.tag) {
     identifiers.push(member.tag);
   }
-  return identifiers.some((candidate) => normalizeIdentity(candidate) === normalizedKey);
+  return identifiers.some((candidate) => normalizeKey(candidate) === normalizedKey);
 }
 
 function suggestCandidates(

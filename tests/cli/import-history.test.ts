@@ -1,3 +1,4 @@
+import { findActiveMember } from "@/lib/domain/member-identity";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -5,7 +6,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import {
   prepareHistoryImport,
-  resolveCanonicalPlayerId,
   runHistoryImport,
 } from "@/lib/cli/import-history";
 import { sourceFingerprint } from "@/lib/domain/analysis";
@@ -215,15 +215,14 @@ describe("History importer CLI preparation and execution", () => {
 
     // Unrecognized guest participants return null cleanly (never archived profiles)
     expect(
-      resolveCanonicalPlayerId("UnknownGuest#999", "UnknownGuest#999", roster),
-    ).toBeNull();
+      findActiveMember({ id: "UnknownGuest#999", name: "UnknownGuest#999" }, roster.members),
+    ).toBeUndefined();
     expect(
-      resolveCanonicalPlayerId(
-        "HuyNQ (hồ sơ tạm)",
-        "HuyNQ (hồ sơ tạm)",
-        roster,
+      findActiveMember(
+        { id: "HuyNQ (hồ sơ tạm)", name: "HuyNQ (hồ sơ tạm)" },
+        roster.members,
       ),
-    ).toBeNull();
+    ).toBeUndefined();
   });
 
   it("supports --dry-run without mutating the Store and upserts idempotently when run twice", async () => {

@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { sourceFingerprint } from "@/lib/domain/analysis";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
-import type { Match, Member, Roster } from "@/lib/domain/types";
-import { normalizeKey } from "@/lib/domain/validators";
+import { findActiveMember, type ParticipantRef } from "@/lib/domain/member-identity";
+import type { Match, Roster } from "@/lib/domain/types";
 import type { Store } from "@/lib/ports/store";
 import { assertCompleteLedger } from "./ledger-completeness";
 
@@ -43,79 +43,6 @@ export interface HistoryImportSummary {
   fingerprints: MatchImportFingerprint[];
 }
 
-interface ActiveRosterIndex {
-  byId: Map<string, Member>;
-  byAccountKey: Map<string, Member>;
-  bySourceNameKey: Map<string, Member>;
-  byNameKey: Map<string, Member>;
-}
-
-function buildActiveRosterIndex(roster?: Roster | null): ActiveRosterIndex {
-  const byId = new Map<string, Member>();
-  const byAccountKey = new Map<string, Member>();
-  const bySourceNameKey = new Map<string, Member>();
-  const byNameKey = new Map<string, Member>();
-
-  for (const member of roster?.members ?? []) {
-    if (member.archived) continue;
-    byId.set(member.id, member);
-    for (const acc of member.accounts) {
-      const k = normalizeKey(acc);
-      if (k && !byAccountKey.has(k)) byAccountKey.set(k, member);
-    }
-    const sourceKey = normalizeKey(member.sourceName);
-    if (sourceKey && !bySourceNameKey.has(sourceKey)) {
-      bySourceNameKey.set(sourceKey, member);
-    }
-    const nameKey = normalizeKey(member.name);
-    if (nameKey && !byNameKey.has(nameKey)) {
-      byNameKey.set(nameKey, member);
-    }
-  }
-
-  return { byId, byAccountKey, bySourceNameKey, byNameKey };
-}
-
-function lookupCanonicalPlayerId(
-  participantRef: string,
-  displayName: string,
-  index: ActiveRosterIndex,
-): string | null {
-  const direct = index.byId.get(participantRef);
-  if (direct) return direct.id;
-
-  const refKey = normalizeKey(participantRef);
-  const nameKey = normalizeKey(displayName);
-
-  const byAccount =
-    index.byAccountKey.get(refKey) ?? index.byAccountKey.get(nameKey);
-  if (byAccount) return byAccount.id;
-
-  const bySource =
-    index.bySourceNameKey.get(refKey) ?? index.bySourceNameKey.get(nameKey);
-  if (bySource) return bySource.id;
-
-  const byName = index.byNameKey.get(refKey) ?? index.byNameKey.get(nameKey);
-  if (byName) return byName.id;
-
-  return null;
-}
-
-/**
- * Resolves a Markdown participant_ref / display_name pair to an active Member's
- * canonical `players.id`, returning null if no active Member matches.
- * Never mutates `participant_ref` or `display_name`.
- */
-export function resolveCanonicalPlayerId(
-  participantRef: string,
-  displayName: string,
-  roster?: Roster | null,
-): string | null {
-  if (!roster) return null;
-  const index = buildActiveRosterIndex(roster);
-  return lookupCanonicalPlayerId(participantRef, displayName, index);
-}
-
 /**
  * Parses and validates the Markdown ledger, attaches canonical `playerId`
  * references when an active roster is provided, and computes Data Dragon CDN
@@ -127,28 +54,17 @@ export function prepareHistoryImport(
 ): PreparedHistoryImport {
   const { matches: parsedMatches, warnings } = parseLedgerMarkdown(markdown);
   assertCompleteLedger(parsedMatches);
-  const index = buildActiveRosterIndex(roster);
+  const members = roster?.members ?? [];
+  const idOf = (ref: ParticipantRef) => findActiveMember(ref, members)?.id ?? null;
 
   const matches: Match[] = parsedMatches.map((match, idx) => {
     const seq = match.seq ?? idx + 1;
-    const players = match.players.map((player) => {
-      const playerId = roster
-        ? lookupCanonicalPlayerId(player.id, player.name, index)
-        : null;
-      return {
-        ...player,
-        playerId,
-      };
-    });
-    const standings = match.standings.map((standing) => {
-      const playerId = roster
-        ? lookupCanonicalPlayerId(standing.id, standing.name, index)
-        : null;
-      return {
-        ...standing,
-        playerId,
-      };
-    });
+    // A ledger names no stored Member ID, so `playerId` is what this import finds.
+    const players = match.players.map((player) => ({ ...player, playerId: idOf(player) }));
+    const standings = match.standings.map((standing) => ({
+      ...standing,
+      playerId: idOf(standing),
+    }));
     return {
       ...match,
       seq,

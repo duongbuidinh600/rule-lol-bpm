@@ -1,5 +1,7 @@
 import { derivePatch, getItemDataUrl } from "@/lib/riot-assets";
+import { findActiveMember } from "./member-identity";
 import { formatVietnamDate } from "./time";
+import { normalizeKey } from "./validators";
 import type {
   ItemSource,
   Match,
@@ -18,17 +20,7 @@ export type ReviewsInput =
   | null
   | undefined;
 
-export type ProfilesInput =
-  | Roster
-  | {
-      members?: Member[];
-      list?: () => Member[];
-      get?: (id: string) => Member | undefined;
-      find?: (name: string) => Member | undefined;
-    }
-  | Member[]
-  | null
-  | undefined;
+export type ProfilesInput = Roster | Member[] | null | undefined;
 
 export interface AnalysisParticipantEntry {
   game: Match;
@@ -78,12 +70,6 @@ export interface PlayerMatchReport {
 
 const valid = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
-
-const normalized = (value: unknown): string =>
-  String(value ?? "")
-    .normalize("NFC")
-    .trim()
-    .toLocaleLowerCase("vi");
 
 const esc = (value: unknown): string =>
   String(value ?? "").replace(/[&<>"']/g, (c) => {
@@ -263,57 +249,15 @@ export function resolveItemSource(
   return null;
 }
 
-function resolveMember(
-  person: Pick<MatchPlayer, "id" | "name" | "playerId">,
-  profiles?: ProfilesInput,
-): Member | undefined {
-  if (!profiles) return undefined;
-  if (Array.isArray(profiles)) {
-    const targetName = normalized(person.name);
-    const targetId = normalized(person.id);
-    return profiles.find(
-      (p) =>
-        !p.archived &&
-        (p.id === person.playerId ||
-          p.id === person.id ||
-          [p.sourceName, ...p.accounts].some(
-            (name) => normalized(name) === targetName || normalized(name) === targetId,
-          )),
-    );
-  }
-  const profileObj = profiles as {
-    members?: Member[];
-    list?: () => Member[];
-    get?: (id: string) => Member | undefined;
-    find?: (name: string) => Member | undefined;
-  };
-  const members = profileObj.members ?? profileObj.list?.() ?? [];
-  const byGet =
-    (person.playerId ? profileObj.get?.(person.playerId) : undefined) ??
-    profileObj.get?.(person.id);
-  if (byGet) return byGet;
-  const byFind = profileObj.find?.(person.name);
-  if (byFind) return byFind;
-  const targetName = normalized(person.name);
-  return members.find(
-    (p) =>
-      !p.archived &&
-      (p.id === person.playerId ||
-        p.id === person.id ||
-        [p.sourceName, ...p.accounts].some(
-          (name) => normalized(name) === targetName,
-        )),
-  );
-}
-
 export function participants(
   matches: Match[],
   profiles?: ProfilesInput,
 ): AnalysisParticipant[] {
+  const members = (Array.isArray(profiles) ? profiles : profiles?.members) ?? [];
   const people = new Map<string, Omit<AnalysisParticipant, "total">>();
   for (const [index, game] of matches.entries()) {
     for (const person of game.players) {
-      const profile = resolveMember(person, profiles);
+      const profile = findActiveMember(person, members);
       const id = profile?.id ?? person.id;
       if (!people.has(id)) {
         people.set(id, {
@@ -414,7 +358,7 @@ export function audit(
 
 export function report(game: Match, person: MatchPlayer): PlayerMatchReport {
   const opposing = game.players.filter(
-    (p) => p.team !== person.team && normalized(p.role) === normalized(person.role),
+    (p) => p.team !== person.team && normalizeKey(p.role ?? "") === normalizeKey(person.role ?? ""),
   );
   const opponent =
     opposing.find(
@@ -448,7 +392,7 @@ export function report(game: Match, person: MatchPlayer): PlayerMatchReport {
     );
   }
 
-  const role = normalized(person.role);
+  const role = normalizeKey(person.role ?? "");
   const missing: string[] = [];
   if (!opponent) {
     missing.push("Chưa xác định được đối thủ cùng vị trí.");

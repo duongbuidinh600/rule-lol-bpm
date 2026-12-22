@@ -1,4 +1,5 @@
 import type { DailyLineup, Member, MemberProfile } from "@/lib/domain/types";
+import { normalizeKey } from "@/lib/domain/validators";
 
 /**
  * Archived Members must not show up anywhere. The domain already leaves them out of
@@ -12,7 +13,7 @@ function identitiesOf(members: Member[]): Set<string> {
   return new Set(
     members
       .flatMap((m) => [m.id, m.name, m.sourceName, ...m.accounts])
-      .map((value) => value.normalize("NFC").trim().toLocaleLowerCase("vi")),
+      .map(normalizeKey),
   );
 }
 
@@ -23,7 +24,7 @@ export function hideArchivedOpponents(
   const archived = identitiesOf(roster.filter((m) => m.archived));
   const active = identitiesOf(roster.filter((m) => !m.archived));
   const isArchived = (name: string) => {
-    const key = name.normalize("NFC").trim().toLocaleLowerCase("vi");
+    const key = normalizeKey(name);
     return archived.has(key) && !active.has(key);
   };
 

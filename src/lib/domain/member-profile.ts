@@ -3,7 +3,7 @@ import {
   sessionCommentary,
   type ReviewsInput,
 } from "./analysis";
-import { findActiveMemberForStanding } from "./team-split";
+import { findActiveMember } from "./member-identity";
 import type {
   Match,
   MatchPlayer,
@@ -18,6 +18,8 @@ import type {
 
 export interface MemberProfileContext {
   matches: Match[];
+  /** The whole roster: which Member a participant is cannot be told from one Member. */
+  roster: Member[];
   standings?: SessionStanding[];
   reviews?: ReviewsInput;
   /** Number of recent matches to include (default 6, clamped to 1..10). */
@@ -26,10 +28,6 @@ export interface MemberProfileContext {
 
 const DEFAULT_RECENT_MATCHES = 6;
 const MAX_RECENT_MATCHES = 10;
-
-function normalizeIdentity(value: string): string {
-  return value.normalize("NFC").trim().toLocaleLowerCase("vi");
-}
 
 function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals;
@@ -51,20 +49,6 @@ function clampRecentCount(value?: number): number {
   }
   const int = Math.floor(value);
   return Math.min(MAX_RECENT_MATCHES, Math.max(1, int));
-}
-
-function belongsToMember(player: MatchPlayer, member: Member): boolean {
-  if (player.playerId && player.playerId === member.id) return true;
-  if (player.id === member.id) return true;
-  const memberKeys = new Set(
-    [member.id, member.name, member.sourceName, ...member.accounts]
-      .filter(Boolean)
-      .map(normalizeIdentity),
-  );
-  return (
-    memberKeys.has(normalizeIdentity(player.id)) ||
-    memberKeys.has(normalizeIdentity(player.name))
-  );
 }
 
 interface Appearance {
@@ -165,7 +149,7 @@ export function buildMemberProfile(
   const recentLimit = clampRecentCount(context.recentMatches);
 
   const standing = standings.find(
-    (row) => findActiveMemberForStanding(row, [member])?.id === member.id,
+    (row) => findActiveMember(row, context.roster)?.id === member.id,
   );
   const officialRank = standing?.rank ?? null;
   const estimatedRank =
@@ -179,7 +163,7 @@ export function buildMemberProfile(
   const appearances: Appearance[] = [];
   for (const game of context.matches) {
     for (const person of game.players) {
-      if (!belongsToMember(person, member)) continue;
+      if (findActiveMember(person, context.roster)?.id !== member.id) continue;
       const computed = metrics(game, person);
       const won =
         game.winner && person.team ? game.winner === person.team : null;

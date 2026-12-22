@@ -8,6 +8,7 @@ import type {
 } from "@/lib/adapters/supabase-mappers";
 import type { SeedableStore } from "@/lib/adapters/supabase-store";
 import { sourceFingerprint } from "@/lib/domain/analysis";
+import { findActiveMember } from "@/lib/domain/member-identity";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import { isValidBlueSlotPreset, LEGACY_BLUE_SLOTS } from "@/lib/domain/team-split";
 import { isValidIsoDate } from "@/lib/domain/time";
@@ -19,7 +20,6 @@ import type {
   Roster,
   SessionReview,
 } from "@/lib/domain/types";
-import { normalizeKey } from "@/lib/domain/validators";
 import { derivePatch, getItemDataUrl } from "@/lib/riot-assets";
 import { resolveInputPath } from "./env";
 
@@ -299,28 +299,10 @@ async function loadLegacyHistoryFile(filePath: string): Promise<Match[]> {
   throw new Error(`Unable to extract legacy Match history from ${filePath}.`);
 }
 
-function resolveMemberIdByIdentifier(
-  identifier: string,
-  activeMembers: Member[],
-): string {
-  const trimmed = identifier.trim();
-  const direct = activeMembers.find((m) => m.id === trimmed);
-  if (direct) return direct.id;
-
-  const target = normalizeKey(trimmed);
-  const byName = activeMembers.find((m) => normalizeKey(m.name) === target);
-  if (byName) return byName.id;
-
-  const bySource = activeMembers.find(
-    (m) => normalizeKey(m.sourceName) === target,
-  );
-  if (bySource) return bySource.id;
-
-  const byAccount = activeMembers.find((m) =>
-    m.accounts.some((acc) => normalizeKey(acc) === target),
-  );
-  if (byAccount) return byAccount.id;
-
+function resolveMemberIdByIdentifier(identifier: string, members: Member[]): string {
+  const value = identifier.trim();
+  const found = findActiveMember({ id: value, name: value }, members);
+  if (found) return found.id;
   throw new Error(
     `Unable to resolve active Member identifier "${identifier}" in lineup seed.`,
   );
