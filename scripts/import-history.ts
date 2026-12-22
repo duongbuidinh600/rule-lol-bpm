@@ -9,6 +9,7 @@ import {
   resolveInputPath,
 } from "@/lib/cli/env";
 import { runHistoryImport } from "@/lib/cli/import-history";
+import { refreshSiteFromEnv } from "@/lib/cli/refresh-site";
 import type { Roster } from "@/lib/domain/types";
 
 async function main(): Promise<void> {
@@ -61,6 +62,7 @@ async function main(): Promise<void> {
       console.warn(`  - ${warning}`);
     }
   }
+  if (!summary.dryRun) await refreshSiteFromEnv("[import-history]");
 }
 
 main().catch((error: unknown) => {

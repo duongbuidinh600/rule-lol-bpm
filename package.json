@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
-    "import-history": "tsx scripts/import-history.ts"
+    "import-history": "tsx scripts/import-history.ts",
+    "smoke-supabase": "tsx scripts/smoke-supabase.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2",

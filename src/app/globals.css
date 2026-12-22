@@ -35,9 +35,29 @@
 }
 
 @layer base {
+  /* Only the root has a colour: a colour on body would cover the picture behind it. */
+  html {
+    background-color: var(--color-esports-bg);
+  }
+
+  /*
+   * The picture behind every page. As a background of its own layer it never holds back
+   * the text. The dark gradient keeps even its brightest spot at 4.5:1 under muted text.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, #111317cc 0%, #111317e6 65%, #111317ed 100%),
+      url("/images/rift-background.webp") center top / cover no-repeat;
+    filter: saturate(0.7);
+  }
+
   html,
   body {
-    background-color: var(--color-esports-bg);
     color: var(--color-esports-text);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -56,4 +76,44 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* The header of the home page: the arena shows on the right, the text sits on the left. */
+.hero-arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-arena::before,
+.hero-arena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.hero-arena::before {
+  z-index: -2;
+  background: url("/images/arena.webp") right 42% / cover no-repeat;
+  filter: saturate(0.5);
+}
+
+.hero-arena::after {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #17191e 1%, #17191eed 30%, #15171c65 64%, #15171c18),
+    linear-gradient(0deg, #111317ad, transparent 65%);
+}
+
+/* On a narrow screen the text reaches across the picture, so more of it is shaded. */
+@media (max-width: 620px) {
+  .hero-arena::before {
+    background-position: 65% 45%;
+  }
+
+  .hero-arena::after {
+    background:
+      linear-gradient(90deg, #17191e 1%, #17191ed9 47%, #15171c73),
+      linear-gradient(0deg, #111317b8, transparent);
+  }
 }

@@ -84,7 +84,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-5">
       <LegacyHashRedirect />
-      <header>
+      <header className="hero-arena flex min-h-36 flex-col justify-center rounded-xl border border-esports-border bg-esports-panel p-5 sm:min-h-44 sm:px-10">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Bảng xếp hạng</h1>
         <p className="mt-1 text-sm text-esports-muted">
           Custom 5v5 Summoner&apos;s Rift
