@@ -67,6 +67,8 @@ export interface PrepareSeedBundleOptions {
   ledgerPath?: string;
   fundPath?: string;
   lineupsPath?: string;
+  /** Seeds from the repository only, not from `site-bxh-lol/.local`. */
+  skipLocalFiles?: boolean;
 }
 
 export interface SkippedLineup {
@@ -533,6 +535,8 @@ export async function prepareSeedBundle(
     );
   }
   const roster = JSON.parse(await readFile(playersPath, "utf8")) as Roster;
+  const localDefault = (name: string): string[] =>
+    options.skipLocalFiles ? [] : [path.resolve(cwd, "site-bxh-lol/.local", name)];
 
   const lineupPath = await resolveInputPath(typed(options.lineupPath), [
     path.resolve(cwd, "site-bxh-lol/dist/team-lineup.json"),
@@ -555,9 +559,10 @@ export async function prepareSeedBundle(
   // Optional .local/lineups.json. It is a live local file, so an old entry may name a
   // Member who has since been archived or renamed. That must not block the rest.
   const skippedLineups: SkippedLineup[] = [];
-  const lineupsPath = await resolveInputPath(typed(options.lineupsPath), [
-    path.resolve(cwd, "site-bxh-lol/.local/lineups.json"),
-  ]);
+  const lineupsPath = await resolveInputPath(
+    typed(options.lineupsPath),
+    localDefault("lineups.json"),
+  );
   if (lineupsPath) {
     const localLineups = JSON.parse(
       await readFile(lineupsPath, "utf8"),
@@ -578,9 +583,10 @@ export async function prepareSeedBundle(
   }
 
   // Optional .local/team-fund.json
-  const fundPath = await resolveInputPath(typed(options.fundPath), [
-    path.resolve(cwd, "site-bxh-lol/.local/team-fund.json"),
-  ]);
+  const fundPath = await resolveInputPath(
+    typed(options.fundPath),
+    localDefault("team-fund.json"),
+  );
   let fundEntries: SeedFundEntryRecord[] = [];
   if (fundPath) {
     const rawFund = JSON.parse(
