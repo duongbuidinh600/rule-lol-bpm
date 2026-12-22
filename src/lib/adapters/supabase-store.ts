@@ -1,22 +1,11 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { todayInVietnam } from "@/lib/domain/time";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   DailyLineup,
   Match,
   Roster,
   SessionReview,
-  SessionStanding,
   TeamFundState,
 } from "@/lib/domain/types";
-import {
-  cleanTag,
-  normalizeKey,
-  parseFundFields,
-  parseLineupFields,
-  parseMemberEditFields,
-  type ValidationResult,
-} from "@/lib/domain/validators";
-import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import type {
   AppendFundEntryInput,
   HealthCheckResult,
@@ -28,93 +17,30 @@ import type {
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
+import { appendFundEntry, getTeamFund } from "./supabase/fund";
+import { checkHealth } from "./supabase/health";
+import { getDailyLineup, upsertDailyLineup } from "./supabase/lineups";
 import {
-  isRosterSeeded,
-  selectMissingFundEntries,
-  selectNewerLineups,
-} from "./seed-plan";
+  getLastMatch,
+  getLatestStandings,
+  getMatchById,
+  listMatches,
+  listMatchesByDate,
+  replaceMatches,
+} from "./supabase/matches";
 import {
-  type DailyLineupRow,
-  type FundEntryRow,
-  hydrateDailyLineup,
-  hydrateMatches,
-  hydrateRoster,
-  hydrateSessionReview,
-  hydrateTeamFund,
-  isPostgrestConflict,
-  mapPostgrestError,
-  type MatchPlayerRow,
-  type MatchRow,
-  type PlayerAccountRow,
-  type PlayerRow,
-  type PostgrestLikeError,
-  type RosterMetaRow,
-  type SeedDailyLineupRecord,
-  type SeedFundEntryRecord,
-  type SeedMutableDataInput,
-  type SeedMutableDataResult,
-  serializeMatchForDb,
-  serializeSessionReviewForDb,
-  type SessionReviewRow,
-  type SessionStandingRow,
-  toNullableUuid,
-  type UnassignedAccountRow,
+  getSessionReview,
+  listSessionReviews,
+  upsertSessionReviews,
+} from "./supabase/reviews";
+import { getRoster, updateMemberProfile } from "./supabase/roster";
+import { seedMutableData } from "./supabase/seed";
+import type {
+  SeedMutableDataInput,
+  SeedMutableDataResult,
 } from "./supabase-mappers";
 
-const MATCH_COLUMNS =
-  "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives";
-
-/** What every page needs about a player of a Match. */
-const PLAYER_COLUMNS =
-  "match_id, slot_order, participant_ref, player_id, display_name, team, role, champion, portrait, kills, deaths, assists, opponent_name, grade, matchup, delta";
-
-/** Most of a player row's bytes; only the Match and analysis views read them. */
-const PLAYER_DETAIL_COLUMNS = "score_parts, stats, utility, loadout";
-
-/** Supabase cuts every response at 1000 rows by default, without an error. */
-const PAGE_SIZE = 1000;
-
-/** Reads every page of a list query, which must have a unique sort order. */
-async function fetchAllRows<T>(
-  fetchPage: (
-    from: number,
-    to: number,
-  ) => PromiseLike<{ data: unknown; error: PostgrestLikeError | null }>,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (;;) {
-    const { data, error } = await fetchPage(
-      rows.length,
-      rows.length + PAGE_SIZE - 1,
-    );
-    if (error) throw mapPostgrestError(error);
-    const page = (data as T[] | null) ?? [];
-    rows.push(...page);
-    if (page.length < PAGE_SIZE) return rows;
-  }
-}
-
-/** The value of a passed format check, or the refusal that the check words. */
-function checked<T>(result: ValidationResult<T>): T {
-  if (!result.ok) throw new StoreValidationError(result.error);
-  return result.data;
-}
-
-/**
- * Creates a server-only Supabase service-role client over HTTPS with no browser
- * session persistence or background refresh timers.
- */
-export function createSupabaseServiceClient(
-  url: string,
-  serviceRoleKey: string,
-): SupabaseClient {
-  return createClient(url, serviceRoleKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
-}
+export { createSupabaseServiceClient } from "./supabase/query";
 
 export interface SeedableStore extends Store {
   seedMutableData(input: SeedMutableDataInput): Promise<SeedMutableDataResult>;
@@ -127,660 +53,88 @@ export interface SeedableStore extends Store {
 export class SupabaseStore implements SeedableStore {
   constructor(private readonly client: SupabaseClient) {}
 
-  async getRoster(): Promise<Roster> {
-    const [metaRes, playersRes, accountsRes, unassignedRes] = await Promise.all([
-      this.client
-        .from("roster_meta")
-        .select("id, revision, updated_at")
-        .eq("id", 1)
-        .maybeSingle(),
-      this.client
-        .from("players")
-        .select(
-          "id, name, source_name, tag, tag_key, roles, estimated_rank, archived, sort_order, updated_at, updated_by",
-        )
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true }),
-      this.client
-        .from("player_accounts")
-        .select("player_id, riot_id, riot_id_key, position")
-        .order("player_id", { ascending: true })
-        .order("position", { ascending: true }),
-      this.client
-        .from("unassigned_accounts")
-        .select("riot_id_key, riot_id, created_at")
-        .order("created_at", { ascending: true })
-        .order("riot_id", { ascending: true }),
-    ]);
-
-    if (metaRes.error) throw mapPostgrestError(metaRes.error);
-    if (playersRes.error) throw mapPostgrestError(playersRes.error);
-    if (accountsRes.error) throw mapPostgrestError(accountsRes.error);
-    if (unassignedRes.error) throw mapPostgrestError(unassignedRes.error);
-
-    return hydrateRoster(
-      (metaRes.data as RosterMetaRow | null) ?? null,
-      (playersRes.data as PlayerRow[]) ?? [],
-      (accountsRes.data as PlayerAccountRow[]) ?? [],
-      (unassignedRes.data as UnassignedAccountRow[]) ?? [],
-    );
+  getRoster(): Promise<Roster> {
+    return getRoster(this.client);
   }
 
-  async updateMemberProfile(
+  updateMemberProfile(
     input: UpdateMemberProfileInput,
     adminUserId: string,
   ): Promise<Roster> {
-    if (!Number.isSafeInteger(input.revision) || input.revision < 0) {
-      const freshRoster = await this.getRoster();
-      throw new StoreConflictError(
-        "Danh sách vừa thay đổi. Hãy mở lại hồ sơ trước khi lưu.",
-        { roster: freshRoster, revision: freshRoster.revision },
-      );
-    }
-
-    if (typeof input.id !== "string" || !input.id.trim()) {
-      throw new StoreValidationError("Hồ sơ này không thể chỉnh sửa.");
-    }
-    const fields = checked(parseMemberEditFields(input));
-
-    const { error } = await this.client.rpc("update_player_profile", {
-      p_player_id: input.id,
-      p_expected_revision: input.revision,
-      p_tag: fields.tag,
-      p_tag_key: fields.tag ? normalizeKey(fields.tag) : null,
-      p_accounts: fields.accounts,
-      p_account_keys: fields.accounts.map(normalizeKey),
-      p_update_estimated_rank: fields.hasEstimatedRank,
-      p_estimated_rank: fields.hasEstimatedRank ? fields.estimatedRank : null,
-      p_admin_user_id: toNullableUuid(adminUserId),
-    });
-
-    if (error) {
-      if (isPostgrestConflict(error)) {
-        const freshRoster = await this.getRoster();
-        throw mapPostgrestError(error, {
-          roster: freshRoster,
-          revision: freshRoster.revision,
-        });
-      }
-      throw mapPostgrestError(error);
-    }
-
-    return this.getRoster();
+    return updateMemberProfile(this.client, input, adminUserId);
   }
 
-  private async loadMemberNamesByIds(
-    ids: string[],
-  ): Promise<Map<string, string>> {
-    if (ids.length === 0) return new Map();
-    const { data, error } = await this.client
-      .from("players")
-      .select("id, name")
-      .in("id", ids);
-    if (error) throw mapPostgrestError(error);
-    return new Map(
-      ((data as Array<{ id: string; name: string }>) ?? []).map((row) => [
-        row.id,
-        row.name,
-      ]),
-    );
+  getDailyLineup(date: string): Promise<DailyLineup | null> {
+    return getDailyLineup(this.client, date);
   }
 
-  async getDailyLineup(date: string): Promise<DailyLineup | null> {
-    const { data, error } = await this.client
-      .from("daily_lineups")
-      .select(
-        "match_date, blue_member_ids, red_member_ids, mode, blue_slots, revision, updated_at, updated_by",
-      )
-      .eq("match_date", date)
-      .maybeSingle();
-
-    if (error) throw mapPostgrestError(error);
-    if (!data) return null;
-
-    const row = data as DailyLineupRow;
-    const allIds = [...row.blue_member_ids, ...row.red_member_ids];
-    const namesById = await this.loadMemberNamesByIds(allIds);
-    return hydrateDailyLineup(row, namesById);
-  }
-
-  async upsertDailyLineup(
+  upsertDailyLineup(
     input: UpsertDailyLineupInput,
     adminUserId: string,
     todayDate?: string,
   ): Promise<DailyLineup> {
-    const today = todayDate ?? todayInVietnam();
-    const fields = checked(parseLineupFields(input, today));
-
-    const { data, error } = await this.client.rpc("upsert_daily_lineup", {
-      p_match_date: today,
-      p_expected_revision: fields.revision,
-      p_blue_member_ids: fields.blue,
-      p_red_member_ids: fields.red,
-      p_mode: fields.mode,
-      p_blue_slots: fields.blueSlots,
-      p_admin_user_id: toNullableUuid(adminUserId),
-    });
-
-    if (error) {
-      if (isPostgrestConflict(error)) {
-        const current = await this.getDailyLineup(today);
-        throw mapPostgrestError(error, { revision: current?.revision ?? 0 });
-      }
-      throw mapPostgrestError(error);
-    }
-
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | DailyLineupRow
-      | undefined;
-    if (!row) {
-      throw new Error("upsert_daily_lineup returned no row.");
-    }
-
-    const allIds = [...row.blue_member_ids, ...row.red_member_ids];
-    const namesById = await this.loadMemberNamesByIds(allIds);
-    return hydrateDailyLineup(row, namesById);
+    return upsertDailyLineup(this.client, input, adminUserId, todayDate);
   }
 
-  private fetchFundEntryRows(): Promise<FundEntryRow[]> {
-    return fetchAllRows<FundEntryRow>((from, to) =>
-      this.client
-        .from("fund_entries")
-        .select(
-          "id, revision, kind, amount, delta, balance_after, reason, created_at, created_by",
-        )
-        .order("revision", { ascending: false })
-        .range(from, to),
-    );
-  }
-
-  async getTeamFund(
+  getTeamFund(
     options: { includeHistory?: boolean } = {},
   ): Promise<TeamFundState> {
-    if (options.includeHistory) {
-      return hydrateTeamFund(await this.fetchFundEntryRows(), true);
-    }
-
-    const { data, error } = await this.client
-      .from("fund_entries")
-      .select(
-        "id, revision, kind, amount, delta, balance_after, reason, created_at, created_by",
-      )
-      .order("revision", { ascending: false })
-      .limit(1);
-
-    if (error) throw mapPostgrestError(error);
-    return hydrateTeamFund((data as FundEntryRow[]) ?? [], false);
+    return getTeamFund(this.client, options);
   }
 
-  async appendFundEntry(
+  appendFundEntry(
     input: AppendFundEntryInput,
     adminUserId: string,
   ): Promise<TeamFundState> {
-    const fields = checked(parseFundFields(input));
-
-    const { data, error } = await this.client.rpc("append_fund_entry", {
-      p_kind: fields.kind,
-      p_amount: fields.amount,
-      p_reason: fields.reason,
-      p_expected_revision: fields.revision,
-      p_admin_user_id: toNullableUuid(adminUserId),
-    });
-
-    if (error) {
-      if (isPostgrestConflict(error)) {
-        const current = await this.getTeamFund();
-        throw mapPostgrestError(error, { revision: current.revision });
-      }
-      throw mapPostgrestError(error);
-    }
-
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | FundEntryRow
-      | undefined;
-    if (!row) {
-      throw new Error("append_fund_entry returned no row.");
-    }
-
-    return {
-      balance: Number(row.balance_after),
-      revision: Number(row.revision),
-      updatedAt: row.created_at,
-    };
+    return appendFundEntry(this.client, input, adminUserId);
   }
 
-  private async hydrateMatchesByRows(
-    matchRows: MatchRow[],
-    { playerDetail = true }: ListMatchesOptions = {},
-  ): Promise<Match[]> {
-    if (matchRows.length === 0) return [];
-    const playerColumns = playerDetail
-      ? `${PLAYER_COLUMNS}, ${PLAYER_DETAIL_COLUMNS}`
-      : PLAYER_COLUMNS;
-    const matchIds = matchRows.map((m) => m.id);
-    const [playerRows, standingRows] = await Promise.all([
-      fetchAllRows<MatchPlayerRow>((from, to) =>
-        this.client
-          .from("match_players")
-          .select(playerColumns)
-          .in("match_id", matchIds)
-          .order("match_id", { ascending: true })
-          .order("slot_order", { ascending: true })
-          .range(from, to),
-      ),
-      fetchAllRows<SessionStandingRow>((from, to) =>
-        this.client
-          .from("session_standings")
-          .select(
-            "match_id, position, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
-          )
-          .in("match_id", matchIds)
-          .order("match_id", { ascending: true })
-          .order("position", { ascending: true })
-          .range(from, to),
-      ),
-    ]);
-
-    return hydrateMatches(matchRows, playerRows, standingRows);
+  listMatches(options: ListMatchesOptions = {}): Promise<Match[]> {
+    return listMatches(this.client, options);
   }
 
-  async listMatches(options: ListMatchesOptions = {}): Promise<Match[]> {
-    const matchRows = await fetchAllRows<MatchRow>((from, to) =>
-      this.client
-        .from("matches")
-        .select(MATCH_COLUMNS)
-        .order("seq", { ascending: true })
-        .range(from, to),
-    );
-    return this.hydrateMatchesByRows(matchRows, options);
+  getLastMatch(): Promise<Match | null> {
+    return getLastMatch(this.client);
   }
 
-  async getLastMatch(): Promise<Match | null> {
-    const { data, error } = await this.client
-      .from("matches")
-      .select(MATCH_COLUMNS)
-      .order("seq", { ascending: false })
-      .limit(1);
-
-    if (error) throw mapPostgrestError(error);
-    const hydrated = await this.hydrateMatchesByRows((data as MatchRow[]) ?? [], {
-      playerDetail: false,
-    });
-    return hydrated[0] ?? null;
+  getMatchById(id: string): Promise<Match | null> {
+    return getMatchById(this.client, id);
   }
 
-  async getMatchById(id: string): Promise<Match | null> {
-    const { data, error } = await this.client
-      .from("matches")
-      .select(MATCH_COLUMNS)
-      .eq("id", id)
-      .maybeSingle();
-
-    if (error) throw mapPostgrestError(error);
-    if (!data) return null;
-
-    const hydrated = await this.hydrateMatchesByRows([data as MatchRow]);
-    return hydrated[0] ?? null;
+  listMatchesByDate(date: string): Promise<Match[]> {
+    return listMatchesByDate(this.client, date);
   }
 
-  async listMatchesByDate(date: string): Promise<Match[]> {
-    const { data, error } = await this.client
-      .from("matches")
-      .select(MATCH_COLUMNS)
-      .eq("match_date", date)
-      .order("seq", { ascending: true });
-
-    if (error) throw mapPostgrestError(error);
-    return this.hydrateMatchesByRows((data as MatchRow[]) ?? []);
+  getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
+    return getLatestStandings(this.client);
   }
 
-  async getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
-    const { data: latestMatch, error: matchErr } = await this.client
-      .from("matches")
-      .select("id, match_date")
-      .eq("session_standings", true)
-      .order("seq", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (matchErr) throw mapPostgrestError(matchErr);
-    if (!latestMatch) return null;
-
-    const { data: standingRows, error: standingErr } = await this.client
-      .from("session_standings")
-      .select(
-        "match_id, position, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
-      )
-      .eq("match_id", latestMatch.id)
-      .order("position", { ascending: true });
-
-    if (standingErr) throw mapPostgrestError(standingErr);
-    const rows = (standingRows as SessionStandingRow[]) ?? [];
-    if (rows.length === 0) return null;
-
-    const standings: SessionStanding[] = rows.map((s) => ({
-      id: s.participant_ref,
-      ...(s.player_id ? { playerId: s.player_id } : {}),
-      name: s.display_name,
-      rank: s.rank,
-      rankBefore: s.rank_before,
-      initial: s.initial_score,
-      scoreBefore: s.score_before,
-      score: s.score,
-      games: s.games,
-      pending: Boolean(s.pending),
-      delta: s.rank_delta,
-      form: s.form ?? [],
-    }));
-
-    return {
-      date: latestMatch.match_date as string,
-      matchId: latestMatch.id as string,
-      standings,
-    };
+  listSessionReviews(): Promise<Record<string, SessionReview>> {
+    return listSessionReviews(this.client);
   }
 
-  async listSessionReviews(): Promise<Record<string, SessionReview>> {
-    const { data, error } = await this.client
-      .from("session_reviews")
-      .select(
-        "session_date, basis, overview, item_source, reviewed_matches, players, updated_at",
-      )
-      .order("session_date", { ascending: true });
-
-    if (error) throw mapPostgrestError(error);
-    const result: Record<string, SessionReview> = {};
-    for (const row of (data as SessionReviewRow[]) ?? []) {
-      result[row.session_date] = hydrateSessionReview(row);
-    }
-    return result;
+  getSessionReview(date: string): Promise<SessionReview | null> {
+    return getSessionReview(this.client, date);
   }
 
-  async getSessionReview(date: string): Promise<SessionReview | null> {
-    const { data, error } = await this.client
-      .from("session_reviews")
-      .select(
-        "session_date, basis, overview, item_source, reviewed_matches, players, updated_at",
-      )
-      .eq("session_date", date)
-      .maybeSingle();
-
-    if (error) throw mapPostgrestError(error);
-    if (!data) return null;
-    return hydrateSessionReview(data as SessionReviewRow);
-  }
-
-  /** One RPC, so that Postgres applies the whole history in a single transaction. */
-  async replaceMatches(
+  replaceMatches(
     matches: Match[],
     options: ReplaceMatchesOptions = {},
   ): Promise<ReplaceMatchesResult> {
-    const serialized = matches.map((match, idx) =>
-      serializeMatchForDb(match, match.seq ?? idx + 1),
-    );
-    const { data, error } = await this.client.rpc("replace_match_history", {
-      p_matches: serialized.map((s) => s.matchRow),
-      p_players: serialized.flatMap((s) => s.playerRows),
-      p_standings: serialized.flatMap((s) => s.standingRows),
-      p_allow_removal: Boolean(options.allowRemoval),
-    });
-    if (error) throw mapPostgrestError(error);
-    return {
-      importedCount: matches.length,
-      removedIds: (data as string[] | null) ?? [],
-    };
+    return replaceMatches(this.client, matches, options);
   }
 
-  async upsertSessionReviews(
+  upsertSessionReviews(
     reviews: SessionReview[],
   ): Promise<{ importedCount: number }> {
-    if (reviews.length === 0) {
-      return { importedCount: 0 };
-    }
-
-    const nowIso = new Date().toISOString();
-    const rows = reviews.map((review) => ({
-      ...serializeSessionReviewForDb(review),
-      updated_at: nowIso,
-    }));
-
-    const { error } = await this.client
-      .from("session_reviews")
-      .upsert(rows, { onConflict: "session_date" });
-
-    if (error) throw mapPostgrestError(error);
-    return { importedCount: reviews.length };
+    return upsertSessionReviews(this.client, reviews);
   }
 
-  async checkHealth(): Promise<HealthCheckResult> {
-    const startedAt = performance.now();
-    try {
-      const { error } = await this.client
-        .from("roster_meta")
-        .select("revision")
-        .limit(1);
-      const latencyMs = Math.max(0, Math.round(performance.now() - startedAt));
-      return { ok: !error, latencyMs };
-    } catch {
-      const latencyMs = Math.max(0, Math.round(performance.now() - startedAt));
-      return { ok: false, latencyMs };
-    }
+  checkHealth(): Promise<HealthCheckResult> {
+    return checkHealth(this.client);
   }
 
-  private async getRosterRevision(): Promise<number> {
-    const { data, error } = await this.client
-      .from("roster_meta")
-      .select("revision")
-      .eq("id", 1)
-      .maybeSingle();
-    if (error) throw mapPostgrestError(error);
-    return data ? Number(data.revision) : 0;
-  }
-
-  private async planLineups(
-    lineups: SeedDailyLineupRecord[],
-  ): Promise<SeedDailyLineupRecord[]> {
-    if (lineups.length === 0) return [];
-    const { data, error } = await this.client
-      .from("daily_lineups")
-      .select("match_date, revision")
-      .in(
-        "match_date",
-        lineups.map((lineup) => lineup.matchDate),
-      );
-    if (error) throw mapPostgrestError(error);
-    const stored = (data ?? []) as Pick<DailyLineupRow, "match_date" | "revision">[];
-    return selectNewerLineups(
-      new Map(stored.map((row) => [row.match_date, Number(row.revision)])),
-      lineups,
-    );
-  }
-
-  private async planFundEntries(
-    entries: SeedFundEntryRecord[],
-  ): Promise<SeedFundEntryRecord[]> {
-    if (entries.length === 0) return [];
-    const { entries: stored = [] } = await this.getTeamFund({
-      includeHistory: true,
-    });
-    return selectMissingFundEntries(stored, entries);
-  }
-
-  /**
-   * Idempotently seeds mutable entities (roster + revision, historical daily
-   * lineups, and optional append-only fund entries) for the one-time legacy
-   * seed CLI and real-Supabase smoke checks. Data that changed since an earlier
-   * seed is kept, see `seed-plan.ts`.
-   */
-  async seedMutableData(
-    input: SeedMutableDataInput,
-  ): Promise<SeedMutableDataResult> {
-    let playersCount = 0;
-    let accountsCount = 0;
-    let unassignedCount = 0;
-    let rosterRevision: number | null = null;
-    let lineupsCount = 0;
-    let fundEntriesCount = 0;
-
-    // Plan every write first, so that a refused Team Fund leaves the database untouched.
-    const storedRevision = input.roster ? await this.getRosterRevision() : null;
-    const rosterSkipped =
-      input.roster !== undefined &&
-      isRosterSeeded(storedRevision ?? 0, input.roster.revision);
-    const roster = rosterSkipped ? undefined : input.roster;
-    const lineups = await this.planLineups(input.dailyLineups ?? []);
-    const fundEntries = await this.planFundEntries(input.fundEntries ?? []);
-    rosterRevision = storedRevision;
-
-    if (roster) {
-      const nowIso = new Date().toISOString();
-      const playerRows = roster.members.map((member, index) => {
-        const tag = cleanTag(member.tag ?? "");
-        return {
-          id: member.id,
-          name: member.name,
-          source_name: member.sourceName,
-          tag,
-          tag_key: tag ? normalizeKey(tag) : null,
-          roles: member.roles ?? [],
-          estimated_rank: member.estimatedRank ?? null,
-          archived: Boolean(member.archived),
-          sort_order: index,
-          updated_at: nowIso,
-        };
-      });
-
-      if (playerRows.length > 0) {
-        const { error: playersErr } = await this.client
-          .from("players")
-          .upsert(playerRows, { onConflict: "id" });
-        if (playersErr) throw mapPostgrestError(playersErr);
-        playersCount = playerRows.length;
-      }
-
-      const accountRows: PlayerAccountRow[] = [];
-      const assignedKeys = new Set<string>();
-      for (const member of roster.members) {
-        member.accounts.forEach((rawAccount, position) => {
-          const riotId = rawAccount.trim().normalize("NFC");
-          const riotIdKey = normalizeKey(riotId);
-          assignedKeys.add(riotIdKey);
-          accountRows.push({
-            player_id: member.id,
-            riot_id: riotId,
-            riot_id_key: riotIdKey,
-            position,
-          });
-        });
-      }
-
-      // Clear existing accounts for seeded players and any conflicting riot_id_key rows
-      const seededPlayerIds = roster.members.map((m) => m.id);
-      if (seededPlayerIds.length > 0) {
-        const { error: clearPlayerAccErr } = await this.client
-          .from("player_accounts")
-          .delete()
-          .in("player_id", seededPlayerIds);
-        if (clearPlayerAccErr) throw mapPostgrestError(clearPlayerAccErr);
-      }
-
-      for (const key of assignedKeys) {
-        const { error: clearKeyErr } = await this.client
-          .from("player_accounts")
-          .delete()
-          .eq("riot_id_key", key);
-        if (clearKeyErr) throw mapPostgrestError(clearKeyErr);
-
-        const { error: clearUnassignedErr } = await this.client
-          .from("unassigned_accounts")
-          .delete()
-          .eq("riot_id_key", key);
-        if (clearUnassignedErr) throw mapPostgrestError(clearUnassignedErr);
-      }
-
-      if (accountRows.length > 0) {
-        const { error: insertAccErr } = await this.client
-          .from("player_accounts")
-          .insert(accountRows);
-        if (insertAccErr) throw mapPostgrestError(insertAccErr);
-        accountsCount = accountRows.length;
-      }
-
-      const unassignedRows = roster.unassigned
-        .map((rawAccount) => {
-          const riotId = rawAccount.trim().normalize("NFC");
-          return {
-            riot_id_key: normalizeKey(riotId),
-            riot_id: riotId,
-          };
-        })
-        .filter((row) => !assignedKeys.has(row.riot_id_key));
-
-      if (unassignedRows.length > 0) {
-        const { error: unassignedErr } = await this.client
-          .from("unassigned_accounts")
-          .upsert(unassignedRows, { onConflict: "riot_id_key" });
-        if (unassignedErr) throw mapPostgrestError(unassignedErr);
-        unassignedCount = unassignedRows.length;
-      }
-
-      const targetRev = Math.max(storedRevision ?? 0, roster.revision);
-      const { error: metaUpsertErr } = await this.client
-        .from("roster_meta")
-        .upsert(
-          { id: 1, revision: targetRev, updated_at: nowIso },
-          { onConflict: "id" },
-        );
-      if (metaUpsertErr) throw mapPostgrestError(metaUpsertErr);
-      rosterRevision = targetRev;
-    }
-
-    if (lineups.length > 0) {
-      const nowIso = new Date().toISOString();
-      const rows = lineups.map((lineup) => ({
-        match_date: lineup.matchDate,
-        blue_member_ids: lineup.blueMemberIds,
-        red_member_ids: lineup.redMemberIds,
-        mode: lineup.mode,
-        blue_slots: lineup.mode === "custom" ? null : lineup.blueSlots,
-        revision: Math.max(1, lineup.revision),
-        updated_at: lineup.updatedAt ?? nowIso,
-      }));
-      const { error: lineupErr } = await this.client
-        .from("daily_lineups")
-        .upsert(rows, { onConflict: "match_date" });
-      if (lineupErr) throw mapPostgrestError(lineupErr);
-      lineupsCount = rows.length;
-    }
-
-    if (fundEntries.length > 0) {
-      const ordered = [...fundEntries].sort(
-        (a, b) => a.revision - b.revision,
-      );
-      const rows = ordered.map((entry) => ({
-        revision: entry.revision,
-        kind: entry.kind,
-        amount: entry.amount,
-        delta: entry.delta,
-        balance_after: entry.balanceAfter,
-        reason: entry.reason,
-        created_at: entry.createdAt,
-      }));
-      const { error: fundErr } = await this.client
-        .from("fund_entries")
-        .insert(rows);
-      if (fundErr) throw mapPostgrestError(fundErr);
-      fundEntriesCount = rows.length;
-    }
-
-    return {
-      playersCount,
-      accountsCount,
-      unassignedCount,
-      rosterRevision,
-      rosterSkipped,
-      lineupsCount,
-      fundEntriesCount,
-    };
+  seedMutableData(input: SeedMutableDataInput): Promise<SeedMutableDataResult> {
+    return seedMutableData(this.client, input);
   }
 }
