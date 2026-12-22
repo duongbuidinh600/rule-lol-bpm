@@ -309,7 +309,9 @@ export class MemoryStore implements SeedableStore {
 
   async getLastMatch(): Promise<Match | null> {
     const last = this.orderedMatches().at(-1);
-    return last ? structuredClone(last) : null;
+    return last
+      ? structuredClone({ ...last, players: last.players.map(withoutDetail) })
+      : null;
   }
 
   async getMatchById(id: string): Promise<Match | null> {

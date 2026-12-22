@@ -89,7 +89,7 @@ export interface Store {
    * no `stats`, `loadout`, `utility`, or `scoreParts`, which are most of the bytes.
    */
   listMatches(options?: ListMatchesOptions): Promise<Match[]>;
-  /** The Match played last, or null before the first one. */
+  /** The Match played last, without player detail, or null before the first one. */
   getLastMatch(): Promise<Match | null>;
   getMatchById(id: string): Promise<Match | null>;
   listMatchesByDate(date: string): Promise<Match[]>;

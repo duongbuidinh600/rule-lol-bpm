@@ -522,7 +522,9 @@ export class SupabaseStore implements SeedableStore {
       .limit(1);
 
     if (error) throw mapPostgrestError(error);
-    const hydrated = await this.hydrateMatchesByRows((data as MatchRow[]) ?? []);
+    const hydrated = await this.hydrateMatchesByRows((data as MatchRow[]) ?? [], {
+      playerDetail: false,
+    });
     return hydrated[0] ?? null;
   }
 

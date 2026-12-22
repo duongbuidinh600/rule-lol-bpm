@@ -255,7 +255,9 @@ describe("MemoryStore simultaneous writes", () => {
 
     expect(listed[0].players[0]).toEqual({ id: "a", name: "a", grade: "S" });
     expect((await store.listMatches())[0].players[0].stats).toEqual(stats);
-    expect((await store.getLastMatch())?.id).toBe("second");
+    const last = await store.getLastMatch();
+    expect(last?.id).toBe("second");
+    expect(last?.players[0]).not.toHaveProperty("stats");
     expect(await new MemoryStore().getLastMatch()).toBeNull();
   });
 });

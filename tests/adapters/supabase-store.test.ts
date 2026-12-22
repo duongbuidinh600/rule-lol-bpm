@@ -384,7 +384,10 @@ describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
     expect(last?.id).toBe(matches.at(-1)?.id);
     expect(last?.players).toHaveLength(10);
     expect(reads.find((read) => read.table === "matches")?.rows).toBe(1);
-    expect(reads.find((read) => read.table === "match_players")?.rows).toBe(10);
+    const players = reads.find((read) => read.table === "match_players");
+    expect(players?.rows).toBe(10);
+    expect(players?.columns).not.toContain("stats");
+    expect(players?.columns).not.toContain("loadout");
   });
 
   it("replaces the Match history in one database call, so it cannot be half applied", async () => {
