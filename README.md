@@ -87,11 +87,49 @@ Nếu bạn **cố ý** bỏ một trận khỏi sổ, lệnh import sẽ từ c
 npm run import-history -- --allow-removal
 ```
 
-**Bài phân tích buổi đấu (Session Review):** site hiện các bài đã đưa vào lúc cài đặt. Hiện **chưa có lệnh nào để thêm bài phân tích cho buổi mới**; `import-history` chỉ nhập trận và bảng xếp hạng.
+### Thêm bài phân tích buổi đấu
+
+Mỗi buổi là một file `session-reviews/<ngày>.json`, ví dụ `session-reviews/2026-12-24.json`:
+
+```json
+{
+  "date": "2026-12-24",
+  "overview": ["Đội Xanh thắng cả hai trận nhờ kiểm soát Rồng."],
+  "players": {
+    "duongdayroyy#1838": {
+      "title": "Giữ nhịp tốt",
+      "summary": "Tham gia phần lớn các pha giao tranh.",
+      "review": "Cắm mắt nhiều hơn trước khi Baron xuất hiện.",
+      "matches": {
+        "VN2-1700000000": {
+          "title": "Mở giao tranh đúng lúc",
+          "text": "Sát thương cao nhất đội.",
+          "build": { "status": "Hợp lý", "text": "Lên giày phép sớm." }
+        }
+      }
+    }
+  }
+}
+```
+
+- Khóa trong `players` là mã người chơi đúng như trong sổ (Riot ID hoặc mã hồ sơ); khóa trong `matches` là mã trận.
+- Ai có bài thì cần nhận xét đủ mọi trận người đó chơi trong buổi. Người chưa có bài chỉ được liệt kê ra.
+- `overview`, `basis` và `build` có thể bỏ. Không tự ghi `reviewedMatches` và `itemSource`: lệnh điền hai mục này.
+
+Nhập trận trước (`import-history`), rồi:
+
+```bash
+npm run import-review -- session-reviews/2026-12-24.json --dry-run
+npm run import-review -- session-reviews/2026-12-24.json
+```
+
+Lệnh chạy thử chỉ đối chiếu với sổ. Lệnh thật dừng lại nếu trận trên database khác với sổ. Sau đó commit file cùng với sổ.
+
+**Sổ được sửa làm bài phân tích bị ẩn:** site chỉ hiện bài khi số liệu các trận đúng như lúc nhập bài. Sau khi `import-history`, đọc lại file của buổi đó theo số liệu mới, sửa chỗ cần sửa, rồi chạy `import-review` cho file đó. Mỗi lần chỉ một file.
 
 ### Site chưa hiện dữ liệu mới?
 
-Khi `.env.local` có `SITE_URL` và `CRON_SECRET`, `seed` và `import-history` tự làm mới các trang và in `Refreshed the pages`.
+Khi `.env.local` có `SITE_URL` và `CRON_SECRET`, `seed`, `import-history` và `import-review` tự làm mới các trang và in `Refreshed the pages`.
 Nếu không làm mới được, dữ liệu vẫn đã lưu: sau khoảng một phút, người vào đầu tiên còn thấy trang cũ, người vào sau mới thấy trang mới.
 
 ## Việc làm trên site
