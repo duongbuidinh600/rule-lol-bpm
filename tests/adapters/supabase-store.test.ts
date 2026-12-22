@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import {
@@ -276,6 +277,46 @@ describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
     );
     expect(toNullableUuid("admin-1")).toBeNull();
     expect(toNullableUuid(null)).toBeNull();
+  });
+
+  it("lists complete Matches when the rows exceed the Data API's 1000-row response cap", async () => {
+    const { matches } = parseLedgerMarkdown(await readFile(LEDGER_PATH, "utf8"));
+    const rows = Array.from({ length: 120 }, (_, index) =>
+      serializeMatchForDb(
+        { ...matches[1], id: `match-${String(index).padStart(3, "0")}` },
+        index + 1,
+      ),
+    );
+    const tables: Record<string, object[]> = {
+      matches: rows.map((row) => row.matchRow),
+      match_players: rows.flatMap((row) => row.playerRows),
+      session_standings: rows.flatMap((row) => row.standingRows),
+    };
+    expect(tables.match_players.length).toBeGreaterThan(1000);
+    expect(tables.session_standings.length).toBeGreaterThan(1000);
+
+    const cappedFetch: typeof fetch = async (input) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      const table = url.pathname.split("/").at(-1) ?? "";
+      const offset = Number(url.searchParams.get("offset") ?? 0);
+      const limit = Number(url.searchParams.get("limit") ?? 1000);
+      return Response.json(
+        tables[table].slice(offset, offset + Math.min(limit, 1000)),
+      );
+    };
+    const store = new SupabaseStore(
+      createClient("http://supabase.test", "test-key", {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch: cappedFetch },
+      }),
+    );
+
+    const listed = await store.listMatches();
+    expect(listed).toHaveLength(120);
+    for (const match of listed) {
+      expect(match.players).toHaveLength(matches[1].players.length);
+      expect(match.standings).toHaveLength(matches[1].standings.length);
+    }
   });
 
   it("wires SupabaseStore in getStore() when Supabase env vars are set and falls back to MemoryStore when unset", () => {

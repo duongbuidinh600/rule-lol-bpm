@@ -62,6 +62,8 @@ CREATE INDEX IF NOT EXISTS match_players_participant_ref_idx
 
 CREATE TABLE IF NOT EXISTS public.session_standings (
   match_id TEXT NOT NULL REFERENCES public.matches(id) ON DELETE CASCADE,
+  -- Ledger row order, which also decides the order of tied ranks.
+  position SMALLINT NOT NULL CHECK (position >= 0),
   rank INTEGER NOT NULL CHECK (rank >= 1),
   participant_ref TEXT NOT NULL,
   player_id TEXT REFERENCES public.players(id) ON DELETE SET NULL,
@@ -77,8 +79,8 @@ CREATE TABLE IF NOT EXISTS public.session_standings (
   PRIMARY KEY (match_id, participant_ref)
 );
 
-CREATE INDEX IF NOT EXISTS session_standings_match_rank_idx
-  ON public.session_standings (match_id, rank);
+CREATE UNIQUE INDEX IF NOT EXISTS session_standings_match_position_idx
+  ON public.session_standings (match_id, position);
 
 CREATE TABLE IF NOT EXISTS public.session_reviews (
   session_date DATE PRIMARY KEY,

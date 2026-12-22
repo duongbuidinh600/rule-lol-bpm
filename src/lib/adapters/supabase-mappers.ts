@@ -124,6 +124,7 @@ export interface MatchPlayerRow {
 
 export interface SessionStandingRow {
   match_id: string;
+  position: number;
   rank: number;
   participant_ref: string;
   player_id: string | null;
@@ -387,6 +388,7 @@ export function serializeMatchForDb(
   const standingRows: SessionStandingRow[] = (match.standings ?? []).map(
     (standing, idx) => ({
       match_id: match.id,
+      position: idx,
       rank: standing.rank ?? idx + 1,
       participant_ref: standing.id,
       player_id: standing.playerId ?? null,
@@ -454,7 +456,7 @@ export function hydrateMatches(
       }));
 
     const standings: SessionStanding[] = (standingsByMatch.get(row.id) ?? [])
-      .sort((a, b) => a.rank - b.rank)
+      .sort((a, b) => a.position - b.position)
       .map((s) => ({
         id: s.participant_ref,
         ...(s.player_id ? { playerId: s.player_id } : {}),

@@ -34,6 +34,7 @@ import {
   type MatchRow,
   type PlayerAccountRow,
   type PlayerRow,
+  type PostgrestLikeError,
   type RosterMetaRow,
   type SeedMutableDataInput,
   type SeedMutableDataResult,
@@ -46,6 +47,29 @@ import {
 } from "./supabase-mappers";
 
 const NON_PRINTABLE_REGEX = /[\p{C}\p{Zl}\p{Zp}]/u;
+
+/** Supabase cuts every response at 1000 rows by default, without an error. */
+const PAGE_SIZE = 1000;
+
+/** Reads every page of a list query, which must have a unique sort order. */
+async function fetchAllRows<T>(
+  fetchPage: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: unknown; error: PostgrestLikeError | null }>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const { data, error } = await fetchPage(
+      rows.length,
+      rows.length + PAGE_SIZE - 1,
+    );
+    if (error) throw mapPostgrestError(error);
+    const page = (data as T[] | null) ?? [];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
 
 function isSafeInt(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value);
@@ -336,19 +360,23 @@ export class SupabaseStore implements SeedableStore {
     return hydrateDailyLineup(row, namesById);
   }
 
-  async getTeamFund(
-    options: { includeHistory?: boolean } = {},
-  ): Promise<TeamFundState> {
-    if (options.includeHistory) {
-      const { data, error } = await this.client
+  private fetchFundEntryRows(): Promise<FundEntryRow[]> {
+    return fetchAllRows<FundEntryRow>((from, to) =>
+      this.client
         .from("fund_entries")
         .select(
           "id, revision, kind, amount, delta, balance_after, reason, created_at, created_by",
         )
-        .order("revision", { ascending: false });
+        .order("revision", { ascending: false })
+        .range(from, to),
+    );
+  }
 
-      if (error) throw mapPostgrestError(error);
-      return hydrateTeamFund((data as FundEntryRow[]) ?? [], true);
+  async getTeamFund(
+    options: { includeHistory?: boolean } = {},
+  ): Promise<TeamFundState> {
+    if (options.includeHistory) {
+      return hydrateTeamFund(await this.fetchFundEntryRows(), true);
     }
 
     const { data, error } = await this.client
@@ -423,43 +451,45 @@ export class SupabaseStore implements SeedableStore {
   private async hydrateMatchesByRows(matchRows: MatchRow[]): Promise<Match[]> {
     if (matchRows.length === 0) return [];
     const matchIds = matchRows.map((m) => m.id);
-    const [playersRes, standingsRes] = await Promise.all([
-      this.client
-        .from("match_players")
-        .select(
-          "match_id, slot_order, participant_ref, player_id, display_name, team, role, champion, portrait, kills, deaths, assists, opponent_name, grade, matchup, delta, score_parts, stats, utility, loadout",
-        )
-        .in("match_id", matchIds)
-        .order("slot_order", { ascending: true }),
-      this.client
-        .from("session_standings")
-        .select(
-          "match_id, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
-        )
-        .in("match_id", matchIds)
-        .order("rank", { ascending: true }),
+    const [playerRows, standingRows] = await Promise.all([
+      fetchAllRows<MatchPlayerRow>((from, to) =>
+        this.client
+          .from("match_players")
+          .select(
+            "match_id, slot_order, participant_ref, player_id, display_name, team, role, champion, portrait, kills, deaths, assists, opponent_name, grade, matchup, delta, score_parts, stats, utility, loadout",
+          )
+          .in("match_id", matchIds)
+          .order("match_id", { ascending: true })
+          .order("slot_order", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllRows<SessionStandingRow>((from, to) =>
+        this.client
+          .from("session_standings")
+          .select(
+            "match_id, position, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
+          )
+          .in("match_id", matchIds)
+          .order("match_id", { ascending: true })
+          .order("position", { ascending: true })
+          .range(from, to),
+      ),
     ]);
 
-    if (playersRes.error) throw mapPostgrestError(playersRes.error);
-    if (standingsRes.error) throw mapPostgrestError(standingsRes.error);
-
-    return hydrateMatches(
-      matchRows,
-      (playersRes.data as MatchPlayerRow[]) ?? [],
-      (standingsRes.data as SessionStandingRow[]) ?? [],
-    );
+    return hydrateMatches(matchRows, playerRows, standingRows);
   }
 
   async listMatches(): Promise<Match[]> {
-    const { data, error } = await this.client
-      .from("matches")
-      .select(
-        "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives",
-      )
-      .order("seq", { ascending: true });
-
-    if (error) throw mapPostgrestError(error);
-    return this.hydrateMatchesByRows((data as MatchRow[]) ?? []);
+    const matchRows = await fetchAllRows<MatchRow>((from, to) =>
+      this.client
+        .from("matches")
+        .select(
+          "id, seq, match_date, result, winner, duration_sec, game_version, scoring_rule, session_standings, kills_blue, kills_red, mvp_ref, ace_ref, bans, objectives",
+        )
+        .order("seq", { ascending: true })
+        .range(from, to),
+    );
+    return this.hydrateMatchesByRows(matchRows);
   }
 
   async getMatchById(id: string): Promise<Match | null> {
@@ -506,10 +536,10 @@ export class SupabaseStore implements SeedableStore {
     const { data: standingRows, error: standingErr } = await this.client
       .from("session_standings")
       .select(
-        "match_id, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
+        "match_id, position, rank, participant_ref, player_id, display_name, rank_before, initial_score, score_before, score, games, pending, rank_delta, form",
       )
       .eq("match_id", latestMatch.id)
-      .order("rank", { ascending: true });
+      .order("position", { ascending: true });
 
     if (standingErr) throw mapPostgrestError(standingErr);
     const rows = (standingRows as SessionStandingRow[]) ?? [];
