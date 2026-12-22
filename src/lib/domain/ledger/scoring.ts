@@ -1,0 +1,95 @@
+/* Enforces the scoring rules that were in force on the date of a Match. */
+import { matchup } from "../matchup";
+import { priorityBreakdown, priorityPosition, priorityScore } from "../priority";
+import type { Match, MatchPlayer, SessionStanding } from "../types";
+
+/** From this date on, the matchup points of a participant are checked. */
+const MATCHUP_RULE_FROM = "2026-12-15";
+/** From this date on, role multipliers and the bottom-of-table priority are checked. */
+const PRIORITY_RULE_FROM = "2026-12-17";
+
+const ROLE_MULTIPLIERS = new Map<string, number>([
+  ["Top", 1.05],
+  ["Rừng", 1.05],
+  ["Mid", 1.05],
+  ["ADC", 1.05],
+  ["Support", 0.8],
+]);
+
+interface ScoringContext {
+  match: Match;
+  /** The standings the Session opened with, by participant reference. */
+  opening: Map<string, SessionStanding>;
+}
+
+export interface ScoredPlayer {
+  player: MatchPlayer;
+  warning?: string;
+}
+
+function assertRoleMultiplier({ match }: ScoringContext, p: MatchPlayer): void {
+  const multiplier = ROLE_MULTIPLIERS.get(p.role);
+  if (multiplier == null) {
+    throw new Error(`${match.id} · Vị trí của ${p.name} không hợp lệ: ${p.role}`);
+  }
+  if (p.scoreParts?.multiplier !== multiplier) {
+    throw new Error(
+      `${match.id} · ${p.name} (${p.role}) cần hệ số vị trí ${multiplier.toFixed(2).replace(".", ",")}`,
+    );
+  }
+}
+
+function assertMatchup({ match, opening }: ScoringContext, p: MatchPlayer): void {
+  const other = match.players.find(
+    (q) => q.team !== p.team && q.role === p.role && q.name === p.opponent,
+  );
+  const expected = other
+    ? matchup(opening.get(p.id), opening.get(other.id), p.grade, other.grade)
+    : 0;
+  if (p.matchup == null || Math.abs(p.matchup - expected) > 1e-8) {
+    throw new Error(`${match.id} · ${p.name} cần điểm đối đầu ${expected}`);
+  }
+}
+
+/** The participant with the priority parts of the score filled in. */
+function applyPriority(
+  { match, opening }: ScoringContext,
+  p: MatchPlayer,
+): ScoredPlayer {
+  const position = priorityPosition(opening, p.id);
+  if (!p.scoreParts) {
+    throw new Error(`${match.id} · Thiếu thành phần điểm của ${p.name}`);
+  }
+  const parts = { ...p.scoreParts, priority: 0, noUpperCap: Boolean(position) };
+  const player = { ...p, scoreParts: parts };
+  if (position === null) {
+    const warning = `${match.id} · ${p.name} đồng hạng cuối bảng, cần đối chiếu ưu tiên thủ công.`;
+    return { player, warning };
+  }
+  if (!position) return { player };
+
+  const rank = opening.get(p.id)!.rank!;
+  const delta = priorityScore(position, rank, p.grade, parts);
+  if (p.delta !== delta) {
+    throw new Error(`${match.id} · ${p.name} cần điểm sau ưu tiên ${delta}`);
+  }
+  const { base, priority } = priorityBreakdown(position, rank, p.grade, parts);
+  if (parts.base !== base) {
+    throw new Error(`${match.id} · ${p.name} cần điểm cơ sở ${base}`);
+  }
+  return {
+    player: { ...p, scoreParts: { ...parts, priority: Number(priority.toFixed(10)) } },
+  };
+}
+
+/** Checks one participant and returns it as the rules of that date record it. */
+export function scorePlayer(
+  context: ScoringContext,
+  player: MatchPlayer,
+): ScoredPlayer {
+  const { date } = context.match;
+  if (date < MATCHUP_RULE_FROM) return { player };
+  if (date >= PRIORITY_RULE_FROM) assertRoleMultiplier(context, player);
+  assertMatchup(context, player);
+  return date >= PRIORITY_RULE_FROM ? applyPriority(context, player) : { player };
+}
