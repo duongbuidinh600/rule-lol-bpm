@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function AppShellLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   React.useEffect(() => {

@@ -8,7 +8,7 @@ import { useSearchParams } from "next/navigation";
  * browser because reading it on the server would turn off the page cache.
  */
 export function OpenSessionFromQuery() {
-  const date = useSearchParams().get("date");
+  const date = useSearchParams()?.get("date") ?? null;
 
   React.useEffect(() => {
     const sessions = [...document.querySelectorAll<HTMLDetailsElement>("details[data-session]")];
