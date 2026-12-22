@@ -15,14 +15,19 @@ export function noStoreJson(body: unknown, init?: ResponseInit): NextResponse {
   });
 }
 
+/** The protocol that the first proxy saw, lowercased. */
+export function forwardedProtocol(req: Request): string | undefined {
+  return req.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+}
+
 function getExpectedOrigin(req: Request): string | null {
   try {
     const requestUrl = new URL(req.url);
-    const forwardedProto = req.headers
-      .get("x-forwarded-proto")
-      ?.split(",")[0]
-      ?.trim()
-      .toLowerCase();
+    const forwardedProto = forwardedProtocol(req);
     const protocol =
       forwardedProto === "http" || forwardedProto === "https"
         ? forwardedProto
@@ -66,6 +71,31 @@ export function validateSameOrigin(req: Request): NextResponse | null {
   return null;
 }
 
+function refuseMutation(
+  error: string,
+  status: number,
+): MutationValidationResult {
+  return { ok: false, response: noStoreJson({ error }, { status }) };
+}
+
+const INVALID_SIZE_MESSAGE = "Kích thước dữ liệu chưa hợp lệ.";
+const INVALID_BODY_MESSAGE = "Dữ liệu gửi lên chưa hợp lệ.";
+
+/** The JSON object of the body, or `null` when the body holds anything else. */
+function parseJsonObject(rawBytes: Uint8Array): Record<string, unknown> | null {
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
+    const parsed: unknown = JSON.parse(text);
+    return typeof parsed === "object" &&
+      parsed !== null &&
+      !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function validateMutationRequest(
   req: Request,
   maxBytes = DEFAULT_MAX_MUTATION_BYTES,
@@ -78,61 +108,19 @@ export async function validateMutationRequest(
   const contentType = req.headers.get("content-type") ?? "";
   const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
   if (mediaType !== "application/json") {
-    return {
-      ok: false,
-      response: noStoreJson(
-        { error: "Dữ liệu gửi lên phải là JSON." },
-        { status: 415 },
-      ),
-    };
+    return refuseMutation("Dữ liệu gửi lên phải là JSON.", 415);
   }
 
   let rawBytes: Uint8Array;
   try {
     rawBytes = new Uint8Array(await req.arrayBuffer());
   } catch {
-    return {
-      ok: false,
-      response: noStoreJson(
-        { error: "Kích thước dữ liệu chưa hợp lệ." },
-        { status: 400 },
-      ),
-    };
+    return refuseMutation(INVALID_SIZE_MESSAGE, 400);
   }
-
   if (rawBytes.byteLength === 0 || rawBytes.byteLength > maxBytes) {
-    return {
-      ok: false,
-      response: noStoreJson(
-        { error: "Kích thước dữ liệu chưa hợp lệ." },
-        { status: 400 },
-      ),
-    };
+    return refuseMutation(INVALID_SIZE_MESSAGE, 400);
   }
 
-  let parsed: unknown;
-  try {
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
-    parsed = JSON.parse(text);
-  } catch {
-    return {
-      ok: false,
-      response: noStoreJson(
-        { error: "Dữ liệu gửi lên chưa hợp lệ." },
-        { status: 400 },
-      ),
-    };
-  }
-
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return {
-      ok: false,
-      response: noStoreJson(
-        { error: "Dữ liệu gửi lên chưa hợp lệ." },
-        { status: 400 },
-      ),
-    };
-  }
-
-  return { ok: true, body: parsed as Record<string, unknown> };
+  const body = parseJsonObject(rawBytes);
+  return body ? { ok: true, body } : refuseMutation(INVALID_BODY_MESSAGE, 400);
 }

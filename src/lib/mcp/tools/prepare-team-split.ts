@@ -7,6 +7,7 @@ import {
   rankMembers,
 } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
+import type { Store } from "@/lib/ports/store";
 import type {
   Member,
   ReferenceSplit,
@@ -82,6 +83,53 @@ function buildGuidance(split: ReferenceSplit) {
   };
 }
 
+async function answerTeamSplit(
+  store: Store,
+  { players, blueSlots, recentMatches }: z.infer<typeof inputSchema>,
+) {
+  const roster = await store.getRoster();
+  const resolved = resolveAttendees(players, roster.members);
+  if (!isCompleteAttendeeList(players, resolved)) {
+    return errorResult(
+      describeIncompleteAttendees(players, resolved, roster.members),
+    );
+  }
+
+  const [data, todayLineup] = await Promise.all([
+    loadProfileData(store),
+    store.getDailyLineup(todayInVietnam()),
+  ]);
+  const split = splitTenMembers(
+    resolved.members,
+    data.standings,
+    blueSlots ?? DEFAULT_BLUE_SLOTS,
+  );
+  const bySlot = split.order.map((slot) =>
+    resolved.members.find((member) => member.id === slot.id)!,
+  );
+  const { blue, red, order, clipboard } = split;
+
+  return jsonResult({
+    memberProfiles: profilesFor(
+      bySlot,
+      data,
+      roster.members,
+      recentMatches,
+      DETAILED_CHAMPIONS,
+    ),
+    referenceSplit: {
+      blue,
+      red,
+      order,
+      blueSlots: split.blueSlots,
+      redSlots: split.redSlots,
+      markdownTable: clipboard.text,
+    },
+    todayLineup: hideArchivedInLineup(todayLineup, roster.members),
+    guidance: buildGuidance(split),
+  });
+}
+
 export function registerPrepareTeamSplit(server: McpServer): void {
   server.registerTool(
     "prepare_team_split",
@@ -97,49 +145,6 @@ export function registerPrepareTeamSplit(server: McpServer): void {
       inputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    ({ players, blueSlots, recentMatches }) =>
-      answerFromStore(async (store) => {
-        const roster = await store.getRoster();
-        const resolved = resolveAttendees(players, roster.members);
-        if (!isCompleteAttendeeList(players, resolved)) {
-          return errorResult(
-            describeIncompleteAttendees(players, resolved, roster.members),
-          );
-        }
-
-        const [data, todayLineup] = await Promise.all([
-          loadProfileData(store),
-          store.getDailyLineup(todayInVietnam()),
-        ]);
-        const split = splitTenMembers(
-          resolved.members,
-          data.standings,
-          blueSlots ?? DEFAULT_BLUE_SLOTS,
-        );
-        const bySlot = split.order.map((slot) =>
-          resolved.members.find((member) => member.id === slot.id)!,
-        );
-        const { blue, red, order, clipboard } = split;
-
-        return jsonResult({
-          memberProfiles: profilesFor(
-            bySlot,
-            data,
-            roster.members,
-            recentMatches,
-            DETAILED_CHAMPIONS,
-          ),
-          referenceSplit: {
-            blue,
-            red,
-            order,
-            blueSlots: split.blueSlots,
-            redSlots: split.redSlots,
-            markdownTable: clipboard.text,
-          },
-          todayLineup: hideArchivedInLineup(todayLineup, roster.members),
-          guidance: buildGuidance(split),
-        });
-      }),
+    (input) => answerFromStore((store) => answerTeamSplit(store, input)),
   );
 }

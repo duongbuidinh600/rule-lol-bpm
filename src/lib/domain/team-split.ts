@@ -22,12 +22,7 @@ export const LEGACY_BLUE_SLOTS = [1, 4, 6, 7, 10] as const;
 const ALL_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 function normalizeAttendeeInput(value: string): string {
-  return value
-    .normalize("NFC")
-    .trim()
-    .replace(/^#/, "")
-    .trim()
-    .toLocaleLowerCase("vi");
+  return normalizeKey(value.trim().replace(/^#/, ""));
 }
 
 function foldForSuggestion(value: string): string {
@@ -73,14 +68,67 @@ export function remainingSlots(blueSlots: readonly number[]): number[] {
   return ALL_SLOTS.filter((slot) => !blueSlots.includes(slot));
 }
 
-export function isValidBlueSlotPreset(
-  blueSlots: readonly number[],
-): boolean {
+export function isValidBlueSlotPreset(blueSlots: readonly number[]): boolean {
   if (blueSlots.length !== 5) return false;
   if (!blueSlots.every((n) => Number.isSafeInteger(n))) return false;
   const matchesDefault = DEFAULT_BLUE_SLOTS.every((v, i) => blueSlots[i] === v);
   const matchesLegacy = LEGACY_BLUE_SLOTS.every((v, i) => blueSlots[i] === v);
   return matchesDefault || matchesLegacy;
+}
+
+type MemberStanding = Pick<
+  RankedMember,
+  "rank" | "estimated" | "score" | "games"
+>;
+
+function toRankedMember(
+  member: Member,
+  standing: MemberStanding,
+): RankedMember {
+  return {
+    id: member.id,
+    memberId: member.id,
+    name: member.name,
+    tag: member.tag,
+    ...standing,
+  };
+}
+
+/** The Members of the standings, each one once, with their Official Rank. */
+function officiallyRanked(
+  standings: SessionStanding[],
+  activeMembers: Member[],
+): RankedMember[] {
+  const rows = new Map<string, RankedMember>();
+  for (const entry of standings) {
+    const member = findActiveMember(entry, activeMembers);
+    if (!member || rows.has(member.id)) continue;
+    rows.set(
+      member.id,
+      toRankedMember(member, {
+        rank: entry.rank,
+        estimated: false,
+        score: entry.score,
+        games: entry.games ?? 0,
+      }),
+    );
+  }
+  return [...rows.values()];
+}
+
+function byEstimate(member: Member, includeEstimates: boolean): RankedMember {
+  const hasEstimate =
+    includeEstimates &&
+    typeof member.estimatedRank === "number" &&
+    Number.isSafeInteger(member.estimatedRank) &&
+    member.estimatedRank > 0;
+  const rank = hasEstimate ? member.estimatedRank! : null;
+  return toRankedMember(member, {
+    rank,
+    estimated: rank !== null,
+    score: null,
+    games: 0,
+  });
 }
 
 /**
@@ -94,46 +142,13 @@ export function rankMembers(
   { includeEstimates = true }: { includeEstimates?: boolean } = {},
 ): RankedMember[] {
   const activeMembers = members.filter((m) => !m.archived);
-  const confirmedMembers = new Set<string>();
-  const rows: RankedMember[] = [];
+  const official = officiallyRanked(standings, activeMembers);
+  const confirmed = new Set(official.map((row) => row.id));
+  const others = activeMembers
+    .filter((member) => !confirmed.has(member.id))
+    .map((member) => byEstimate(member, includeEstimates));
 
-  for (const entry of standings) {
-    const member = findActiveMember(entry, activeMembers);
-    if (!member || confirmedMembers.has(member.id)) continue;
-    confirmedMembers.add(member.id);
-    rows.push({
-      id: member.id,
-      memberId: member.id,
-      name: member.name,
-      tag: member.tag,
-      rank: entry.rank,
-      estimated: false,
-      score: entry.score,
-      games: entry.games ?? 0,
-    });
-  }
-
-  for (const member of activeMembers) {
-    if (confirmedMembers.has(member.id)) continue;
-    const hasEstimate =
-      includeEstimates &&
-      typeof member.estimatedRank === "number" &&
-      Number.isSafeInteger(member.estimatedRank) &&
-      member.estimatedRank > 0;
-    const rank = hasEstimate ? member.estimatedRank! : null;
-    rows.push({
-      id: member.id,
-      memberId: member.id,
-      name: member.name,
-      tag: member.tag,
-      rank,
-      estimated: rank !== null,
-      score: null,
-      games: 0,
-    });
-  }
-
-  return rows.sort(
+  return [...official, ...others].sort(
     (left, right) =>
       (left.rank ?? Infinity) - (right.rank ?? Infinity) ||
       Number(left.estimated) - Number(right.estimated) ||
@@ -235,7 +250,38 @@ function memberMatchesExact(member: Member, normalizedKey: string): boolean {
   if (member.tag) {
     identifiers.push(member.tag);
   }
-  return identifiers.some((candidate) => normalizeKey(candidate) === normalizedKey);
+  return identifiers.some(
+    (candidate) => normalizeKey(candidate) === normalizedKey,
+  );
+}
+
+/** How well a name of a Member fits what was typed: lower is closer. */
+function tokenScore(query: string, token: string): number {
+  if (token === query) return 0;
+  const lengthPenalty = Math.abs(token.length - query.length) * 0.01;
+  if (token.startsWith(query) || query.startsWith(token)) {
+    return 1 + lengthPenalty;
+  }
+  if (token.includes(query) || query.includes(token)) return 2 + lengthPenalty;
+  const distance = levenshtein(query, token);
+  const maxLength = Math.max(query.length, token.length);
+  return distance <= 2 || distance / maxLength <= 0.35
+    ? 3 + distance
+    : Infinity;
+}
+
+function memberScore(query: string, member: Member): number {
+  const tokens = [
+    member.name,
+    member.sourceName,
+    member.tag,
+    ...member.accounts,
+    ...member.accounts.map((acc) => acc.split("#")[0] ?? ""),
+  ]
+    .filter(Boolean)
+    .map(foldForSuggestion)
+    .filter(Boolean);
+  return Math.min(Infinity, ...tokens.map((token) => tokenScore(query, token)));
 }
 
 function suggestCandidates(
@@ -245,39 +291,9 @@ function suggestCandidates(
   const query = foldForSuggestion(rawInput.replace(/^#/, ""));
   if (!query) return [];
 
-  const scored: Array<{ member: Member; score: number }> = [];
-  for (const member of activeMembers) {
-    const tokens = [
-      member.name,
-      member.sourceName,
-      member.tag,
-      ...member.accounts,
-      ...member.accounts.map((acc) => acc.split("#")[0] ?? ""),
-    ]
-      .filter(Boolean)
-      .map(foldForSuggestion);
-
-    let bestScore = Infinity;
-    for (const token of tokens) {
-      if (!token) continue;
-      if (token === query) {
-        bestScore = Math.min(bestScore, 0);
-      } else if (token.startsWith(query) || query.startsWith(token)) {
-        bestScore = Math.min(bestScore, 1 + Math.abs(token.length - query.length) * 0.01);
-      } else if (token.includes(query) || query.includes(token)) {
-        bestScore = Math.min(bestScore, 2 + Math.abs(token.length - query.length) * 0.01);
-      } else {
-        const dist = levenshtein(query, token);
-        const maxLen = Math.max(query.length, token.length);
-        if (dist <= 2 || dist / maxLen <= 0.35) {
-          bestScore = Math.min(bestScore, 3 + dist);
-        }
-      }
-    }
-    if (bestScore < Infinity) {
-      scored.push({ member, score: bestScore });
-    }
-  }
+  const scored = activeMembers
+    .map((member) => ({ member, score: memberScore(query, member) }))
+    .filter(({ score }) => score < Infinity);
 
   return scored
     .sort(
@@ -288,9 +304,23 @@ function suggestCandidates(
     .map((entry) => toCandidate(entry.member));
 }
 
+/** The Members that two or more of the inputs name. */
+function findDuplicates(matched: AttendeeMatchItem[]): AttendeeDuplicateItem[] {
+  const byMember = new Map<string, AttendeeDuplicateItem>();
+  for (const { input, member } of matched) {
+    const inputs = byMember.get(member.id)?.inputs ?? [];
+    byMember.set(member.id, {
+      memberId: member.id,
+      memberName: member.name,
+      inputs: [...inputs, input],
+    });
+  }
+  return [...byMember.values()].filter((item) => item.inputs.length > 1);
+}
+
 /**
  * Matches attendee identifiers against active Members using exact Unicode NFC +
- * trim + optional leading `#` strip + Vietnamese casefold comparison.
+ * trim + optional leading `#` strip + case-insensitive comparison.
  * Never guesses on unrecognized or ambiguous identifiers.
  */
 export function matchAttendeeInputs(
@@ -301,7 +331,6 @@ export function matchAttendeeInputs(
   const matched: AttendeeMatchItem[] = [];
   const unmatched: AttendeeUnmatchedItem[] = [];
   const ambiguous: AttendeeAmbiguousItem[] = [];
-  const seenInputsByMember = new Map<string, { name: string; inputs: string[] }>();
 
   for (const input of inputs) {
     const key = normalizeAttendeeInput(input);
@@ -310,22 +339,9 @@ export function matchAttendeeInputs(
       : [];
 
     if (hits.length === 1) {
-      const member = hits[0];
-      matched.push({ input, member });
-      const existing = seenInputsByMember.get(member.id);
-      if (existing) {
-        existing.inputs.push(input);
-      } else {
-        seenInputsByMember.set(member.id, {
-          name: member.name,
-          inputs: [input],
-        });
-      }
+      matched.push({ input, member: hits[0] });
     } else if (hits.length > 1) {
-      ambiguous.push({
-        input,
-        candidates: hits.map(toCandidate),
-      });
+      ambiguous.push({ input, candidates: hits.map(toCandidate) });
     } else {
       unmatched.push({
         input,
@@ -334,16 +350,5 @@ export function matchAttendeeInputs(
     }
   }
 
-  const duplicates: AttendeeDuplicateItem[] = [];
-  for (const [memberId, entry] of seenInputsByMember.entries()) {
-    if (entry.inputs.length > 1) {
-      duplicates.push({
-        memberId,
-        memberName: entry.name,
-        inputs: entry.inputs,
-      });
-    }
-  }
-
-  return { matched, unmatched, ambiguous, duplicates };
+  return { matched, unmatched, ambiguous, duplicates: findDuplicates(matched) };
 }

@@ -24,18 +24,20 @@ async function race(
   const failures = results.flatMap((result) =>
     result.status === "rejected" ? [result.reason] : [],
   );
-  const unexpected = failures.find((error) => !(error instanceof StoreConflictError));
+  const unexpected = failures.find(
+    (error) => !(error instanceof StoreConflictError),
+  );
   if (unexpected) throw unexpected;
   if (failures.length === 0) throw new Error("both calls were saved");
-  if (failures.length === 2) throw new Error("both calls got CONFLICT, so none was saved");
+  if (failures.length === 2)
+    throw new Error("both calls got CONFLICT, so none was saved");
 }
 
 const raceName = (what: string) =>
   `two simultaneous ${what} at one revision: one saved, one CONFLICT`;
 
-async function checkSeedAndImport(
+async function checkRerun(
   project: SmokeProject,
-  expected: ExpectedState,
   { seed, importHistory }: Commands,
   reporter: Reporter,
 ): Promise<void> {
@@ -50,40 +52,78 @@ async function checkSeedAndImport(
       const second = await readProject(project);
       const changed = Object.keys(first).filter(
         (part) =>
-          !sameData(first[part as keyof typeof first], second[part as keyof typeof second]),
+          !sameData(
+            first[part as keyof typeof first],
+            second[part as keyof typeof second],
+          ),
       );
       if (changed.length > 0) throw new Error(`changed: ${changed.join(", ")}`);
     },
   );
+}
 
+async function checkFingerprints(
+  project: SmokeProject,
+  expected: ExpectedState,
+  reporter: Reporter,
+): Promise<void> {
   await reporter.check("every Match keeps its Source Fingerprint", async () => {
     const stored = new Map(
-      (await project.store.listMatches()).map((match) => [match.id, sourceFingerprint(match)]),
+      (await project.store.listMatches()).map((match) => [
+        match.id,
+        sourceFingerprint(match),
+      ]),
     );
     const differing = expected.matches.filter(
       (match) => stored.get(match.id) !== sourceFingerprint(match),
     );
     if (differing.length > 0) {
-      throw new Error(`differs for ${differing.map((match) => match.id).join(", ")}`);
+      throw new Error(
+        `differs for ${differing.map((match) => match.id).join(", ")}`,
+      );
     }
     return `${expected.matches.length} Matches`;
   });
+}
 
-  await reporter.check("every Session Review matches its stored Matches", async () => {
-    const reviews = await project.store.listSessionReviews();
-    for (const { date } of expected.reviews) {
-      const review = reviews[date];
-      if (!review) throw new Error(`the review of ${date} is not stored`);
-      const matches = await project.store.listMatchesByDate(date);
-      for (const [id, fingerprint] of Object.entries(review.reviewedMatches)) {
-        const match = matches.find((item) => item.id === id);
-        if (!match || sourceFingerprint(match) !== fingerprint) {
-          throw new Error(`the review of ${date} would be hidden: Match ${id} differs`);
+async function checkStoredReviews(
+  project: SmokeProject,
+  expected: ExpectedState,
+  reporter: Reporter,
+): Promise<void> {
+  await reporter.check(
+    "every Session Review matches its stored Matches",
+    async () => {
+      const reviews = await project.store.listSessionReviews();
+      for (const { date } of expected.reviews) {
+        const review = reviews[date];
+        if (!review) throw new Error(`the review of ${date} is not stored`);
+        const matches = await project.store.listMatchesByDate(date);
+        for (const [id, fingerprint] of Object.entries(
+          review.reviewedMatches,
+        )) {
+          const match = matches.find((item) => item.id === id);
+          if (!match || sourceFingerprint(match) !== fingerprint) {
+            throw new Error(
+              `the review of ${date} would be hidden: Match ${id} differs`,
+            );
+          }
         }
       }
-    }
-    return `${expected.reviews.length} Session Reviews`;
-  });
+      return `${expected.reviews.length} Session Reviews`;
+    },
+  );
+}
+
+async function checkSeedAndImport(
+  project: SmokeProject,
+  expected: ExpectedState,
+  commands: Commands,
+  reporter: Reporter,
+): Promise<void> {
+  await checkRerun(project, commands, reporter);
+  await checkFingerprints(project, expected, reporter);
+  await checkStoredReviews(project, expected, reporter);
 }
 
 const activeMembers = (expected: ExpectedState) =>
@@ -184,15 +224,18 @@ export async function checkFinalState(
   expected: ExpectedState,
   reporter: Reporter,
 ): Promise<void> {
-  await reporter.check("the project holds only what seed and import wrote", async () => {
-    const found = await findForeignData(project, expected);
-    const { roster, matches, reviews, lineups } = await readProject(project);
-    const missing =
-      roster.revision !== expected.roster.revision ||
-      matches.length !== expected.matches.length ||
-      Object.keys(reviews).length !== expected.reviews.length ||
-      lineups.length !== expected.lineups.length;
-    if (missing) found.push("not all data of seed and import is there");
-    if (found.length > 0) throw new Error(found.join("; "));
-  });
+  await reporter.check(
+    "the project holds only what seed and import wrote",
+    async () => {
+      const found = await findForeignData(project, expected);
+      const { roster, matches, reviews, lineups } = await readProject(project);
+      const missing =
+        roster.revision !== expected.roster.revision ||
+        matches.length !== expected.matches.length ||
+        Object.keys(reviews).length !== expected.reviews.length ||
+        lineups.length !== expected.lineups.length;
+      if (missing) found.push("not all data of seed and import is there");
+      if (found.length > 0) throw new Error(found.join("; "));
+    },
+  );
 }

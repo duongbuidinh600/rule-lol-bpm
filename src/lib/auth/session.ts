@@ -1,5 +1,5 @@
 import type { NextResponse } from "next/server";
-import { noStoreJson } from "@/lib/http/guards";
+import { forwardedProtocol, noStoreJson } from "@/lib/http/guards";
 import { createAttemptLimit, type AttemptLimit } from "@/lib/auth/attempt-limit";
 import {
   ADMIN_SESSION_SECONDS,
@@ -49,12 +49,7 @@ export type RequireAdminResult =
 function shouldUseSecureCookie(req?: Request): boolean {
   if (process.env.NODE_ENV === "production") return true;
   if (!req) return false;
-  const forwardedProto = req.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim()
-    .toLowerCase();
-  if (forwardedProto === "https") return true;
+  if (forwardedProtocol(req) === "https") return true;
   try {
     return new URL(req.url).protocol === "https:";
   } catch {
