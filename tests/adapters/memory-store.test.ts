@@ -215,3 +215,27 @@ describe("MemoryStore history replacement", () => {
     expect((await store.listMatches()).map((m) => m.id)).toEqual(["A", "B"]);
   });
 });
+
+describe("MemoryStore simultaneous writes", () => {
+  it("accepts one of two Fund Entries written at the same revision and rejects the other as a conflict", async () => {
+    const store = new MemoryStore();
+    const write = (reason: string) =>
+      store.appendFundEntry(
+        { kind: "income", amount: 100000, reason, revision: 0 },
+        "admin-1",
+      );
+
+    const [first, second] = await Promise.allSettled([
+      write("first"),
+      write("second"),
+    ]);
+
+    expect(first.status).toBe("fulfilled");
+    expect(second.status).toBe("rejected");
+    expect((second as PromiseRejectedResult).reason).toBeInstanceOf(
+      StoreConflictError,
+    );
+    const fund = await store.getTeamFund({ includeHistory: true });
+    expect(fund.entries?.map((entry) => entry.reason)).toEqual(["first"]);
+  });
+});

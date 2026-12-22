@@ -222,7 +222,21 @@ export class MemoryStore implements SeedableStore {
     return this.resolveLineup(next);
   }
 
-  /* Read without an await, so that no other write can slip in between check and write. */
+  /*
+   * Writes read the current state through synchronous helpers. An await between the read,
+   * the revision check, and the write would let two calls pass the same check.
+   */
+  private currentFund(): TeamFundState {
+    const latest = this.fundEntries[0];
+    return latest
+      ? {
+          balance: latest.balance,
+          revision: latest.revision,
+          updatedAt: latest.updatedAt,
+        }
+      : { balance: null, revision: 0, updatedAt: null };
+  }
+
   private orderedMatches(): Match[] {
     return [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
   }
@@ -230,14 +244,7 @@ export class MemoryStore implements SeedableStore {
   async getTeamFund(
     options: { includeHistory?: boolean } = {},
   ): Promise<TeamFundState> {
-    const latest = this.fundEntries[0];
-    const base: TeamFundState = latest
-      ? {
-          balance: latest.balance,
-          revision: latest.revision,
-          updatedAt: latest.updatedAt,
-        }
-      : { balance: null, revision: 0, updatedAt: null };
+    const base = this.currentFund();
 
     if (options.includeHistory) {
       return {
@@ -252,7 +259,7 @@ export class MemoryStore implements SeedableStore {
     input: AppendFundEntryInput,
     adminUserId: string,
   ): Promise<TeamFundState> {
-    const current = await this.getTeamFund();
+    const current = this.currentFund();
     const validated = validateFundEntryInput(input, current);
     if (!validated.ok) {
       if (validated.kind === "conflict") {
