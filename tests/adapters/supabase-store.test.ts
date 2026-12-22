@@ -1,0 +1,290 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { MemoryStore } from "@/lib/adapters/memory-store";
+import {
+  hydrateDailyLineup,
+  hydrateMatches,
+  hydrateRoster,
+  hydrateSessionReview,
+  hydrateTeamFund,
+  mapPostgrestError,
+  serializeMatchForDb,
+  serializeSessionReviewForDb,
+  toNullableUuid,
+} from "@/lib/adapters/supabase-mappers";
+import { SupabaseStore } from "@/lib/adapters/supabase-store";
+import { sourceFingerprint } from "@/lib/domain/analysis";
+import { parseLedgerMarkdown } from "@/lib/domain/ledger";
+import type { Roster, SessionReview } from "@/lib/domain/types";
+import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
+import { getStore, resetServiceOverrides } from "@/lib/runtime/services";
+
+const LEDGER_PATH = path.resolve(process.cwd(), "lich-su-bang-xep-hang-lol.md");
+const LEGACY_PLAYERS_PATH = path.resolve(
+  process.cwd(),
+  "tests/fixtures/legacy-players.json",
+);
+const LEGACY_REVIEWS_PATH = path.resolve(
+  process.cwd(),
+  "tests/fixtures/legacy-reviews.json",
+);
+
+const ORIGINAL_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ORIGINAL_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+afterEach(() => {
+  resetServiceOverrides();
+  if (ORIGINAL_SUPABASE_URL === undefined) {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  } else {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = ORIGINAL_SUPABASE_URL;
+  }
+  if (ORIGINAL_SERVICE_KEY === undefined) {
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  } else {
+    process.env.SUPABASE_SERVICE_ROLE_KEY = ORIGINAL_SERVICE_KEY;
+  }
+});
+
+describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
+  it("round-trips all 6 parsed ledger Matches through DB row serialization and hydration with 100% identical Source Fingerprints", async () => {
+    const markdown = await readFile(LEDGER_PATH, "utf8");
+    const { matches } = parseLedgerMarkdown(markdown);
+
+    // Attach sample canonical playerIds while keeping participant_ref distinct
+    const withPlayerIds = matches.map((game) => ({
+      ...game,
+      players: game.players.map((p) =>
+        p.id === "Cao Minh (MinhNC)"
+          ? { ...p, playerId: "cad80700-5391-56f3-8e38-3e7a7a917552" }
+          : p,
+      ),
+      standings: game.standings.map((s) =>
+        s.id === "Cao Minh (MinhNC)"
+          ? { ...s, playerId: "cad80700-5391-56f3-8e38-3e7a7a917552" }
+          : s,
+      ),
+    }));
+
+    const serialized = withPlayerIds.map((game, idx) =>
+      serializeMatchForDb(game, game.seq ?? idx + 1),
+    );
+    const matchRows = serialized.map((s) => s.matchRow);
+    const playerRows = serialized.flatMap((s) => s.playerRows);
+    const standingRows = serialized.flatMap((s) => s.standingRows);
+
+    const hydrated = hydrateMatches(matchRows, playerRows, standingRows);
+    expect(hydrated).toHaveLength(6);
+
+    // Exact all-CDN Source Fingerprints preserved after DB round-trip
+    expect(hydrated.map((g) => sourceFingerprint(g))).toEqual([
+      "6c3aeb99",
+      "85420124",
+      "d97b6df1",
+      "d5ed33ba",
+      "b7f2026f",
+      "bfb32f2d",
+    ]);
+
+    // participant_ref, display_name, and canonical playerId remain distinct
+    const day15Minh = hydrated[2].players.find(
+      (p) => p.id === "Cao Minh (MinhNC)",
+    );
+    expect(day15Minh?.name).toBe("Tiên kiếm Yone#VN22");
+    expect(day15Minh?.playerId).toBe("cad80700-5391-56f3-8e38-3e7a7a917552");
+
+    // 17/12 priority fields and nullable bo_hu_khong preserved accurately
+    const day17Game2 = hydrated[5];
+    expect(day17Game2.objectives?.blue?.bo_hu_khong).toBeNull();
+    expect(day17Game2.standings).toHaveLength(12);
+    expect(
+      day17Game2.players.find((p) => p.id === "Hirosi#ltd02")?.scoreParts
+        ?.noUpperCap,
+    ).toBe(true);
+  });
+
+  it("hydrates Roster, DailyLineup (slots & custom), TeamFund, and SessionReview accurately", async () => {
+    const [playersRaw, reviewsRaw] = await Promise.all([
+      readFile(LEGACY_PLAYERS_PATH, "utf8"),
+      readFile(LEGACY_REVIEWS_PATH, "utf8"),
+    ]);
+    const legacyRoster = JSON.parse(playersRaw) as Roster;
+    const legacyReviews = JSON.parse(reviewsRaw) as Record<string, SessionReview>;
+
+    const roster = hydrateRoster(
+      { id: 1, revision: 27 },
+      legacyRoster.members.map((m, idx) => ({
+        id: m.id,
+        name: m.name,
+        source_name: m.sourceName,
+        tag: m.tag,
+        tag_key: m.tag ? m.tag.normalize("NFC").trim().toLowerCase() : null,
+        roles: m.roles,
+        estimated_rank: m.estimatedRank ?? null,
+        archived: m.archived,
+        sort_order: idx,
+      })),
+      legacyRoster.members.flatMap((m) =>
+        m.accounts.map((acc, position) => ({
+          player_id: m.id,
+          riot_id: acc,
+          riot_id_key: acc.normalize("NFC").trim().toLowerCase(),
+          position,
+        })),
+      ),
+      [{ riot_id_key: "orphan#vn2", riot_id: "Orphan#VN2" }],
+    );
+
+    expect(roster.revision).toBe(27);
+    expect(roster.members).toHaveLength(22);
+    expect(roster.members.find((m) => m.id === "manual-vdungx-4648")?.accounts).toEqual([
+      "vdungx#4648",
+      "dangcapso1bpm#4648",
+    ]);
+    expect(roster.members.find((m) => m.id === "cad80700-5391-56f3-8e38-3e7a7a917552")?.estimatedRank).toBeUndefined();
+    expect(roster.unassigned).toEqual(["Orphan#VN2"]);
+
+    // DailyLineup live name resolution in slots and custom modes
+    const names = new Map(roster.members.map((m) => [m.id, m.name]));
+    const slotsLineup = hydrateDailyLineup(
+      {
+        match_date: "2026-12-12",
+        blue_member_ids: [
+          "0c709e41-55d3-5e75-aebf-57747b783199",
+          "2426dad2-9e66-51be-bd0b-5a2b27e80b5f",
+          "a0db6b27-1c87-5ed5-a5c9-262120f68cde",
+          "b28c12b7-2444-5794-aba4-3437c8c0dfcc",
+          "cad80700-5391-56f3-8e38-3e7a7a917552",
+        ],
+        red_member_ids: [
+          "82ccf9ad-5ae3-5446-b38b-826148683dd4",
+          "a19e5670-a44e-5207-8a5a-4f07e2e09217",
+          "86508747-49f4-5b00-82e4-6ed658f02c77",
+          "c96176a8-f1b2-574d-8d82-7264930bee42",
+          "fa4e726a-acc8-581c-8c5b-47a264b38215",
+        ],
+        mode: "slots",
+        blue_slots: [1, 4, 6, 7, 10],
+        revision: 10,
+        updated_at: "2026-12-12T10:00:00.000Z",
+      },
+      names,
+    );
+    expect(slotsLineup.blue).toEqual([
+      "HAShinichi",
+      "Sơn",
+      "Huy Hưng",
+      "Hùng",
+      "MinhNC",
+    ]);
+    expect(slotsLineup.mode).toBe("slots");
+    expect(slotsLineup.blueSlots).toEqual([1, 4, 6, 7, 10]);
+
+    const customLineup = hydrateDailyLineup(
+      {
+        match_date: "2026-12-18",
+        blue_member_ids: slotsLineup.memberIds.slice(0, 5),
+        red_member_ids: slotsLineup.memberIds.slice(5, 10),
+        mode: "custom",
+        blue_slots: null,
+        revision: 2,
+        updated_at: "2026-12-18T12:00:00.000Z",
+      },
+      names,
+    );
+    expect(customLineup.mode).toBe("custom");
+    expect(customLineup.blueSlots).toBeNull();
+
+    // TeamFund empty, summary-only, and newest-first history
+    expect(hydrateTeamFund([], false)).toEqual({
+      balance: null,
+      revision: 0,
+      updatedAt: null,
+    });
+    expect(hydrateTeamFund([], true)).toEqual({
+      balance: null,
+      revision: 0,
+      updatedAt: null,
+      entries: [],
+    });
+    const fundRows = [
+      {
+        id: 2,
+        revision: 2,
+        kind: "expense",
+        amount: 150000,
+        delta: -150000,
+        balance_after: 350000,
+        reason: "Nước uống",
+        created_at: "2026-12-15T12:00:00.000Z",
+        created_by: null,
+      },
+      {
+        id: 1,
+        revision: 1,
+        kind: "balance",
+        amount: 500000,
+        delta: 500000,
+        balance_after: 500000,
+        reason: "Mốc ban đầu",
+        created_at: "2026-12-10T12:00:00.000Z",
+        created_by: null,
+      },
+    ];
+    const fullFund = hydrateTeamFund(fundRows, true);
+    expect(fullFund.balance).toBe(350000);
+    expect(fullFund.revision).toBe(2);
+    expect(fullFund.entries?.map((e) => e.revision)).toEqual([2, 1]);
+
+    // SessionReview serialization + hydration
+    const reviewRow = serializeSessionReviewForDb(legacyReviews["2026-12-17"]);
+    const hydratedReview = hydrateSessionReview(reviewRow);
+    expect(hydratedReview).toEqual(legacyReviews["2026-12-17"]);
+  });
+
+  it("translates Postgres CONFLICT and VALIDATION RPC errors into StoreConflictError (with fresh roster) and StoreValidationError", () => {
+    const freshRoster: Roster = { revision: 28, members: [], unassigned: [] };
+
+    const conflictErr = mapPostgrestError(
+      {
+        code: "P0001",
+        message: "CONFLICT: Danh sách vừa thay đổi. Hãy mở lại hồ sơ trước khi lưu.",
+        details: "CONFLICT",
+      },
+      { roster: freshRoster, revision: freshRoster.revision },
+    );
+    expect(conflictErr).toBeInstanceOf(StoreConflictError);
+    expect(conflictErr.message).toBe(
+      "Danh sách vừa thay đổi. Hãy mở lại hồ sơ trước khi lưu.",
+    );
+    expect((conflictErr as StoreConflictError).status).toBe(409);
+    expect((conflictErr as StoreConflictError).roster?.revision).toBe(28);
+
+    const validationErr = mapPostgrestError({
+      code: "P0001",
+      message: "VALIDATION: Tag này đã gắn với MinhNC.",
+      details: "VALIDATION",
+    });
+    expect(validationErr).toBeInstanceOf(StoreValidationError);
+    expect(validationErr.message).toBe("Tag này đã gắn với MinhNC.");
+    expect((validationErr as StoreValidationError).status).toBe(400);
+
+    // Non-UUID admin identifiers coerce safely to null while real UUIDs pass through
+    expect(toNullableUuid("cad80700-5391-56f3-8e38-3e7a7a917552")).toBe(
+      "cad80700-5391-56f3-8e38-3e7a7a917552",
+    );
+    expect(toNullableUuid("admin-1")).toBeNull();
+    expect(toNullableUuid(null)).toBeNull();
+  });
+
+  it("wires SupabaseStore in getStore() when Supabase env vars are set and falls back to MemoryStore when unset", () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    expect(getStore()).toBeInstanceOf(MemoryStore);
+
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+    expect(getStore()).toBeInstanceOf(SupabaseStore);
+  });
+});

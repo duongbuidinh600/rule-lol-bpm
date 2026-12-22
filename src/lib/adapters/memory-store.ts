@@ -19,10 +19,14 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
-  Store,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
+import type {
+  SeedMutableDataInput,
+  SeedMutableDataResult,
+} from "./supabase-mappers";
+import type { SeedableStore } from "./supabase-store";
 
 interface StoredLineup {
   date: string;
@@ -45,7 +49,7 @@ export interface MemoryStoreOptions {
   now?: () => Date;
 }
 
-export class MemoryStore implements Store {
+export class MemoryStore implements SeedableStore {
   private roster: Roster;
   private lineups: Map<string, StoredLineup>;
   private fundEntries: FundEntry[];
@@ -329,5 +333,80 @@ export class MemoryStore implements Store {
 
   async checkHealth(): Promise<HealthCheckResult> {
     return { ok: this.healthy, latencyMs: 1 };
+  }
+
+  async seedMutableData(
+    input: SeedMutableDataInput,
+  ): Promise<SeedMutableDataResult> {
+    let playersCount = 0;
+    let accountsCount = 0;
+    let unassignedCount = 0;
+    let rosterRevision: number | null = null;
+    let lineupsCount = 0;
+    let fundEntriesCount = 0;
+
+    if (input.roster) {
+      const cloned = structuredClone(input.roster);
+      cloned.revision = Math.max(this.roster.revision, cloned.revision);
+      this.roster = cloned;
+      playersCount = cloned.members.length;
+      accountsCount = cloned.members.reduce(
+        (sum, m) => sum + m.accounts.length,
+        0,
+      );
+      unassignedCount = cloned.unassigned.length;
+      rosterRevision = cloned.revision;
+    }
+
+    if (input.dailyLineups && input.dailyLineups.length > 0) {
+      for (const lineup of input.dailyLineups) {
+        this.lineups.set(lineup.matchDate, {
+          date: lineup.matchDate,
+          blueMemberIds: [...lineup.blueMemberIds],
+          redMemberIds: [...lineup.redMemberIds],
+          mode: lineup.mode,
+          blueSlots:
+            lineup.mode === "custom"
+              ? null
+              : lineup.blueSlots
+                ? [...lineup.blueSlots]
+                : null,
+          revision: Math.max(1, lineup.revision),
+          updatedAt: lineup.updatedAt ?? this.now().toISOString(),
+        });
+      }
+      lineupsCount = input.dailyLineups.length;
+    }
+
+    if (input.fundEntries && input.fundEntries.length > 0) {
+      const byRevision = new Map<number, FundEntry>(
+        this.fundEntries.map((e) => [e.revision, e]),
+      );
+      for (const entry of input.fundEntries) {
+        byRevision.set(entry.revision, {
+          id: `fund-${entry.revision}`,
+          revision: entry.revision,
+          kind: entry.kind,
+          amount: entry.amount,
+          delta: entry.delta,
+          balance: entry.balanceAfter,
+          reason: entry.reason,
+          updatedAt: entry.createdAt,
+        });
+      }
+      this.fundEntries = [...byRevision.values()].sort(
+        (a, b) => b.revision - a.revision,
+      );
+      fundEntriesCount = input.fundEntries.length;
+    }
+
+    return {
+      playersCount,
+      accountsCount,
+      unassignedCount,
+      rosterRevision,
+      lineupsCount,
+      fundEntriesCount,
+    };
   }
 }

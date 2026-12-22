@@ -1,21 +1,38 @@
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import {
+  createSupabaseServiceClient,
+  SupabaseStore,
+} from "@/lib/adapters/supabase-store";
 import type { AdminAuth } from "@/lib/ports/admin-auth";
 import type { Store } from "@/lib/ports/store";
 
 let storeOverride: Store | null = null;
 let adminAuthOverride: AdminAuth | null = null;
 let defaultStore: Store | null = null;
+let defaultStoreEnvKey: string | null = null;
 let defaultAdminAuth: AdminAuth | null = null;
 
 /**
  * Resolves the active Store implementation.
- * Ticket 02 wires SupabaseStore here when Supabase environment variables are present.
+ * Uses SupabaseStore whenever NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+ * are set; falls back to MemoryStore when unset so local builds/tests never crash.
  */
 export function getStore(): Store {
   if (storeOverride) return storeOverride;
-  if (!defaultStore) {
-    defaultStore = new MemoryStore();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  const envKey =
+    supabaseUrl && serviceRoleKey ? `${supabaseUrl}\0${serviceRoleKey}` : "";
+
+  if (!defaultStore || defaultStoreEnvKey !== envKey) {
+    defaultStore =
+      supabaseUrl && serviceRoleKey
+        ? new SupabaseStore(
+            createSupabaseServiceClient(supabaseUrl, serviceRoleKey),
+          )
+        : new MemoryStore();
+    defaultStoreEnvKey = envKey;
   }
   return defaultStore;
 }
