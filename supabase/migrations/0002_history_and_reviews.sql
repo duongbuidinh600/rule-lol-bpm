@@ -98,3 +98,24 @@ ALTER TABLE public.matches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.match_players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.session_standings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.session_reviews ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================================
+-- 3. Table Privileges (service_role only)
+-- ============================================================================
+
+-- New Supabase projects do not give service_role access to new public tables, and
+-- bypassing RLS does not replace a missing grant. The REVOKE is for projects that still
+-- grant everything by default: there anon also holds TRUNCATE, which RLS does not cover.
+REVOKE ALL ON TABLE
+  public.matches,
+  public.match_players,
+  public.session_standings,
+  public.session_reviews
+FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.matches,
+  public.match_players,
+  public.session_standings,
+  public.session_reviews
+TO service_role;

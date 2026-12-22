@@ -95,7 +95,35 @@ ALTER TABLE public.daily_lineups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fund_entries ENABLE ROW LEVEL SECURITY;
 
 -- ============================================================================
--- 3. Atomic Postgres RPCs (SECURITY DEFINER, service_role only)
+-- 3. Table Privileges (service_role only)
+-- ============================================================================
+
+-- New Supabase projects do not give service_role access to new public tables, and
+-- bypassing RLS does not replace a missing grant. The REVOKE is for projects that still
+-- grant everything by default: there anon also holds TRUNCATE, which RLS does not cover.
+REVOKE ALL ON TABLE
+  public.roster_meta,
+  public.players,
+  public.player_accounts,
+  public.unassigned_accounts,
+  public.daily_lineups,
+  public.fund_entries
+FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.roster_meta,
+  public.players,
+  public.player_accounts,
+  public.unassigned_accounts,
+  public.daily_lineups,
+  public.fund_entries
+TO service_role;
+
+REVOKE ALL ON SEQUENCE public.fund_entries_id_seq FROM PUBLIC, anon, authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.fund_entries_id_seq TO service_role;
+
+-- ============================================================================
+-- 4. Atomic Postgres RPCs (SECURITY DEFINER, service_role only)
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION public.update_player_profile(

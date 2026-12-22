@@ -126,4 +126,43 @@ describe("Supabase SQL migrations contract", () => {
       /session_reviews[\s\S]*?session_date\s+DATE\s+PRIMARY KEY[\s\S]*?reviewed_matches\s+JSONB[\s\S]*?players\s+JSONB/i,
     );
   });
+
+  it("grants table access to service_role only, without relying on Supabase default privileges", async () => {
+    const tablesByMigration: Array<[string, string[]]> = [
+      [
+        MIGRATION_1,
+        [
+          "roster_meta",
+          "players",
+          "player_accounts",
+          "unassigned_accounts",
+          "daily_lineups",
+          "fund_entries",
+        ],
+      ],
+      [
+        MIGRATION_2,
+        ["matches", "match_players", "session_standings", "session_reviews"],
+      ],
+    ];
+    for (const [file, tables] of tablesByMigration) {
+      const sql = await readFile(file, "utf8");
+      const granted =
+        sql.match(
+          /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE([^;]*)TO service_role;/,
+        )?.[1] ?? "";
+      const revoked =
+        sql.match(
+          /REVOKE ALL ON TABLE([^;]*)FROM PUBLIC, anon, authenticated;/,
+        )?.[1] ?? "";
+      for (const table of tables) {
+        expect(granted).toMatch(new RegExp(`public\\.${table}\\b`));
+        expect(revoked).toMatch(new RegExp(`public\\.${table}\\b`));
+      }
+      expect(sql).not.toMatch(/\bGRANT\b[^;]*\bTO\b[^;]*\b(anon|authenticated)\b/i);
+    }
+    expect(await readFile(MIGRATION_1, "utf8")).toContain(
+      "GRANT USAGE, SELECT ON SEQUENCE public.fund_entries_id_seq TO service_role;",
+    );
+  });
 });
