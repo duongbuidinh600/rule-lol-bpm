@@ -230,6 +230,8 @@ describe("PUT /api/team-lineups", () => {
     ["2026-12-22T17:05:00Z", "2026-12-23", "2026-12-22"],
   ])("at %s confirms only for %s", async (instant, today, otherDay) => {
     vi.setSystemTime(new Date(instant));
+    // A session ends 8 hours after the sign-in.
+    ({ tokens } = await auth.signIn(ADMIN.email, ADMIN.password));
 
     const wrongDay = await confirm(confirmation({ date: otherDay }));
     expect(wrongDay.status).toBe(400);

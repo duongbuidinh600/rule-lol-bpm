@@ -1,9 +1,10 @@
 import {
   attachRefreshedAuthCookies,
   clearAdminAuthCookies,
-  readAdminTokensFromRequest,
+  endAdminSession,
   resolveAdminSession,
   setAdminAuthCookies,
+  signInAdmin,
 } from "@/lib/auth/session";
 import {
   DEFAULT_MAX_MUTATION_BYTES,
@@ -11,8 +12,11 @@ import {
   validateMutationRequest,
   validateSameOrigin,
 } from "@/lib/http/guards";
-import { AuthError } from "@/lib/ports/errors";
-import { getAdminAuth } from "@/lib/runtime/services";
+import {
+  AuthError,
+  AuthUnavailableError,
+  TooManyAttemptsError,
+} from "@/lib/ports/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +43,9 @@ export async function GET(req: Request) {
       clearAdminAuthCookies(response, req);
     }
     return response;
-  } catch {
+  } catch (error) {
+    // The cookies stay: nothing was found out about them.
+    console.error("Could not check the Admin session:", error);
     return noStoreJson(
       { authenticated: false, admin: null },
       { status: 200 },
@@ -76,7 +82,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { session, tokens } = await getAdminAuth().signIn(email, password);
+    const { session, tokens } = await signInAdmin(req, email, password);
     const response = noStoreJson(
       {
         authenticated: true,
@@ -90,9 +96,14 @@ export async function POST(req: Request) {
     setAdminAuthCookies(response, tokens, req);
     return response;
   } catch (error) {
-    if (error instanceof AuthError) {
+    if (
+      error instanceof AuthError ||
+      error instanceof AuthUnavailableError ||
+      error instanceof TooManyAttemptsError
+    ) {
       return noStoreJson({ error: error.message }, { status: error.status });
     }
+    console.error("Admin sign-in failed:", error);
     return noStoreJson(
       { error: "Không thể đăng nhập quản trị lúc này. Vui lòng thử lại." },
       { status: 500 },
@@ -106,11 +117,11 @@ export async function DELETE(req: Request) {
     return originError;
   }
 
-  const { accessToken } = readAdminTokensFromRequest(req);
   try {
-    await getAdminAuth().signOut(accessToken ?? undefined);
-  } catch {
-    // Clearing cookies always completes sign-out cleanly even if token is already expired.
+    await endAdminSession(req);
+  } catch (error) {
+    // The cookies go anyway: the Admin asked to be signed out of this browser.
+    console.error("Could not end the Admin session at Supabase:", error);
   }
 
   const response = noStoreJson(

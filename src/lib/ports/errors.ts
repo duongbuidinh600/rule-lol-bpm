@@ -34,3 +34,22 @@ export class AuthError extends Error {
     this.status = status;
   }
 }
+
+/** The sign-in service did not answer. Nothing is known about the session. */
+export class AuthUnavailableError extends Error {
+  readonly status = 503 as const;
+
+  constructor() {
+    super("Chưa kiểm tra được đăng nhập lúc này. Vui lòng thử lại sau.");
+    this.name = "AuthUnavailableError";
+  }
+}
+
+export class TooManyAttemptsError extends Error {
+  readonly status = 429 as const;
+
+  constructor() {
+    super("Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau vài phút.");
+    this.name = "TooManyAttemptsError";
+  }
+}
