@@ -5,6 +5,7 @@ import {
   hasCliFlag,
   loadLocalEnv,
 } from "@/lib/cli/env";
+import { refreshSiteFromEnv } from "@/lib/cli/refresh-site";
 import { runSeed } from "@/lib/cli/seed";
 
 async function main(): Promise<void> {
@@ -51,6 +52,7 @@ async function main(): Promise<void> {
   if (bundle.optionalSkipped.lineups) {
     console.log("  [optional] local lineups.json absent -> skipped");
   }
+  if (!summary.dryRun) await refreshSiteFromEnv("[seed]");
 }
 
 main().catch((error: unknown) => {
