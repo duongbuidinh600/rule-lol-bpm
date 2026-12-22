@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className="dark">
-      <body className="min-h-screen bg-esports-bg font-sans text-esports-text antialiased">
+      <body className="min-h-screen font-sans text-esports-text antialiased">
         <AppShell>{children}</AppShell>
       </body>
     </html>
