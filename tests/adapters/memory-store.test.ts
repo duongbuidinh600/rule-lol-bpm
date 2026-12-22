@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
-import type { Roster } from "@/lib/domain/types";
+import type { Match, Roster } from "@/lib/domain/types";
 
 function makeSeedRoster(): Roster {
   return {
@@ -169,5 +169,73 @@ describe("MemoryStore adapter", () => {
     expect((await store.checkHealth()).ok).toBe(true);
     store.setHealthy(false);
     expect((await store.checkHealth()).ok).toBe(false);
+  });
+});
+
+describe("MemoryStore history replacement", () => {
+  const match = (id: string, seq: number): Match => ({
+    id,
+    seq,
+    date: "2026-12-10",
+    result: "",
+    winner: undefined,
+    duration: null,
+    version: "",
+    scoringRule: "",
+    sessionStandings: false,
+    kills: { blue: null, red: null },
+    players: [],
+    standings: [],
+  });
+
+  it("keeps the stored Matches when the new history repeats an ID or a position", async () => {
+    const stored = [match("A", 1), match("B", 2)];
+    const store = new MemoryStore({ matches: stored });
+
+    await expect(
+      store.replaceMatches([match("A", 1), match("B", 2), match("B", 3)]),
+    ).rejects.toThrow(/repeats a Match ID/);
+    await expect(
+      store.replaceMatches([match("A", 1), match("B", 2), match("C", 2)]),
+    ).rejects.toThrow(/repeats a ledger position/);
+
+    expect(await store.listMatches()).toEqual(stored);
+  });
+
+  it("checks a removal against the history left by a simultaneous import", async () => {
+    const store = new MemoryStore({ matches: [match("A", 1)] });
+
+    const [longer, shorter] = await Promise.allSettled([
+      store.replaceMatches([match("A", 1), match("B", 2)]),
+      store.replaceMatches([match("A", 1)]),
+    ]);
+
+    expect(longer.status).toBe("fulfilled");
+    expect(shorter.status).toBe("rejected");
+    expect((await store.listMatches()).map((m) => m.id)).toEqual(["A", "B"]);
+  });
+});
+
+describe("MemoryStore simultaneous writes", () => {
+  it("accepts one of two Fund Entries written at the same revision and rejects the other as a conflict", async () => {
+    const store = new MemoryStore();
+    const write = (reason: string) =>
+      store.appendFundEntry(
+        { kind: "income", amount: 100000, reason, revision: 0 },
+        "admin-1",
+      );
+
+    const [first, second] = await Promise.allSettled([
+      write("first"),
+      write("second"),
+    ]);
+
+    expect(first.status).toBe("fulfilled");
+    expect(second.status).toBe("rejected");
+    expect((second as PromiseRejectedResult).reason).toBeInstanceOf(
+      StoreConflictError,
+    );
+    const fund = await store.getTeamFund({ includeHistory: true });
+    expect(fund.entries?.map((entry) => entry.reason)).toEqual(["first"]);
   });
 });

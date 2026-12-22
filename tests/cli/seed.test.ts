@@ -230,6 +230,44 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
     expect((await store.getRoster()).members).toHaveLength(0);
   });
 
+  it("seeds everything it can when a lineups.json entry cannot be resolved, and names that entry", async () => {
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
+    tempDirs.push(tmpDir);
+    const lineupsPath = path.join(tmpDir, "lineups.json");
+    const red = ["Dương", "Hải", "Sỹ Huy", "Lâm", "Đạt"];
+    await writeFile(
+      lineupsPath,
+      JSON.stringify({
+        "2026-12-05": {
+          blue: ["HAShinichi", "Sơn", "Huy Hưng", "Hùng", "Người Đã Đổi Tên"],
+          red,
+          revision: 1,
+        },
+        "2026-12-06": null,
+        "2026-12-17": {
+          blue: ["HAShinichi", "Sơn", "Huy Hưng", "Hùng", "MinhNC"],
+          red,
+          revision: 2,
+        },
+      }),
+      "utf8",
+    );
+    const store = new MemoryStore();
+
+    const { bundle, mutableResult } = await runSeed({ store, lineupsPath });
+
+    expect(bundle.skippedLineups.map((entry) => entry.date)).toEqual([
+      "2026-12-05",
+      "2026-12-06",
+    ]);
+    expect(bundle.skippedLineups[0].reason).toContain("Người Đã Đổi Tên");
+    expect(await store.getDailyLineup("2026-12-05")).toBeNull();
+    expect((await store.getDailyLineup("2026-12-17"))?.revision).toBe(2);
+    expect(mutableResult.lineupsCount).toBe(2);
+    expect((await store.getRoster()).members).toHaveLength(22);
+    expect(Object.keys(await store.listSessionReviews())).toHaveLength(3);
+  });
+
   it("cleanly skips absent optional --fund / --lineups files and idempotently imports them when provided", async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
     tempDirs.push(tmpDir);
