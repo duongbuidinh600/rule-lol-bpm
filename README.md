@@ -24,7 +24,7 @@ Chạy script hướng dẫn. Script mở từng trang cần bấm, hỏi từng
 bash scripts/setup-cloud.sh
 ```
 
-Script gồm 9 bước: tạo project Supabase (gói Free, Singapore), lấy khóa, tạo bảng, tắt đăng ký công khai, tạo tài khoản Admin, kiểm tra project, đưa dữ liệu vào, deploy lên Vercel (gói miễn phí), và nối máy bạn với site.
+Script gồm 10 bước: tạo project Supabase (gói Free, Singapore), lấy khóa, tạo bảng, tắt đăng ký công khai, tạo tài khoản Admin, kiểm tra project, đưa dữ liệu vào, deploy lên Vercel (gói miễn phí), đặt giới hạn số lần gọi trên Vercel Firewall, và nối máy bạn với site.
 Dừng lúc nào cũng được rồi chạy lại. Trên Windows, chạy trong WSL hoặc Git Bash (chưa được thử).
 
 `.env.local` chứa khóa bí mật: không commit, không gửi cho ai. Các biến được mô tả trong [`.env.example`](.env.example):
