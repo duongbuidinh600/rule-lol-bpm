@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "seed": "tsx scripts/seed.ts",
     "import-history": "tsx scripts/import-history.ts"
   },
   "dependencies": {
