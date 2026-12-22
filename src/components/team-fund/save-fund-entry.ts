@@ -1,3 +1,4 @@
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/client-messages";
 import type { FundEntryKind, TeamFundState } from "@/lib/domain/types";
 
 export type SaveFundOutcome =
@@ -10,7 +11,6 @@ export type SaveFundOutcome =
 
 const NO_ANSWER =
   "Không nhận được phản hồi. Bạn có thể bấm Lưu lại: nếu khoản này đã được ghi, hệ thống sẽ báo quỹ vừa thay đổi chứ không ghi trùng.";
-const SESSION_EXPIRED = "Phiên quản trị đã hết hạn. Hãy đăng nhập lại.";
 
 export async function saveFundEntry(input: {
   kind: FundEntryKind;
@@ -26,7 +26,7 @@ export async function saveFundEntry(input: {
       body: JSON.stringify(input),
     });
     if (response.status === 401) {
-      return { status: "signed-out", error: SESSION_EXPIRED };
+      return { status: "signed-out", error: SESSION_EXPIRED_MESSAGE };
     }
     const data = (await response.json()) as TeamFundState & { error?: string };
     if (response.ok) return { status: "saved", fund: data };

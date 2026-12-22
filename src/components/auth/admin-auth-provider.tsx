@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OFFLINE_MESSAGE } from "@/lib/client-messages";
 
 export interface AdminIdentity {
   userId: string;
@@ -125,7 +126,7 @@ export function AdminAuthProvider({
       } catch {
         return {
           ok: false,
-          error: "Không thể kết nối máy chủ. Vui lòng thử lại.",
+          error: OFFLINE_MESSAGE,
         };
       }
     },
@@ -160,7 +161,7 @@ export function AdminAuthProvider({
     } catch {
       return {
         ok: false,
-        error: "Không thể kết nối máy chủ. Vui lòng thử lại.",
+        error: OFFLINE_MESSAGE,
       };
     }
   }, []);

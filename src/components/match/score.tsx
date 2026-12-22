@@ -1,11 +1,7 @@
 import { Badge, gradeToBadgeVariant } from "@/components/ui/badge";
+import { scoreTone } from "@/components/ui/score-tone";
 import { formatPoints, MISSING_VALUE } from "@/lib/domain/format";
 import { cn } from "@/lib/utils";
-
-function toneOf(value: number | null | undefined): string {
-  if (!value) return "text-esports-muted";
-  return value > 0 ? "text-esports-gain" : "text-esports-loss";
-}
 
 /** A score change, coloured by its direction. */
 export function SignedPoints({
@@ -16,7 +12,7 @@ export function SignedPoints({
   className?: string;
 }) {
   return (
-    <span className={cn("tabular-nums", toneOf(value), className)}>
+    <span className={cn("tabular-nums", scoreTone(value), className)}>
       {formatPoints(value, { signed: true })}
     </span>
   );

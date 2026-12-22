@@ -4,6 +4,7 @@ import {
   type AdminAuthResult,
   type AdminSession,
   type AdminTokenPair,
+  FORBIDDEN_ROLE_MESSAGE,
 } from "@/lib/ports/admin-auth";
 import { AuthError } from "@/lib/ports/errors";
 
@@ -32,7 +33,6 @@ interface RefreshRecord {
 }
 
 const INVALID_CREDENTIALS_MESSAGE = "Email hoặc mật khẩu quản trị không đúng.";
-const FORBIDDEN_ROLE_MESSAGE = "Tài khoản này không có quyền quản trị.";
 
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 const isOver = (signedInAt: number) =>

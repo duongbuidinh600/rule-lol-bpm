@@ -7,7 +7,7 @@ const pointsFormatter = new Intl.NumberFormat("vi-VN", {
 });
 const countFormatter = new Intl.NumberFormat("vi-VN");
 
-function isNumber(value: unknown): value is number {
+export function isNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 

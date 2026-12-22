@@ -7,6 +7,7 @@ import {
   type AdminAuthResult,
   type AdminSession,
   type AdminTokenPair,
+  FORBIDDEN_ROLE_MESSAGE,
 } from "@/lib/ports/admin-auth";
 import { AuthError } from "@/lib/ports/errors";
 import { getAdminAuth } from "@/lib/runtime/services";
@@ -18,7 +19,6 @@ export const ADMIN_COOKIE_MAX_AGE_SECONDS = ADMIN_SESSION_SECONDS;
 
 const UNAUTHENTICATED_MESSAGE =
   "Hãy đăng nhập quản trị để thực hiện thao tác này.";
-const FORBIDDEN_MESSAGE = "Tài khoản này không có quyền quản trị.";
 
 export type ResolvedAdminSession =
   | {
@@ -246,7 +246,7 @@ export async function requireAdmin(req: Request): Promise<RequireAdminResult> {
 
   if (resolved.status === "forbidden") {
     const response = noStoreJson(
-      { error: resolved.error || FORBIDDEN_MESSAGE },
+      { error: resolved.error || FORBIDDEN_ROLE_MESSAGE },
       { status: 403 },
     );
     clearAdminAuthCookies(response, req);

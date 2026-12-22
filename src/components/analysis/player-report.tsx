@@ -1,7 +1,7 @@
 import { formatPoints, splitRiotId } from "@/lib/domain/format";
 import { cn } from "@/lib/utils";
 import { MatchCard } from "./match-card";
-import { scoreTone } from "./score-tone";
+import { scoreTone } from "@/components/ui/score-tone";
 import type { PersonView } from "./session-view";
 
 function Story({ story }: { story: NonNullable<PersonView["story"]> }) {

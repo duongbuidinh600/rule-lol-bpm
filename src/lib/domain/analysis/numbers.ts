@@ -1,6 +1,7 @@
+import { isNumber } from "../format";
+
 /* Numbers of the statistics, where a missing value stays missing. */
-export const valid = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
+export const valid = isNumber;
 
 export const fmt = (value: number | null | undefined, digits = 0): string =>
   valid(value)

@@ -1,3 +1,4 @@
+import { isNumber } from "./format";
 import type { Match, MatchPlayer, MatchPlayerStats, TeamSide } from "./types";
 
 const ROLE_ORDER = ["top", "rừng", "mid", "adc", "support"];
@@ -16,9 +17,6 @@ export interface TeamGroup {
 }
 
 export type Award = "MVP" | "ACE";
-
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 function sumOf(values: Array<number | null | undefined>): number | null {
   return values.length && values.every(isNumber)

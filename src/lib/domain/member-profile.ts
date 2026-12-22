@@ -1,3 +1,5 @@
+import { isNumber } from "./format";
+import { kdaRatio } from "./match-view";
 import {
   metrics,
   sessionCommentary,
@@ -36,7 +38,7 @@ function roundTo(value: number, decimals: number): number {
 
 function average(values: Array<number | null | undefined>, decimals: number): number | null {
   const valid = values.filter(
-    (v): v is number => typeof v === "number" && Number.isFinite(v),
+    isNumber,
   );
   if (!valid.length) return null;
   const sum = valid.reduce((acc, v) => acc + v, 0);
@@ -79,18 +81,7 @@ function aggregateBucket(
   const avgKills = average(appearances.map((a) => a.person.kills), 2);
   const avgDeaths = average(appearances.map((a) => a.person.deaths), 2);
   const avgAssists = average(appearances.map((a) => a.person.assists), 2);
-  const kdaRatios = appearances
-    .map((a) => {
-      const { kills, deaths, assists } = a.person;
-      if (
-        typeof kills !== "number" ||
-        typeof deaths !== "number" ||
-        typeof assists !== "number"
-      ) {
-        return null;
-      }
-      return (kills + assists) / Math.max(1, deaths);
-    });
+  const kdaRatios = appearances.map((a) => kdaRatio(a.person));
 
   return {
     games,

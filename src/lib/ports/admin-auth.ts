@@ -1,4 +1,8 @@
 /** A session ends this long after the sign-in, however often it is refreshed. */
+/** The refusal for a signed-in account without the Admin role. */
+export const FORBIDDEN_ROLE_MESSAGE =
+  "Tài khoản này không có quyền quản trị.";
+
 export const ADMIN_SESSION_SECONDS = 28800; // 8 hours
 
 export interface AdminSession {

@@ -5,6 +5,7 @@ import {
   type AdminAuth,
   type AdminAuthResult,
   type AdminSession,
+  FORBIDDEN_ROLE_MESSAGE,
 } from "@/lib/ports/admin-auth";
 import { AuthError, AuthUnavailableError } from "@/lib/ports/errors";
 import { readSignInTime, sessionProof, type TokenKind } from "./session-stamp";
@@ -19,7 +20,6 @@ export interface SupabaseAdminAuthOptions {
 }
 
 const INVALID_CREDENTIALS_MESSAGE = "Email hoặc mật khẩu quản trị không đúng.";
-const FORBIDDEN_ROLE_MESSAGE = "Tài khoản này không có quyền quản trị.";
 
 function hasAdminAppMetadataRole(user: User | null | undefined): boolean {
   const appMetadata = user?.app_metadata;

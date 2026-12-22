@@ -1,6 +1,6 @@
 import { formatPoints, splitRiotId } from "@/lib/domain/format";
 import { cn } from "@/lib/utils";
-import { scoreTone } from "./score-tone";
+import { scoreTone } from "@/components/ui/score-tone";
 import type { PersonView } from "./session-view";
 
 /** Switches in place, and leaves new-tab clicks to the browser. */
