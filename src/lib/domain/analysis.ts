@@ -522,7 +522,7 @@ export function markdown(
   const overview = activeReview?.overview;
   if (overview) {
     lines.push(
-      "## Tổng quan hai ván",
+      "## Tổng quan buổi đấu",
       "",
       ...overview.flatMap((paragraph) => [paragraph, ""]),
     );

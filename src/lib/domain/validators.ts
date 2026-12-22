@@ -40,6 +40,11 @@ export function normalizeKey(value: string): string {
   return value.normalize("NFC").trim().toLowerCase();
 }
 
+/** A tag is stored without any leading `#`: the site writes that itself. */
+export function cleanTag(tag: string): string {
+  return tag.replace(/^[#\s]+/, "").trimEnd();
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -111,7 +116,7 @@ export function validateMemberEditInput(
     estimatedRank = rawEstimatedRank;
   }
 
-  const tag = rawTag.trim().replace(/^#/, "").trim();
+  const tag = cleanTag(rawTag);
   if (tag.length > 32 || !isPrintable(tag)) {
     return {
       ok: false,

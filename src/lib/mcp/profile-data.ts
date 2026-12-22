@@ -53,9 +53,10 @@ export function profilesFor(
   data: ProfileData,
   roster: Member[],
   recentMatches?: number,
+  championLimit?: number,
 ) {
   return hideArchivedOpponents(
     buildMemberProfiles(members, { ...data, roster, recentMatches }),
     roster,
-  ).map(toProfileView);
+  ).map((profile) => toProfileView(profile, championLimit));
 }

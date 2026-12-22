@@ -200,7 +200,7 @@ BEGIN
   END IF;
 
   v_tag := normalize(
-    btrim(regexp_replace(btrim(COALESCE(p_tag, '')), '^#', '')),
+    btrim(regexp_replace(btrim(COALESCE(p_tag, '')), '^[#[:space:]]+', '')),
     NFC
   );
   IF char_length(v_tag) > 32 OR v_tag ~ '[[:cntrl:]]' THEN
@@ -286,6 +286,13 @@ BEGIN
     AND NOT (pa.riot_id_key = ANY(v_account_keys))
   ON CONFLICT (riot_id_key) DO UPDATE
     SET riot_id = EXCLUDED.riot_id;
+
+  -- A Riot ID that an archived Member holds moves over: riot_id_key is UNIQUE.
+  DELETE FROM public.player_accounts pa
+  USING public.players p
+  WHERE p.id = pa.player_id
+    AND p.archived
+    AND pa.riot_id_key = ANY(v_account_keys);
 
   -- Remove newly assigned Riot IDs from unassigned_accounts.
   IF COALESCE(array_length(v_account_keys, 1), 0) > 0 THEN

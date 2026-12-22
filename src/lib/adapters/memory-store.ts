@@ -4,6 +4,7 @@ import type {
   FundEntry,
   LineupMode,
   Match,
+  Member,
   MatchPlayer,
   Roster,
   SessionReview,
@@ -162,17 +163,25 @@ export class MemoryStore implements SeedableStore {
       if (!nextKeys.has(k)) pending.set(k, removed);
     }
 
-    member.tag = tag;
-    member.accounts = accounts;
+    const edited: Member = { ...member, tag, accounts };
     if (hasEstimatedRank) {
-      if (estimatedRank === null) {
-        delete member.estimatedRank;
-      } else {
-        member.estimatedRank = estimatedRank;
-      }
+      if (estimatedRank === null) delete edited.estimatedRank;
+      else edited.estimatedRank = estimatedRank;
     }
-    this.roster.unassigned = [...pending.values()];
-    this.roster.revision += 1;
+    this.roster = {
+      ...this.roster,
+      revision: this.roster.revision + 1,
+      unassigned: [...pending.values()],
+      members: this.roster.members.map((other) => {
+        if (other.id === id) return edited;
+        // An archived Member gives up a Riot ID that now belongs to an active one.
+        if (!other.archived) return other;
+        return {
+          ...other,
+          accounts: other.accounts.filter((acc) => !nextKeys.has(normalizeKey(acc))),
+        };
+      }),
+    };
     return structuredClone(this.roster);
   }
 

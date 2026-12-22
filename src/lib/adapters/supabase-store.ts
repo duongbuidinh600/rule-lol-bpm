@@ -10,7 +10,8 @@ import type {
   SessionStanding,
   TeamFundState,
 } from "@/lib/domain/types";
-import { normalizeKey } from "@/lib/domain/validators";
+import {
+  cleanTag, normalizeKey } from "@/lib/domain/validators";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import type {
   AppendFundEntryInput,
@@ -127,7 +128,7 @@ function preValidateMemberEditFields(input: UpdateMemberProfileInput): {
     estimatedRank = input.estimatedRank;
   }
 
-  const tag = input.tag.trim().replace(/^#/, "").trim();
+  const tag = cleanTag(input.tag);
   if (tag.length > 32 || !isPrintable(tag)) {
     throw new StoreValidationError("Tag dùng tối đa 32 ký tự hiển thị.");
   }
@@ -754,7 +755,7 @@ export class SupabaseStore implements SeedableStore {
     if (roster) {
       const nowIso = new Date().toISOString();
       const playerRows = roster.members.map((member, index) => {
-        const tag = (member.tag ?? "").trim().replace(/^#/, "").trim();
+        const tag = cleanTag(member.tag ?? "");
         return {
           id: member.id,
           name: member.name,

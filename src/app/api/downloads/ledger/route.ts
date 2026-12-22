@@ -15,7 +15,14 @@ export async function GET() {
         "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
       },
     });
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      console.error(`Could not read ${FILE_NAME}:`, error);
+      return new Response("Chưa tải được file. Vui lòng thử lại sau.", {
+        status: 500,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
     return new Response("Không tìm thấy sổ lịch sử trận đấu.", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },

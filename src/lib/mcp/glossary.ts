@@ -1,5 +1,3 @@
-import { DETAILED_CHAMPIONS } from "@/lib/mcp/profile-view";
-
 /**
  * The calling model has never heard of this group. These texts, together with the
  * tool descriptions, are all it knows about the rules.
@@ -16,7 +14,7 @@ export const PROFILE_TERMS =
   "In a Member Profile, roles lists preferred roles (TOP, JUNGLE, MID, ADC, SUPPORT), while Match data writes the roles played as Top, Rừng (jungle), Mid, ADC, Support. " +
   "score is the Member's cumulative Leaderboard points and delta the points one Match added or removed. " +
   "Performance grades run D, C, B, A, A+, S, S+ from worst to best; grade lists are oldest first, recentMatches newest first. winRate is a percentage. " +
-  `championStats holds the ${DETAILED_CHAMPIONS} most played champions and otherChampions names the rest.`;
+  "championStats lists champions most played first.";
 
 export const INSTRUCTIONS = [
   "Read-only data about BPM LoL, a group of friends who play their own 5v5 Summoner's Rift custom matches. A Member is one person in the group; a Session is one match day in Vietnam time.",

@@ -68,7 +68,7 @@ function AppShellLayout({ children }: { children: React.ReactNode }) {
               <span className="flex size-8 items-center justify-center rounded-lg border border-esports-violet/40 bg-esports-violet/15 text-esports-violet">
                 <Shield className="size-4" />
               </span>
-              <span>
+              <span className="whitespace-nowrap">
                 BPM <strong className="text-esports-violet">LoL</strong>
               </span>
             </Link>

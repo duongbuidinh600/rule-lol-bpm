@@ -25,6 +25,7 @@ import {
 } from "@/lib/mcp/inputs";
 import { hideArchivedInLineup } from "@/lib/mcp/archived";
 import { loadProfileData, profilesFor } from "@/lib/mcp/profile-data";
+import { DETAILED_CHAMPIONS } from "@/lib/mcp/profile-view";
 import { answerFromStore, errorResult, jsonResult } from "@/lib/mcp/results";
 
 const BLUE_SLOTS_MESSAGE =
@@ -91,6 +92,7 @@ export function registerPrepareTeamSplit(server: McpServer): void {
         "referenceSplit, a fixed baseline where Slots 1,3,5,8,10 form Blue (Đội Xanh) and 2,4,6,7,9 form Red (Đội Đỏ), with a Markdown table ready to copy; " +
         "todayLineup, the split an Admin already confirmed for today, or null; and guidance on how to answer. " +
         `${SLOT_TERM} ${RANK_TERMS} ${PROFILE_TERMS} ` +
+        `Here championStats holds only the ${DETAILED_CHAMPIONS} most played champions and otherChampions names the rest. ` +
         "If the list is not exactly 10 distinct, clearly identified Members, the call fails and returns the candidates to choose from.",
       inputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -125,6 +127,7 @@ export function registerPrepareTeamSplit(server: McpServer): void {
             data,
             roster.members,
             recentMatches,
+            DETAILED_CHAMPIONS,
           ),
           referenceSplit: {
             blue,

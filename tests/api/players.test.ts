@@ -67,6 +67,38 @@ function memberIn(roster: Roster, id: string) {
   return roster.members.find((member) => member.id === id)!;
 }
 
+describe("PUT /api/players with a Riot ID of an archived Member", () => {
+  it("moves it over to the active Member", async () => {
+    const archived = ROSTER.members.find((member) => member.archived)!;
+    setStoreOverride(
+      new MemoryStore({
+        roster: {
+          ...ROSTER,
+          members: ROSTER.members.map((member) =>
+            member.id === archived.id
+              ? { ...member, accounts: ["Old#VN2", "Kept#VN2"] }
+              : member,
+          ),
+        },
+      }),
+    );
+    const before = await readRoster();
+    const minh = memberIn(before, MINH_ID);
+
+    const response = await put({
+      id: MINH_ID,
+      revision: before.revision,
+      tag: minh.tag,
+      accounts: [...minh.accounts, "old#vn2"],
+    });
+
+    expect(response.status).toBe(200);
+    const after = await readRoster();
+    expect(memberIn(after, MINH_ID).accounts).toEqual([...minh.accounts, "old#vn2"]);
+    expect(memberIn(after, archived.id).accounts).toEqual(["Kept#VN2"]);
+  });
+});
+
 describe("GET /api/players", () => {
   it("returns the roster to anyone, without caching", async () => {
     const response = await GET();
@@ -101,7 +133,7 @@ describe("PUT /api/players", () => {
     const response = await put({
       id: MINH_ID,
       revision: 27,
-      tag: "#cm",
+      tag: "##cm",
       accounts: ["Tiên kiếm Yone#VN22"],
     });
 

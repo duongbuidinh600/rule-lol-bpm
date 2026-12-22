@@ -18,7 +18,10 @@ export function RulesDialog() {
       <DialogTrigger asChild>
         <Button variant="secondary" size="sm" className="gap-1.5">
           <BookOpen className="size-4 text-esports-violet" />
-          <span>Luật tính điểm</span>
+          {/* The full label does not fit beside the logo on a 320px screen. */}
+          <span>
+            Luật<span className="max-[359px]:sr-only"> tính điểm</span>
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
