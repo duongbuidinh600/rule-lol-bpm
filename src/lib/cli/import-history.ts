@@ -5,6 +5,7 @@ import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import type { Match, Member, Roster } from "@/lib/domain/types";
 import { normalizeKey } from "@/lib/domain/validators";
 import type { Store } from "@/lib/ports/store";
+import { assertCompleteLedger } from "./ledger-completeness";
 
 export interface MatchImportFingerprint {
   id: string;
@@ -25,6 +26,8 @@ export interface PreparedHistoryImport {
 export interface RunHistoryImportOptions {
   ledgerPath?: string;
   dryRun?: boolean;
+  /** Lets the import drop stored Matches that are no longer in the ledger. */
+  allowRemoval?: boolean;
   store?: Store;
   roster?: Roster | null;
 }
@@ -33,6 +36,8 @@ export interface HistoryImportSummary {
   dryRun: boolean;
   ledgerPath: string;
   importedCount: number;
+  /** Stored Matches the import dropped. */
+  removedIds: string[];
   matchCount: number;
   warnings: string[];
   fingerprints: MatchImportFingerprint[];
@@ -121,6 +126,7 @@ export function prepareHistoryImport(
   roster?: Roster | null,
 ): PreparedHistoryImport {
   const { matches: parsedMatches, warnings } = parseLedgerMarkdown(markdown);
+  assertCompleteLedger(parsedMatches);
   const index = buildActiveRosterIndex(roster);
 
   const matches: Match[] = parsedMatches.map((match, idx) => {
@@ -166,7 +172,7 @@ export function prepareHistoryImport(
 
 /**
  * Reads the root Markdown ledger, validates all BPM LoL scoring rules, and
- * either reports a dry-run summary or idempotently upserts into the Store.
+ * either reports a dry-run summary or makes the stored Matches equal to the ledger.
  */
 export async function runHistoryImport(
   options: RunHistoryImportOptions = {},
@@ -189,6 +195,7 @@ export async function runHistoryImport(
       dryRun: true,
       ledgerPath,
       importedCount: 0,
+      removedIds: [],
       matchCount: prepared.matches.length,
       warnings: prepared.warnings,
       fingerprints: prepared.fingerprints,
@@ -199,11 +206,15 @@ export async function runHistoryImport(
     throw new Error("A Store instance is required when running without --dry-run.");
   }
 
-  const { importedCount } = await options.store.upsertMatches(prepared.matches);
+  const { importedCount, removedIds } = await options.store.replaceMatches(
+    prepared.matches,
+    { allowRemoval: options.allowRemoval },
+  );
   return {
     dryRun: false,
     ledgerPath,
     importedCount,
+    removedIds,
     matchCount: prepared.matches.length,
     warnings: prepared.warnings,
     fingerprints: prepared.fingerprints,

@@ -15,6 +15,7 @@ async function main(): Promise<void> {
   await loadLocalEnv();
   const argv = process.argv.slice(2);
   const dryRun = hasCliFlag(argv, "--dry-run");
+  const allowRemoval = hasCliFlag(argv, "--allow-removal");
   const ledgerPath = getCliFlagValue(argv, "--ledger");
   const playersFlagPath = getCliFlagValue(argv, "--players");
 
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
   const summary = await runHistoryImport({
     ledgerPath,
     dryRun,
+    allowRemoval,
     store,
     roster,
   });
@@ -46,6 +48,11 @@ async function main(): Promise<void> {
   for (const fp of summary.fingerprints) {
     console.log(
       `  #${fp.seq} ${fp.id} (${fp.date}) fingerprint=${fp.fingerprint} players=${fp.resolvedPlayers}/${fp.totalPlayers} standings=${fp.standingsCount}`,
+    );
+  }
+  if (summary.removedIds.length > 0) {
+    console.warn(
+      `[import-history] Removed ${summary.removedIds.length} stored Match(es): ${summary.removedIds.join(", ")}`,
     );
   }
   if (summary.warnings.length > 0) {
