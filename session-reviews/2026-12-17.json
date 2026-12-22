@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-17",
+  "overview": [
+    "Một nhóm thắng cả hai ván dù đổi bên. Ván 1675163109, đội Xanh thắng 31–19, hơn 10.356 vàng và phá 6–3 trụ. Đến phút 25, chênh lệch mạng vẫn là 19–16. Trong phần còn lại, họ có thêm 12 mạng, đội Đỏ có thêm 3. Đây là đoạn nên xem lại trước khi đánh giá ván đầu lệch từ lúc chia đội.",
+    "Ván 1675188370, cùng nhóm đó thắng khi ở bên Đỏ với tỷ số 33–14, hơn 15.540 vàng và phá 9–0 trụ. Chênh lệch thể hiện rõ ở Top, Rừng và ADC. Aatrox gây 31.066 sát thương lên tướng, Taliyah tham gia 20 mạng và Vayne kết thúc 11/0/6.",
+    "Đội thắng có Rừng và ADC cùng tạo đầu ra ở cả hai ván. Đội thua vẫn có điểm sáng ở Cho’Gath ván đầu và Ahri ván sau. Kết quả 0–2 cho thấy cách biệt trong hai ván đã chơi. Hai ván chưa đủ để tách tác động của cách chia đội, việc đổi vị trí và các quyết định trong trận. Mốc mạng ván 1 đã đối chiếu K/D/A với replay. Phân tích ván 2 dùng thống kê cuối trận."
+  ],
+  "players": {
+    "Lào gì cũng tôn#5176": {
+      "title": "Top đóng góp sát thương ở cả hai ván",
+      "summary": "Aatrox là ván hiệu quả hơn rõ rệt và đưa tổng buổi lên +2,52.",
+      "review": "Xem cách chuyển lợi thế tài nguyên thành sức ép đường và mục tiêu ở ván Aatrox.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Renekton cân sát thương với Cho’Gath",
+          "text": "Renekton hơn 38 CS và 655 vàng, nhưng sát thương chỉ nhỉnh 331. 7 lần nằm xuống là phần cần đối chiếu với tình huống đổi mạng."
+        },
+        "VN2-1675188370": {
+          "title": "Aatrox tạo cách biệt trước Darius",
+          "text": "Aatrox hơn 4.025 vàng và hơn gấp đôi sát thương lên tướng. Với 9/4/4, đây là kèo Top lệch rõ hơn trong hai ván."
+        }
+      }
+    },
+    "duongdayroyy#1838": {
+      "title": "Hai ván Rừng đều dương, Sion nổi bật nhất",
+      "summary": "Dương giành MVP ở Sion và lên đầu BXH với 8,67 điểm. Điểm Rừng dương ở cả hai ván phản ánh đóng góp hạ gục và mục tiêu.",
+      "review": "Xem các lượt tranh quái sử thi để phân biệt sát thương cá nhân với quyết định kiểm soát của cả đội.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Sion không chết và tham gia 29/31 mạng",
+          "text": "Sion đạt 11/0/18, gây 34.583 sát thương lên tướng và 62.087 lên quái sử thi. Xin Zhao tham gia 8 mạng và gây 6.810 sát thương lên quái sử thi."
+        },
+        "VN2-1675188370": {
+          "title": "Taliyah tiếp tục dẫn đối đầu Rừng",
+          "text": "Taliyah đạt 8/3/12, hơn Shyvana 4.452 vàng và có 32.200 sát thương lên quái sử thi. Điểm tầm nhìn 10 thấp hơn 34 của Shyvana."
+        }
+      }
+    },
+    "DOI LA BE KHO#9268": {
+      "title": "Lissandra hiệu quả hơn Fizz",
+      "summary": "Cùng thắng hai ván, Lissandra đạt S và +2,26, còn Fizz đạt B và −0,15. Hạng đầu buổi được giữ cố định khi tính hai kèo Mid.",
+      "review": "Đối chiếu cách tham gia giao tranh sớm của Lissandra với các pha dồn sát thương của Fizz.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Lissandra góp mặt vào 21/31 mạng",
+          "text": "Lissandra hơn Ryze 1.073 vàng, 3.105 sát thương lên tướng và 7 điểm tầm nhìn. 18 hỗ trợ cho thấy mức tham gia cao trong đội thắng."
+        },
+        "VN2-1675188370": {
+          "title": "Fizz hơn vàng, Ahri gây nhiều sát thương hơn",
+          "text": "Fizz hơn Ahri 1.060 vàng và 23 CS, nhưng gây ít hơn 3.231 sát thương, đồng thời chết nhiều hơn 1 lần. Hai người cùng B, điểm đối đầu nghiêng về Ahri theo chênh lệch hạng đầu buổi."
+        }
+      }
+    },
+    "Dont Lie Me#vn2": {
+      "title": "ADC tăng nhiều điểm nhất buổi",
+      "summary": "Jinx đạt S và Vayne đạt S+, tổng +4,92. Cả hai trận đều hơn ADC đối thủ về vàng và sát thương cuối trận.",
+      "review": "Xem các pha Vayne giữ được mạng khi có nhiều vàng để tìm cách lặp lại trước kèo khó hơn.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Jinx chuyển tài nguyên thành sát thương",
+          "text": "Jinx hơn Lucian 3.392 vàng dù CS chỉ hơn 2. Sát thương lên tướng là 28.311 so với 11.816."
+        },
+        "VN2-1675188370": {
+          "title": "Vayne MVP với 11/0/6",
+          "text": "Vayne hơn Draven 4.200 vàng, gây 22.716 sát thương và không chết. Đây là mức điểm tối đa +2,50 của trận."
+        }
+      }
+    },
+    "Hirosi#ltd02": {
+      "title": "Hai ván Support dương điểm",
+      "summary": "Lulu đạt A, Thresh đạt B. Hirosi được ưu tiên áp chót đầu buổi và kết thúc với +2,01.",
+      "review": "Xem thời điểm dùng khiên và đặt tầm nhìn quanh mục tiêu. Chỉ số tổng cho thấy lượng đóng góp, còn hiệu quả từng pha cần xem ngữ cảnh.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Lulu tạo 5.367 khiên đồng đội",
+          "text": "Lulu tham gia 24/31 mạng và chết 3 lần. Morgana hơn về tầm nhìn và sát thương, còn Lulu tạo nhiều hơn 3.328 khiên."
+        },
+        "VN2-1675188370": {
+          "title": "Thresh tham gia 17 mạng và chỉ chết một lần",
+          "text": "Thresh có 79 điểm tầm nhìn và 1.096 khiên đồng đội. Alistar có nhiều giây khống chế hơn rõ rệt. Thresh nhận +0,15 ở phần ưu tiên hạng B."
+        }
+      }
+    },
+    "JustLikeThat#4590": {
+      "title": "Cho’Gath là điểm sáng, Darius hụt đầu ra",
+      "summary": "Điểm +0,58 ở Cho’Gath bù một phần cho −1,40 ở Darius. Hai ván Top có mức chênh lệch sát thương rất khác nhau.",
+      "review": "Xem lại thời điểm Darius mất tài nguyên và các lần chết khi không có mục tiêu để đánh đổi.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Cho’Gath giành ACE ở đội thua",
+          "text": "9/6/6 và 25.901 sát thương, chỉ thấp hơn Renekton 331. Dù kém 38 CS, Cho’Gath vẫn tạo nhiều sát thương nhất đội Đỏ."
+        },
+        "VN2-1675188370": {
+          "title": "Darius tụt sâu trước Aatrox",
+          "text": "Darius đạt 5/8/2 với 14.728 sát thương. Aatrox hơn 47 CS, hơn 4.025 vàng và chết ít hơn 4 lần."
+        }
+      }
+    },
+    "penaldo#haild": {
+      "title": "Rừng hụt về mục tiêu và khả năng giữ mạng",
+      "summary": "Hải nhận −4,40, trong đó Xin Zhao chạm mức trừ tối đa. Shyvana cải thiện KDA và tầm nhìn, còn cách biệt mục tiêu với đối thủ vẫn lớn.",
+      "review": "Xem từ các pha đầu dẫn đến 3 lần chết đầu tiên và các cửa sổ tranh mục tiêu. Phân biệt lần buộc phải nhường mục tiêu với lần có thể chuẩn bị sớm hơn.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Xin Zhao chịu sức ép lớn trước Sion",
+          "text": "Xin Zhao 1/9/7, gây 9.164 sát thương lên tướng và 6.810 lên quái sử thi. Sion 11/0/18, hơn 6.266 vàng. Đây là cách biệt lớn nhất ở Rừng trong buổi."
+        },
+        "VN2-1675188370": {
+          "title": "Shyvana có mức tham gia cao hơn nhưng ít tài nguyên",
+          "text": "Shyvana tham gia 9/14 mạng của đội và có 34 điểm tầm nhìn so với 10 của Taliyah. Taliyah hơn 4.452 vàng và gây 32.200 sát thương lên quái sử thi so với 2.865."
+        }
+      }
+    },
+    "MR RYZE#8330": {
+      "title": "Đóng góp thay đổi khi chuyển Mid sang Support",
+      "summary": "Ryze đạt B. Alistar đạt C dù có 333 giây khống chế theo replay. Mức tham gia hạ gục và số lần chết là hai khác biệt đáng xem ở ván Support.",
+      "review": "Xem lại khả năng follow của đồng đội quanh các pha Alistar khống chế. Tổng thời gian khống chế chưa cho biết có bao nhiêu pha đổi được mục tiêu.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Ryze vẫn tham gia 11/19 mạng",
+          "text": "Ryze kém Lissandra 1.073 vàng và 3.105 sát thương, nhưng vẫn tham gia hơn nửa số mạng của đội Đỏ."
+        },
+        "VN2-1675188370": {
+          "title": "Alistar nhiều khống chế, ít tham gia mạng",
+          "text": "Alistar có 333 giây khống chế và hồi 1.343 cho đồng đội, nhưng KDA 0/6/3. Thresh tham gia 17 mạng và chết 1 lần."
+        }
+      }
+    },
+    "Cao Minh (MinhNC)": {
+      "title": "Hai ván ADC, Draven khó khăn hơn",
+      "summary": "MinhNC nhận −2,18 sau ưu tiên cuối bảng. CS theo kịp đối thủ ở Lucian, còn tác động giao tranh ở Draven thấp hơn.",
+      "review": "Xem những tình huống trước các lần nằm xuống ở Draven và khả năng giữ mạng khi đường dưới mất quyền kiểm soát.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Lucian giữ được CS, hụt sát thương",
+          "text": "Lucian có 233 CS so với 235 của Jinx, nhưng gây 11.816 sát thương so với 28.311 và ít hơn 3.392 vàng. Ưu tiên cuối BXH giảm mức trừ của hạng C."
+        },
+        "VN2-1675188370": {
+          "title": "Draven có 2 mạng và không có hỗ trợ",
+          "text": "Draven đạt 2/7/0, thấp hơn Vayne 4.200 vàng và gây 10.452 sát thương. Điểm tầm nhìn chỉ 5, nên đáng xem lại các lần chết ở khu vực thiếu thông tin."
+        }
+      }
+    },
+    "Hùng (Em Kítttt)": {
+      "title": "Hai ván đều B, Ahri giành ACE",
+      "summary": "Hùng ghi −0,15 cả buổi. Morgana nổi bật về tầm nhìn. Ahri đứng cao nhất đội thua ở ván sau theo quy tắc xếp MVP và ACE.",
+      "review": "Xem cách dùng khống chế của Morgana quanh mục tiêu và những pha Ahri có thể biến sát thương thành lợi thế cho đội.",
+      "matches": {
+        "VN2-1675163109": {
+          "title": "Morgana có tầm nhìn cao nhất ván",
+          "text": "98 điểm tầm nhìn và 22.938 sát thương, nhưng Morgana chết 5 lần so với 3 của Lulu và tạo ít hơn 3.328 khiên đồng đội."
+        },
+        "VN2-1675188370": {
+          "title": "Ahri hơn Fizz về sát thương dù ít vàng hơn",
+          "text": "Ahri 6/5/4, gây 19.800 sát thương so với 16.569 của Fizz. Điểm đối đầu và ưu tiên hạng B giúp Ahri nhận +0,26 trong trận thua."
+        }
+      }
+    }
+  }
+}

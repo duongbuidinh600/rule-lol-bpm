@@ -76,6 +76,11 @@ export interface SkippedLineup {
   reason: string;
 }
 
+export interface SkippedReview {
+  date: string;
+  reason: string;
+}
+
 export interface PreparedSeedBundle {
   roster: Roster;
   dailyLineups: SeedDailyLineupRecord[];
@@ -96,6 +101,8 @@ export interface PreparedSeedBundle {
   };
   /** `lineups.json` entries that could not be resolved and are not seeded. */
   skippedLineups: SkippedLineup[];
+  /** Legacy Session Reviews of Sessions whose ledger was corrected since; not seeded. */
+  skippedReviews: SkippedReview[];
 }
 
 export interface RunSeedOptions extends PrepareSeedBundleOptions {
@@ -107,8 +114,13 @@ export interface SeedRunSummary {
   dryRun: boolean;
   mutableResult: SeedMutableDataResult;
   reviewsCount: number;
+  /** Dates that already had a Session Review, which the seed left as it was. */
+  keptReviewDates: string[];
   bundle: PreparedSeedBundle;
 }
+
+/** The ledger no longer holds the Matches that the legacy review was written for. */
+class LedgerCorrectedError extends Error {}
 
 function nonSrcFingerprintPayload(game: Match): string {
   return JSON.stringify([
@@ -202,7 +214,7 @@ export function reAttestSessionReviews(
 
       const parsedMatch = parsedById.get(matchId);
       if (!parsedMatch) {
-        throw new Error(
+        throw new LedgerCorrectedError(
           `Strategy A failed: parsed Markdown ledger missing match ${matchId}.`,
         );
       }
@@ -211,7 +223,7 @@ export function reAttestSessionReviews(
         nonSrcFingerprintPayload(legacyMatch) !==
         nonSrcFingerprintPayload(parsedMatch)
       ) {
-        throw new Error(
+        throw new LedgerCorrectedError(
           `Strategy A failed: non-src fields diverged between legacy history and parsed Markdown for ${matchId}.`,
         );
       }
@@ -255,6 +267,36 @@ export function reAttestSessionReviews(
   }
 
   return reAttested;
+}
+
+/**
+ * Re-attests date by date: a corrected ledger leaves out the review it no longer
+ * matches, instead of stopping the seed of everything else.
+ */
+function reAttestWhatStillFits(
+  legacyReviews: Record<string, SessionReview>,
+  legacyHistory: Match[],
+  parsedLedgerMatches: Match[],
+): { sessionReviews: SessionReview[]; skippedReviews: SkippedReview[] } {
+  const results = Object.keys(legacyReviews)
+    .sort()
+    .map((date) => {
+      try {
+        const [review] = reAttestSessionReviews(
+          { [date]: legacyReviews[date] },
+          legacyHistory,
+          parsedLedgerMatches,
+        );
+        return { review };
+      } catch (error) {
+        if (!(error instanceof LedgerCorrectedError)) throw error;
+        return { skipped: { date, reason: error.message } };
+      }
+    });
+  return {
+    sessionReviews: results.flatMap((result) => result.review ?? []),
+    skippedReviews: results.flatMap((result) => result.skipped ?? []),
+  };
 }
 
 async function loadLegacyReviewsFile(
@@ -609,7 +651,7 @@ export async function prepareSeedBundle(
   ]);
   const { matches: parsedLedgerMatches } = parseLedgerMarkdown(ledgerMarkdown);
 
-  const sessionReviews = reAttestSessionReviews(
+  const { sessionReviews, skippedReviews } = reAttestWhatStillFits(
     legacyReviews,
     legacyHistory,
     parsedLedgerMatches,
@@ -638,6 +680,7 @@ export async function prepareSeedBundle(
       lineups: lineupsPath === null,
     },
     skippedLineups,
+    skippedReviews,
   };
 }
 
@@ -648,16 +691,23 @@ export async function prepareSeedBundle(
 export async function seedRosterAndMutableData(
   store: SeedableStore,
   bundle: PreparedSeedBundle,
-): Promise<{ mutableResult: SeedMutableDataResult; reviewsCount: number }> {
+): Promise<
+  Pick<SeedRunSummary, "mutableResult" | "reviewsCount" | "keptReviewDates">
+> {
   const mutableResult = await store.seedMutableData({
     roster: bundle.roster,
     dailyLineups: bundle.dailyLineups,
     fundEntries: bundle.fundEntries,
   });
+  // A stored review may be newer than the legacy one (`import-review`), so it stays.
+  const stored = await store.listSessionReviews();
   const { importedCount: reviewsCount } = await store.upsertSessionReviews(
-    bundle.sessionReviews,
+    bundle.sessionReviews.filter((review) => !stored[review.date]),
   );
-  return { mutableResult, reviewsCount };
+  const keptReviewDates = bundle.sessionReviews
+    .map((review) => review.date)
+    .filter((date) => stored[date]);
+  return { mutableResult, reviewsCount, keptReviewDates };
 }
 
 /**
@@ -685,6 +735,7 @@ export async function runSeed(
         fundEntriesCount: bundle.fundEntries.length,
       },
       reviewsCount: bundle.sessionReviews.length,
+      keptReviewDates: [],
       bundle,
     };
   }
@@ -693,14 +744,6 @@ export async function runSeed(
     throw new Error("A SeedableStore instance is required when running without --dry-run.");
   }
 
-  const { mutableResult, reviewsCount } = await seedRosterAndMutableData(
-    options.store,
-    bundle,
-  );
-  return {
-    dryRun: false,
-    mutableResult,
-    reviewsCount,
-    bundle,
-  };
+  const result = await seedRosterAndMutableData(options.store, bundle);
+  return { dryRun: false, ...result, bundle };
 }

@@ -127,6 +127,8 @@ Lệnh chạy thử chỉ đối chiếu với sổ. Lệnh thật dừng lại 
 
 **Sổ được sửa làm bài phân tích bị ẩn:** site chỉ hiện bài khi số liệu các trận đúng như lúc nhập bài. Sau khi `import-history`, đọc lại file của buổi đó theo số liệu mới, sửa chỗ cần sửa, rồi chạy `import-review` cho file đó. Mỗi lần chỉ một file.
 
+Ba buổi của website cũ (10, 15 và 17/12/2026) cũng có file trong `session-reviews/`, nên sửa theo cách trên. `seed` chỉ ghi bài cho ngày chưa có bài, không ghi đè bài đã nhập; bài cũ của buổi có sổ đã sửa thì `seed` bỏ qua và báo tên ngày.
+
 ### Site chưa hiện dữ liệu mới?
 
 Khi `.env.local` có `SITE_URL` và `CRON_SECRET`, `seed`, `import-history` và `import-review` tự làm mới các trang và in `Refreshed the pages`.

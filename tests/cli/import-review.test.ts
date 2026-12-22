@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -169,5 +169,27 @@ describe("import-review", () => {
     expect(() => parseReviewImportArgs(["a.json", "b.json"])).toThrow(/one file/);
     expect(() => parseReviewImportArgs(["--dry-run"])).toThrow(/one file/);
     expect(() => parseReviewImportArgs(["a.json", "--dryrun"])).toThrow(/--dryrun/);
+  });
+});
+
+describe("the authored files in session-reviews/", () => {
+  it("has one for each of the three Sessions reviewed on the old site", async () => {
+    expect((await readdir("session-reviews")).sort()).toEqual(
+      expect.arrayContaining([
+        "2026-12-10.json",
+        "2026-12-15.json",
+        "2026-12-17.json",
+      ]),
+    );
+  });
+
+  it("all pass the dry run against the ledger", async () => {
+    const files = await readdir("session-reviews");
+    for (const file of files) {
+      await expect(
+        dryRun(path.join("session-reviews", file)),
+        file,
+      ).resolves.toBeDefined();
+    }
   });
 });
