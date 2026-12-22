@@ -19,9 +19,15 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ReplaceMatchesOptions,
+  ReplaceMatchesResult,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
+import {
+  assertUniqueMatches,
+  selectRemovedMatchIds,
+} from "./history-plan";
 import {
   isRosterSeeded,
   selectMissingFundEntries,
@@ -216,17 +222,29 @@ export class MemoryStore implements SeedableStore {
     return this.resolveLineup(next);
   }
 
-  async getTeamFund(
-    options: { includeHistory?: boolean } = {},
-  ): Promise<TeamFundState> {
+  /*
+   * Writes read the current state through synchronous helpers. An await between the read,
+   * the revision check, and the write would let two calls pass the same check.
+   */
+  private currentFund(): TeamFundState {
     const latest = this.fundEntries[0];
-    const base: TeamFundState = latest
+    return latest
       ? {
           balance: latest.balance,
           revision: latest.revision,
           updatedAt: latest.updatedAt,
         }
       : { balance: null, revision: 0, updatedAt: null };
+  }
+
+  private orderedMatches(): Match[] {
+    return [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+  }
+
+  async getTeamFund(
+    options: { includeHistory?: boolean } = {},
+  ): Promise<TeamFundState> {
+    const base = this.currentFund();
 
     if (options.includeHistory) {
       return {
@@ -241,7 +259,7 @@ export class MemoryStore implements SeedableStore {
     input: AppendFundEntryInput,
     adminUserId: string,
   ): Promise<TeamFundState> {
-    const current = await this.getTeamFund();
+    const current = this.currentFund();
     const validated = validateFundEntryInput(input, current);
     if (!validated.ok) {
       if (validated.kind === "conflict") {
@@ -274,9 +292,7 @@ export class MemoryStore implements SeedableStore {
   }
 
   async listMatches(): Promise<Match[]> {
-    return structuredClone(
-      [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0)),
-    );
+    return structuredClone(this.orderedMatches());
   }
 
   async getMatchById(id: string): Promise<Match | null> {
@@ -293,8 +309,9 @@ export class MemoryStore implements SeedableStore {
   }
 
   async getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
-    const ordered = [...this.matches].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
-    const latest = [...ordered].reverse().find((m) => m.standings.length > 0);
+    const latest = this.orderedMatches()
+      .reverse()
+      .find((m) => m.standings.length > 0);
     if (!latest) return null;
     return {
       date: latest.date,
@@ -316,15 +333,21 @@ export class MemoryStore implements SeedableStore {
     return found ? structuredClone(found) : null;
   }
 
-  async upsertMatches(matches: Match[]): Promise<{ importedCount: number }> {
-    const byId = new Map(this.matches.map((m) => [m.id, m]));
-    for (let i = 0; i < matches.length; i++) {
-      const cloned = structuredClone(matches[i]);
-      cloned.seq = cloned.seq ?? i + 1;
-      byId.set(cloned.id, cloned);
-    }
-    this.matches = [...byId.values()].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
-    return { importedCount: matches.length };
+  async replaceMatches(
+    matches: Match[],
+    options: ReplaceMatchesOptions = {},
+  ): Promise<ReplaceMatchesResult> {
+    assertUniqueMatches(matches);
+    const removedIds = selectRemovedMatchIds(
+      this.orderedMatches().map((match) => match.id),
+      matches,
+      Boolean(options.allowRemoval),
+    );
+    this.matches = structuredClone(matches).map((match, idx) => ({
+      ...match,
+      seq: match.seq ?? idx + 1,
+    }));
+    return { importedCount: matches.length, removedIds };
   }
 
   async upsertSessionReviews(
