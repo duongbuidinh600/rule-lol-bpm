@@ -1,5 +1,6 @@
 import { MemoryStore } from "@/lib/adapters/memory-store";
 import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
@@ -12,6 +13,7 @@ let adminAuthOverride: AdminAuth | null = null;
 let defaultStore: Store | null = null;
 let defaultStoreEnvKey: string | null = null;
 let defaultAdminAuth: AdminAuth | null = null;
+let defaultAdminAuthEnvKey: string | null = null;
 
 /**
  * Resolves the active Store implementation.
@@ -39,12 +41,22 @@ export function getStore(): Store {
 
 /**
  * Resolves the active AdminAuth implementation.
- * Ticket 03 wires SupabaseAdminAuth here when Supabase environment variables are present.
+ * Uses SupabaseAdminAuth when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
+ * are configured, falling back to StubAdminAuth otherwise.
  */
 export function getAdminAuth(): AdminAuth {
   if (adminAuthOverride) return adminAuthOverride;
-  if (!defaultAdminAuth) {
-    defaultAdminAuth = new StubAdminAuth();
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || "";
+  const envKey = `${url}|${anonKey}`;
+
+  if (!defaultAdminAuth || defaultAdminAuthEnvKey !== envKey) {
+    defaultAdminAuth =
+      url && anonKey
+        ? new SupabaseAdminAuth({ url, anonKey })
+        : new StubAdminAuth();
+    defaultAdminAuthEnvKey = envKey;
   }
   return defaultAdminAuth;
 }
