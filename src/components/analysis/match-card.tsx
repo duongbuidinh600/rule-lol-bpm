@@ -18,7 +18,7 @@ import {
 } from "@/lib/domain/format";
 import { cn } from "@/lib/utils";
 import { Disclosure } from "./disclosure";
-import { scoreTone } from "./score-tone";
+import { scoreTone } from "@/components/ui/score-tone";
 import type {
   AuditStatus,
   MatchOutcome,

@@ -1,8 +1,10 @@
-import type {
-  AdminAuth,
-  AdminAuthResult,
-  AdminSession,
-  AdminTokenPair,
+import {
+  ADMIN_SESSION_SECONDS,
+  type AdminAuth,
+  type AdminAuthResult,
+  type AdminSession,
+  type AdminTokenPair,
+  FORBIDDEN_ROLE_MESSAGE,
 } from "@/lib/ports/admin-auth";
 import { AuthError } from "@/lib/ports/errors";
 
@@ -17,6 +19,7 @@ interface TokenRecord {
   userId: string;
   email: string;
   role: "admin" | "member";
+  signedInAt: number;
   refreshToken: string;
   expired: boolean;
   revoked: boolean;
@@ -26,10 +29,14 @@ interface RefreshRecord {
   userId: string;
   email: string;
   role: "admin" | "member";
+  signedInAt: number;
 }
 
 const INVALID_CREDENTIALS_MESSAGE = "Email hoặc mật khẩu quản trị không đúng.";
-const FORBIDDEN_ROLE_MESSAGE = "Tài khoản này không có quyền quản trị.";
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+const isOver = (signedInAt: number) =>
+  nowInSeconds() >= signedInAt + ADMIN_SESSION_SECONDS;
 
 export class StubAdminAuth implements AdminAuth {
   private users: StubAdminUser[];
@@ -53,6 +60,7 @@ export class StubAdminAuth implements AdminAuth {
     userId: string;
     email: string;
     role: "admin" | "member";
+    signedInAt: number;
   }): AdminTokenPair {
     this.counter += 1;
     const accessToken = `stub-access-${this.counter}`;
@@ -61,6 +69,7 @@ export class StubAdminAuth implements AdminAuth {
       userId: identity.userId,
       email: identity.email,
       role: identity.role,
+      signedInAt: identity.signedInAt,
       refreshToken,
       expired: false,
       revoked: false,
@@ -69,19 +78,22 @@ export class StubAdminAuth implements AdminAuth {
       userId: identity.userId,
       email: identity.email,
       role: identity.role,
+      signedInAt: identity.signedInAt,
     });
     return {
       accessToken,
       refreshToken,
-      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      expiresAt: nowInSeconds() + 3600,
+      sessionEndsAt: identity.signedInAt + ADMIN_SESSION_SECONDS,
     };
   }
 
-  private issueTokens(session: AdminSession): AdminAuthResult {
+  private issueTokens(session: AdminSession, signedInAt: number): AdminAuthResult {
     const tokens = this.issueTokenPair({
       userId: session.userId,
       email: session.email,
       role: "admin",
+      signedInAt,
     });
     return {
       session: { ...session },
@@ -103,6 +115,7 @@ export class StubAdminAuth implements AdminAuth {
       userId: user.userId,
       email: user.email,
       role: "member",
+      signedInAt: nowInSeconds(),
     });
   }
 
@@ -138,12 +151,14 @@ export class StubAdminAuth implements AdminAuth {
       userId: user.userId,
       email: user.email,
       role: "admin",
-    });
+    }, nowInSeconds());
   }
 
   async verifyAccessToken(accessToken: string): Promise<AdminSession | null> {
     const record = this.accessTokens.get(accessToken);
-    if (!record || record.expired || record.revoked) return null;
+    if (!record || record.expired || record.revoked || isOver(record.signedInAt)) {
+      return null;
+    }
 
     const role = this.resolveCurrentRole(record.userId, record.role);
     if (role !== "admin") {
@@ -161,6 +176,7 @@ export class StubAdminAuth implements AdminAuth {
     const record = this.refreshTokens.get(refreshToken);
     if (!record) return null;
     this.refreshTokens.delete(refreshToken);
+    if (isOver(record.signedInAt)) return null;
 
     const role = this.resolveCurrentRole(record.userId, record.role);
     if (role !== "admin") {
@@ -171,13 +187,14 @@ export class StubAdminAuth implements AdminAuth {
       userId: record.userId,
       email: record.email,
       role: "admin",
-    });
+    }, record.signedInAt);
   }
 
   async signOut(accessToken?: string): Promise<void> {
     if (!accessToken) return;
     const record = this.accessTokens.get(accessToken);
-    if (record) {
+    // Like Supabase, it refuses to sign out with an access token that has run out.
+    if (record && !record.expired) {
       record.revoked = true;
       this.refreshTokens.delete(record.refreshToken);
     }

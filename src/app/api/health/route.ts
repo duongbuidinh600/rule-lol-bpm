@@ -23,7 +23,8 @@ export async function GET(request: Request) {
         headers: { "Cache-Control": "no-store" },
       },
     );
-  } catch {
+  } catch (error) {
+    console.error("Health check failed:", error);
     return NextResponse.json(
       { ok: false, timestamp },
       { status: 503, headers: { "Cache-Control": "no-store" } },

@@ -77,12 +77,14 @@ export function getAdminAuth(): AdminAuth {
     NEXT_PUBLIC_SUPABASE_URL: url,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
   });
-  const envKey = `${url}|${anonKey}`;
+  // A server secret, which every instance of the site has.
+  const sessionSecret = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const envKey = `${url}|${anonKey}|${sessionSecret}`;
 
   if (!defaultAdminAuth || defaultAdminAuthEnvKey !== envKey) {
     defaultAdminAuth =
       url && anonKey
-        ? new SupabaseAdminAuth({ url, anonKey })
+        ? new SupabaseAdminAuth({ url, anonKey, sessionSecret })
         : new StubAdminAuth();
     defaultAdminAuthEnvKey = envKey;
   }

@@ -265,7 +265,9 @@ export function hydrateRoster(
       accounts,
       roles: (row.roles ?? []) as MemberRole[],
       archived: Boolean(row.archived),
-      ...(hasEstimatedRank ? { estimatedRank: Number(row.estimated_rank) } : {}),
+      ...(hasEstimatedRank
+        ? { estimatedRank: Number(row.estimated_rank) }
+        : {}),
     };
   });
 
@@ -336,15 +338,10 @@ export function hydrateTeamFund(
   };
 }
 
-export function serializeMatchForDb(
-  match: Match,
-  seq: number,
-): {
-  matchRow: Omit<MatchRow, "created_at" | "updated_at">;
-  playerRows: MatchPlayerRow[];
-  standingRows: SessionStandingRow[];
-} {
-  const matchRow: Omit<MatchRow, "created_at" | "updated_at"> = {
+type MatchWriteRow = Omit<MatchRow, "created_at" | "updated_at">;
+
+function toMatchRow(match: Match, seq: number): MatchWriteRow {
+  return {
     id: match.id,
     seq,
     match_date: match.date,
@@ -361,52 +358,161 @@ export function serializeMatchForDb(
     bans: match.bans ?? null,
     objectives: match.objectives ?? null,
   };
+}
 
-  const playerRows: MatchPlayerRow[] = (match.players ?? []).map(
-    (player, slotOrder) => ({
-      match_id: match.id,
-      slot_order: slotOrder,
-      participant_ref: player.id,
-      player_id: player.playerId ?? null,
-      display_name: player.name,
-      team: player.team ?? null,
-      role: player.role ?? "",
-      champion: player.champion ?? "",
-      portrait: player.portrait ?? null,
-      kills: player.kills ?? null,
-      deaths: player.deaths ?? null,
-      assists: player.assists ?? null,
-      opponent_name: player.opponent ?? null,
-      grade: player.grade ?? "",
-      matchup: player.matchup ?? null,
-      delta: player.delta ?? null,
-      score_parts: player.scoreParts ?? null,
-      stats: player.stats ?? null,
-      utility: player.utility ?? null,
-      loadout: player.loadout ?? null,
-    }),
-  );
+function toPlayerRow(
+  matchId: string,
+  player: MatchPlayer,
+  slotOrder: number,
+): MatchPlayerRow {
+  return {
+    match_id: matchId,
+    slot_order: slotOrder,
+    participant_ref: player.id,
+    player_id: player.playerId ?? null,
+    display_name: player.name,
+    team: player.team ?? null,
+    role: player.role ?? "",
+    champion: player.champion ?? "",
+    portrait: player.portrait ?? null,
+    kills: player.kills ?? null,
+    deaths: player.deaths ?? null,
+    assists: player.assists ?? null,
+    opponent_name: player.opponent ?? null,
+    grade: player.grade ?? "",
+    matchup: player.matchup ?? null,
+    delta: player.delta ?? null,
+    score_parts: player.scoreParts ?? null,
+    stats: player.stats ?? null,
+    utility: player.utility ?? null,
+    loadout: player.loadout ?? null,
+  };
+}
 
-  const standingRows: SessionStandingRow[] = (match.standings ?? []).map(
-    (standing, idx) => ({
-      match_id: match.id,
-      position: idx,
-      rank: standing.rank ?? idx + 1,
-      participant_ref: standing.id,
-      player_id: standing.playerId ?? null,
-      display_name: standing.name,
-      rank_before: standing.rankBefore ?? null,
-      initial_score: standing.initial ?? null,
-      score_before: standing.scoreBefore ?? null,
-      score: standing.score ?? 0,
-      games: standing.games ?? null,
-      pending: Boolean(standing.pending),
-      rank_delta: standing.delta ?? null,
-      form: standing.form ?? [],
-    }),
-  );
+function toStandingRow(
+  matchId: string,
+  standing: SessionStanding,
+  idx: number,
+): SessionStandingRow {
+  return {
+    match_id: matchId,
+    position: idx,
+    rank: standing.rank ?? idx + 1,
+    participant_ref: standing.id,
+    player_id: standing.playerId ?? null,
+    display_name: standing.name,
+    rank_before: standing.rankBefore ?? null,
+    initial_score: standing.initial ?? null,
+    score_before: standing.scoreBefore ?? null,
+    score: standing.score ?? 0,
+    games: standing.games ?? null,
+    pending: Boolean(standing.pending),
+    rank_delta: standing.delta ?? null,
+    form: standing.form ?? [],
+  };
+}
 
-  return { matchRow, playerRows, standingRows };
+export function serializeMatchForDb(
+  match: Match,
+  seq: number,
+): {
+  matchRow: MatchWriteRow;
+  playerRows: MatchPlayerRow[];
+  standingRows: SessionStandingRow[];
+} {
+  return {
+    matchRow: toMatchRow(match, seq),
+    playerRows: (match.players ?? []).map((player, slotOrder) =>
+      toPlayerRow(match.id, player, slotOrder),
+    ),
+    standingRows: (match.standings ?? []).map((standing, idx) =>
+      toStandingRow(match.id, standing, idx),
+    ),
+  };
+}
+
+function groupByMatch<T extends { match_id: string }>(
+  rows: T[],
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const group = groups.get(row.match_id);
+    if (group) group.push(row);
+    else groups.set(row.match_id, [row]);
+  }
+  return groups;
+}
+
+function hydratePlayer(p: MatchPlayerRow): MatchPlayer {
+  return {
+    id: p.participant_ref,
+    ...(p.player_id ? { playerId: p.player_id } : {}),
+    name: p.display_name,
+    team:
+      p.team === "blue" || p.team === "red" ? (p.team as TeamSide) : undefined,
+    role: p.role,
+    champion: p.champion,
+    ...(p.portrait ? { portrait: p.portrait } : {}),
+    kills: p.kills,
+    deaths: p.deaths,
+    assists: p.assists,
+    opponent: p.opponent_name,
+    grade: p.grade,
+    matchup: p.matchup,
+    delta: p.delta,
+    ...(p.score_parts != null ? { scoreParts: p.score_parts } : {}),
+    ...(p.stats != null ? { stats: p.stats } : {}),
+    ...(p.utility != null ? { utility: p.utility } : {}),
+    ...(p.loadout != null ? { loadout: p.loadout } : {}),
+  };
+}
+
+export function hydrateStanding(s: SessionStandingRow): SessionStanding {
+  return {
+    id: s.participant_ref,
+    ...(s.player_id ? { playerId: s.player_id } : {}),
+    name: s.display_name,
+    rank: s.rank,
+    rankBefore: s.rank_before,
+    initial: s.initial_score,
+    scoreBefore: s.score_before,
+    score: s.score,
+    games: s.games,
+    pending: Boolean(s.pending),
+    delta: s.rank_delta,
+    form: s.form ?? [],
+  };
+}
+
+function hydrateMatch(
+  row: MatchRow,
+  players: MatchPlayer[],
+  standings: SessionStanding[],
+): Match {
+  return {
+    id: row.id,
+    seq: row.seq,
+    date: row.match_date,
+    result: row.result,
+    winner:
+      row.winner === "blue" || row.winner === "red"
+        ? (row.winner as TeamSide)
+        : undefined,
+    duration: row.duration_sec,
+    version: row.game_version,
+    scoringRule: row.scoring_rule,
+    sessionStandings: Boolean(row.session_standings),
+    ...(row.bans != null ? { bans: row.bans } : {}),
+    ...(row.objectives != null ? { objectives: row.objectives } : {}),
+    kills: {
+      blue: row.kills_blue,
+      red: row.kills_red,
+    },
+    ...(row.mvp_ref != null ? { mvp: row.mvp_ref } : {}),
+    ...(row.ace_ref != null ? { ace: row.ace_ref } : {}),
+    players,
+    standings,
+  };
 }
 
 export function hydrateMatches(
@@ -414,91 +520,21 @@ export function hydrateMatches(
   playerRows: MatchPlayerRow[],
   standingRows: SessionStandingRow[],
 ): Match[] {
-  const playersByMatch = new Map<string, MatchPlayerRow[]>();
-  for (const row of playerRows) {
-    const list = playersByMatch.get(row.match_id) ?? [];
-    list.push(row);
-    playersByMatch.set(row.match_id, list);
-  }
-
-  const standingsByMatch = new Map<string, SessionStandingRow[]>();
-  for (const row of standingRows) {
-    const list = standingsByMatch.get(row.match_id) ?? [];
-    list.push(row);
-    standingsByMatch.set(row.match_id, list);
-  }
-
-  const orderedMatches = [...matchRows].sort((a, b) => a.seq - b.seq);
-
-  return orderedMatches.map((row) => {
-    const players: MatchPlayer[] = (playersByMatch.get(row.id) ?? [])
-      .sort((a, b) => a.slot_order - b.slot_order)
-      .map((p) => ({
-        id: p.participant_ref,
-        ...(p.player_id ? { playerId: p.player_id } : {}),
-        name: p.display_name,
-        team:
-          p.team === "blue" || p.team === "red"
-            ? (p.team as TeamSide)
-            : undefined,
-        role: p.role,
-        champion: p.champion,
-        ...(p.portrait ? { portrait: p.portrait } : {}),
-        kills: p.kills,
-        deaths: p.deaths,
-        assists: p.assists,
-        opponent: p.opponent_name,
-        grade: p.grade,
-        matchup: p.matchup,
-        delta: p.delta,
-        ...(p.score_parts != null ? { scoreParts: p.score_parts } : {}),
-        ...(p.stats != null ? { stats: p.stats } : {}),
-        ...(p.utility != null ? { utility: p.utility } : {}),
-        ...(p.loadout != null ? { loadout: p.loadout } : {}),
-      }));
-
-    const standings: SessionStanding[] = (standingsByMatch.get(row.id) ?? [])
-      .sort((a, b) => a.position - b.position)
-      .map((s) => ({
-        id: s.participant_ref,
-        ...(s.player_id ? { playerId: s.player_id } : {}),
-        name: s.display_name,
-        rank: s.rank,
-        rankBefore: s.rank_before,
-        initial: s.initial_score,
-        scoreBefore: s.score_before,
-        score: s.score,
-        games: s.games,
-        pending: Boolean(s.pending),
-        delta: s.rank_delta,
-        form: s.form ?? [],
-      }));
-
-    return {
-      id: row.id,
-      seq: row.seq,
-      date: row.match_date,
-      result: row.result,
-      winner:
-        row.winner === "blue" || row.winner === "red"
-          ? (row.winner as TeamSide)
-          : undefined,
-      duration: row.duration_sec,
-      version: row.game_version,
-      scoringRule: row.scoring_rule,
-      sessionStandings: Boolean(row.session_standings),
-      ...(row.bans != null ? { bans: row.bans } : {}),
-      ...(row.objectives != null ? { objectives: row.objectives } : {}),
-      kills: {
-        blue: row.kills_blue,
-        red: row.kills_red,
-      },
-      ...(row.mvp_ref != null ? { mvp: row.mvp_ref } : {}),
-      ...(row.ace_ref != null ? { ace: row.ace_ref } : {}),
-      players,
-      standings,
-    };
-  });
+  const playersByMatch = groupByMatch(playerRows);
+  const standingsByMatch = groupByMatch(standingRows);
+  return [...matchRows]
+    .sort((a, b) => a.seq - b.seq)
+    .map((row) =>
+      hydrateMatch(
+        row,
+        [...(playersByMatch.get(row.id) ?? [])]
+          .sort((a, b) => a.slot_order - b.slot_order)
+          .map(hydratePlayer),
+        [...(standingsByMatch.get(row.id) ?? [])]
+          .sort((a, b) => a.position - b.position)
+          .map(hydrateStanding),
+      ),
+    );
 }
 
 export function serializeSessionReviewForDb(

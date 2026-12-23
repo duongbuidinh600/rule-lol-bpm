@@ -1,7 +1,7 @@
+import { OFFLINE_MESSAGE } from "@/lib/client-messages";
 import type { DailyLineup } from "@/lib/domain/types";
 
 const ENDPOINT = "/api/team-lineups";
-const OFFLINE_MESSAGE = "Không thể kết nối máy chủ. Vui lòng thử lại.";
 
 /** Today's Daily Lineup as the server reports it, never taken from a cache. */
 export interface TodayLineup {

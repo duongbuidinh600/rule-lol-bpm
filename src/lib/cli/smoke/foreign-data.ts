@@ -1,3 +1,4 @@
+import { cleanTag } from "@/lib/domain/validators";
 import { isDeepStrictEqual } from "node:util";
 import type { Member, Roster } from "@/lib/domain/types";
 import type { ExpectedState } from "./expected-state";
@@ -16,7 +17,6 @@ const asStored = (value: unknown): unknown =>
 export const sameData = (a: unknown, b: unknown): boolean =>
   isDeepStrictEqual(asStored(a), asStored(b));
 
-const cleanTag = (tag: string) => tag.trim().replace(/^#/, "").trim();
 const cleanRiotId = (riotId: string) => riotId.trim().normalize("NFC");
 
 /** `partial` allows Riot IDs that an interrupted seed has not written yet. */

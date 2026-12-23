@@ -130,7 +130,9 @@ CREATE OR REPLACE FUNCTION public.update_player_profile(
   p_player_id TEXT,
   p_expected_revision INTEGER,
   p_tag TEXT,
+  p_tag_key TEXT,
   p_accounts TEXT[],
+  p_account_keys TEXT[],
   p_update_estimated_rank BOOLEAN DEFAULT false,
   p_estimated_rank BIGINT DEFAULT NULL,
   p_admin_user_id UUID DEFAULT NULL
@@ -145,14 +147,9 @@ DECLARE
   v_current_revision INTEGER;
   v_next_revision INTEGER;
   v_archived BOOLEAN;
-  v_tag TEXT;
-  v_tag_key TEXT;
-  v_accounts TEXT[] := ARRAY[]::TEXT[];
-  v_account_keys TEXT[] := ARRAY[]::TEXT[];
+  v_accounts TEXT[] := COALESCE(p_accounts, ARRAY[]::TEXT[]);
+  v_account_keys TEXT[] := COALESCE(p_account_keys, ARRAY[]::TEXT[]);
   v_idx INTEGER;
-  v_acc TEXT;
-  v_acc_key TEXT;
-  v_hash_pos INTEGER;
   v_conflict_name TEXT;
   v_conflict_account TEXT;
 BEGIN
@@ -191,68 +188,16 @@ BEGIN
       USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
   END IF;
 
-  IF p_update_estimated_rank
-     AND p_estimated_rank IS NOT NULL
-     AND (p_estimated_rank < 1 OR p_estimated_rank > 9007199254740991)
-  THEN
-    RAISE EXCEPTION 'VALIDATION: Hạng dự kiến phải là số nguyên dương.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
-  v_tag := normalize(
-    btrim(regexp_replace(btrim(COALESCE(p_tag, '')), '^#', '')),
-    NFC
-  );
-  IF char_length(v_tag) > 32 OR v_tag ~ '[[:cntrl:]]' THEN
-    RAISE EXCEPTION 'VALIDATION: Tag dùng tối đa 32 ký tự hiển thị.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-  v_tag_key := CASE WHEN v_tag = '' THEN NULL ELSE lower(v_tag) END;
-
-  IF p_accounts IS NOT NULL THEN
-    IF COALESCE(array_length(p_accounts, 1), 0) > 30 THEN
-      RAISE EXCEPTION 'VALIDATION: Mỗi hồ sơ dùng tối đa 30 Riot ID.'
-        USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-    END IF;
-
-    FOR v_idx IN 1..COALESCE(array_length(p_accounts, 1), 0) LOOP
-      v_acc := normalize(btrim(COALESCE(p_accounts[v_idx], '')), NFC);
-      v_hash_pos := strpos(v_acc, '#');
-      IF v_hash_pos <= 1
-         OR v_hash_pos = char_length(v_acc)
-         OR btrim(left(v_acc, v_hash_pos - 1)) = ''
-         OR btrim(substr(v_acc, v_hash_pos + 1)) = ''
-         OR strpos(substr(v_acc, v_hash_pos + 1), '#') > 0
-         OR char_length(v_acc) > 80
-      THEN
-        RAISE EXCEPTION 'VALIDATION: Nhập Riot ID theo dạng Tên#TAG.'
-          USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-      END IF;
-
-      IF v_acc ~ '[[:cntrl:]]' THEN
-        RAISE EXCEPTION 'VALIDATION: Riot ID chứa ký tự không hợp lệ.'
-          USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-      END IF;
-
-      v_acc_key := lower(v_acc);
-      IF v_acc_key = ANY(v_account_keys) THEN
-        RAISE EXCEPTION 'VALIDATION: Danh sách đang có Riot ID bị lặp.'
-          USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-      END IF;
-
-      v_accounts := array_append(v_accounts, v_acc);
-      v_account_keys := array_append(v_account_keys, v_acc_key);
-    END LOOP;
-  END IF;
-
-  -- Enforce active NFC tag uniqueness naming the conflicting Member.
-  IF v_tag_key IS NOT NULL THEN
+  -- What the values may look like is checked before the call (src/lib/domain/validators.ts),
+  -- which also makes the keys, so that they match the ones the seed writes.
+  -- Enforce active tag uniqueness naming the conflicting Member.
+  IF p_tag_key IS NOT NULL THEN
     SELECT p.name
       INTO v_conflict_name
     FROM public.players p
     WHERE p.id <> p_player_id
       AND NOT p.archived
-      AND p.tag_key = v_tag_key
+      AND p.tag_key = p_tag_key
     LIMIT 1;
 
     IF FOUND THEN
@@ -287,6 +232,13 @@ BEGIN
   ON CONFLICT (riot_id_key) DO UPDATE
     SET riot_id = EXCLUDED.riot_id;
 
+  -- A Riot ID that an archived Member holds moves over: riot_id_key is UNIQUE.
+  DELETE FROM public.player_accounts pa
+  USING public.players p
+  WHERE p.id = pa.player_id
+    AND p.archived
+    AND pa.riot_id_key = ANY(v_account_keys);
+
   -- Remove newly assigned Riot IDs from unassigned_accounts.
   IF COALESCE(array_length(v_account_keys, 1), 0) > 0 THEN
     DELETE FROM public.unassigned_accounts ua
@@ -307,8 +259,8 @@ BEGIN
   -- Update player profile; preserve estimated_rank when p_update_estimated_rank is false.
   UPDATE public.players p
   SET
-    tag = v_tag,
-    tag_key = v_tag_key,
+    tag = COALESCE(p_tag, ''),
+    tag_key = p_tag_key,
     estimated_rank = CASE
       WHEN p_update_estimated_rank THEN p_estimated_rank
       ELSE p.estimated_rank
@@ -355,40 +307,6 @@ DECLARE
   v_all_ids TEXT[];
   v_active_count INTEGER;
 BEGIN
-  IF p_match_date IS NULL OR p_expected_revision IS NULL OR p_expected_revision < 0 THEN
-    RAISE EXCEPTION 'VALIDATION: Ngày thi đấu đã đổi. Hãy tải lại trang để chốt đội hình hôm nay.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
-  IF p_mode = 'custom' THEN
-    IF p_blue_slots IS NOT NULL THEN
-      RAISE EXCEPTION 'VALIDATION: Suất chia đội không hợp lệ.'
-        USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-    END IF;
-  ELSIF p_mode = 'slots' THEN
-    IF p_blue_slots IS NULL OR NOT (
-      p_blue_slots IN (
-        ARRAY[1, 3, 5, 8, 10]::SMALLINT[],
-        ARRAY[1, 4, 6, 7, 10]::SMALLINT[]
-      )
-    ) THEN
-      RAISE EXCEPTION 'VALIDATION: Suất chia đội không hợp lệ.'
-        USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-    END IF;
-  ELSE
-    RAISE EXCEPTION 'VALIDATION: Suất chia đội không hợp lệ.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
-  IF p_blue_member_ids IS NULL
-     OR p_red_member_ids IS NULL
-     OR array_length(p_blue_member_ids, 1) IS DISTINCT FROM 5
-     OR array_length(p_red_member_ids, 1) IS DISTINCT FROM 5
-  THEN
-    RAISE EXCEPTION 'VALIDATION: Mỗi đội cần đúng 5 người.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
   v_all_ids := p_blue_member_ids || p_red_member_ids;
 
   SELECT COUNT(DISTINCT p.id)
@@ -493,36 +411,12 @@ SET search_path = public
 AS $$
 #variable_conflict use_column
 DECLARE
-  v_reason TEXT;
-  v_min_amount BIGINT;
   v_current_revision INTEGER;
   v_current_balance BIGINT;
   v_before BIGINT;
   v_balance_after BIGINT;
   v_delta BIGINT;
 BEGIN
-  v_reason := btrim(COALESCE(p_reason, ''));
-  IF char_length(v_reason) < 1 OR char_length(v_reason) > 200 THEN
-    RAISE EXCEPTION 'VALIDATION: Nhập lý do từ 1 đến 200 ký tự.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
-  IF p_kind IS NULL OR p_kind NOT IN ('income', 'expense', 'balance') THEN
-    RAISE EXCEPTION 'VALIDATION: Khoản thu chi không hợp lệ.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
-  v_min_amount := CASE WHEN p_kind = 'balance' THEN 0 ELSE 1 END;
-  IF p_amount IS NULL
-     OR p_amount < v_min_amount
-     OR p_amount > 9007199254740991
-     OR p_expected_revision IS NULL
-     OR p_expected_revision < 0
-  THEN
-    RAISE EXCEPTION 'VALIDATION: Khoản thu chi không hợp lệ.'
-      USING ERRCODE = 'P0001', DETAIL = 'VALIDATION';
-  END IF;
-
   -- Serialize all append-only Team Fund writes.
   PERFORM pg_advisory_xact_lock(hashtextextended('public.fund_entries', 0));
 
@@ -537,7 +431,7 @@ BEGIN
     v_current_balance := NULL;
   END IF;
 
-  IF p_expected_revision <> v_current_revision THEN
+  IF p_expected_revision IS DISTINCT FROM v_current_revision THEN
     RAISE EXCEPTION 'CONFLICT: Quỹ vừa thay đổi. Hãy kiểm tra số dư rồi nhập lại.'
       USING ERRCODE = 'P0001', DETAIL = 'CONFLICT';
   END IF;
@@ -576,7 +470,7 @@ BEGIN
     p_amount,
     v_delta,
     v_balance_after,
-    v_reason,
+    p_reason,
     p_admin_user_id
   )
   RETURNING
@@ -592,8 +486,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.update_player_profile(TEXT, INTEGER, TEXT, TEXT[], BOOLEAN, BIGINT, UUID) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.update_player_profile(TEXT, INTEGER, TEXT, TEXT[], BOOLEAN, BIGINT, UUID) TO service_role;
+REVOKE ALL ON FUNCTION public.update_player_profile(TEXT, INTEGER, TEXT, TEXT, TEXT[], TEXT[], BOOLEAN, BIGINT, UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.update_player_profile(TEXT, INTEGER, TEXT, TEXT, TEXT[], TEXT[], BOOLEAN, BIGINT, UUID) TO service_role;
 
 REVOKE ALL ON FUNCTION public.upsert_daily_lineup(DATE, INTEGER, TEXT[], TEXT[], TEXT, SMALLINT[], UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.upsert_daily_lineup(DATE, INTEGER, TEXT[], TEXT[], TEXT, SMALLINT[], UUID) TO service_role;

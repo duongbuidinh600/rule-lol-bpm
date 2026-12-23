@@ -6,7 +6,12 @@ import {
 } from "@/lib/auth/session";
 import { noStoreJson, validateMutationRequest } from "@/lib/http/guards";
 import type { AdminSession } from "@/lib/ports/admin-auth";
-import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
+import {
+  AuthUnavailableError,
+  StoreConflictError,
+  StoreValidationError,
+  TooManyAttemptsError,
+} from "@/lib/ports/errors";
 
 const UNEXPECTED_FAILURE_MESSAGE =
   "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.";
@@ -26,7 +31,11 @@ export function storeErrorResponse(error: unknown): NextResponse {
       { status: error.status },
     );
   }
-  if (error instanceof StoreValidationError) {
+  if (
+    error instanceof StoreValidationError ||
+    error instanceof AuthUnavailableError ||
+    error instanceof TooManyAttemptsError
+  ) {
     return noStoreJson({ error: error.message }, { status: error.status });
   }
   console.error("Unexpected Store or session failure:", error);

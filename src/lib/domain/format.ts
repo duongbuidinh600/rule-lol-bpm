@@ -7,7 +7,7 @@ const pointsFormatter = new Intl.NumberFormat("vi-VN", {
 });
 const countFormatter = new Intl.NumberFormat("vi-VN");
 
-function isNumber(value: unknown): value is number {
+export function isNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
@@ -36,4 +36,13 @@ export function splitRiotId(name: string): { main: string; tag: string } {
   const hashIndex = name.indexOf("#");
   if (hashIndex < 0) return { main: name, tag: "" };
   return { main: name.slice(0, hashIndex), tag: name.slice(hashIndex) };
+}
+
+const vndFormatter = new Intl.NumberFormat("vi-VN");
+
+export function formatVnd(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return "Chưa cập nhật";
+  }
+  return `${vndFormatter.format(value)} ₫`;
 }

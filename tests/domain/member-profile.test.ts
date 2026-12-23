@@ -31,6 +31,7 @@ describe("Member Profile aggregator (internal BPM LoL performance dossier)", () 
 
     const profile = buildMemberProfile(duong, {
       matches: history,
+      roster: roster.members,
       standings,
       reviews,
       recentMatches: 2,
@@ -70,6 +71,7 @@ describe("Member Profile aggregator (internal BPM LoL performance dossier)", () 
 
     const [minhProfile, chucProfile] = buildMemberProfiles([minh, chuc], {
       matches: history,
+      roster: roster.members,
       standings,
       reviews,
     });
@@ -98,9 +100,37 @@ describe("Member Profile aggregator (internal BPM LoL performance dossier)", () 
 
     const profile = buildMemberProfile(duong, {
       matches: tampered,
+      roster: roster.members,
       standings,
       reviews,
     });
     expect(profile.latestSessionReview?.date).toBe("2026-12-15");
+  });
+
+  it("counts a Match for one Member only after its Riot ID moved to another", () => {
+    // What the site holds between the edit and the next import: the stored playerId is
+    // still the old owner's, while the Riot ID is already linked to the new one.
+    const [duong, chuc] = ["Dương", "Chức"].map(
+      (name) => roster.members.find((m) => m.name === name)!,
+    );
+    const matches = history.map((match) => ({
+      ...match,
+      players: match.players.map((player) =>
+        player.id === duong.accounts[0] ? { ...player, playerId: duong.id } : player,
+      ),
+    }));
+    const members = roster.members.map((m) =>
+      m === duong
+        ? { ...m, accounts: [] }
+        : m === chuc
+          ? { ...m, accounts: duong.accounts }
+          : m,
+    );
+    const asked = members.filter((m) => m.id === duong.id || m.id === chuc.id);
+
+    const profiles = buildMemberProfiles(asked, { matches, roster: members });
+    const games = Object.fromEntries(profiles.map((p) => [p.name, p.games]));
+
+    expect(games).toEqual({ Dương: 6, Chức: 0 });
   });
 });

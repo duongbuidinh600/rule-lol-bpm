@@ -1,6 +1,6 @@
 import type { FundEntry } from "@/lib/domain/types";
 import { formatVietnamDateTime } from "@/lib/domain/time";
-import { formatVnd } from "@/lib/domain/validators";
+import { formatVnd } from "@/lib/domain/format";
 
 export interface FundEntryView {
   label: "Thu" | "Chi" | "Mốc";

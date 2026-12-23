@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { sessionProof } from "@/lib/adapters/session-stamp";
 import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
 import {
   ADMIN_ACCESS_COOKIE,
@@ -333,6 +334,8 @@ describe("requireAdmin guard and cookie lifecycle", () => {
 });
 
 describe("SupabaseAdminAuth adapter (app_metadata.role enforcement & runtime wiring)", () => {
+  const SECRET = "test-secret";
+
   function makeGoTrueUser(options: {
     id: string;
     email: string;
@@ -484,6 +487,7 @@ describe("SupabaseAdminAuth adapter (app_metadata.role enforcement & runtime wir
       url: "https://example.supabase.co",
       anonKey: "anon-key-test",
       fetch: fakeFetch,
+      sessionSecret: SECRET,
     });
 
     // Valid admin login
@@ -495,6 +499,9 @@ describe("SupabaseAdminAuth adapter (app_metadata.role enforcement & runtime wir
     });
     expect(signedIn.tokens.accessToken).toBe("jwt-admin-1");
     expect(signedIn.tokens.refreshToken).toBe("ref-admin-1");
+    const proofFor = (access: string, refresh: string) =>
+      sessionProof(SECRET, Math.floor(Date.now() / 1000), { access, refresh });
+    const proof = signedIn.tokens.sessionProof;
 
     // Wrong password -> 401
     await expect(adapter.signIn("admin@bpm.lol", "wrong")).rejects.toMatchObject({
@@ -515,26 +522,26 @@ describe("SupabaseAdminAuth adapter (app_metadata.role enforcement & runtime wir
     expect(logoutTokens).toContain("Bearer jwt-member-1");
 
     // verifyAccessToken checks app_metadata.role strictly
-    expect(await adapter.verifyAccessToken("jwt-admin-1")).toEqual({
+    expect(await adapter.verifyAccessToken("jwt-admin-1", proof)).toEqual({
       userId: "supa-admin-1",
       email: "admin@bpm.lol",
       role: "admin",
     });
-    await expect(adapter.verifyAccessToken("jwt-member-1")).rejects.toMatchObject({
+    await expect(adapter.verifyAccessToken("jwt-member-1", proofFor("jwt-member-1", "r"))).rejects.toMatchObject({
       status: 403,
       message: "Tài khoản này không có quyền quản trị.",
     });
-    expect(await adapter.verifyAccessToken("expired-jwt")).toBeNull();
+    expect(await adapter.verifyAccessToken("expired-jwt", proofFor("expired-jwt", "r"))).toBeNull();
 
     // refreshSession checks app_metadata.role strictly
-    const refreshed = await adapter.refreshSession("ref-admin-1");
+    const refreshed = await adapter.refreshSession("ref-admin-1", proof);
     expect(refreshed?.session.userId).toBe("supa-admin-1");
     expect(refreshed?.tokens.accessToken).toBe("jwt-admin-2");
-    await expect(adapter.refreshSession("ref-member-1")).rejects.toMatchObject({
+    await expect(adapter.refreshSession("ref-member-1", proofFor("a", "ref-member-1"))).rejects.toMatchObject({
       status: 403,
       message: "Tài khoản này không có quyền quản trị.",
     });
-    expect(await adapter.refreshSession("bad-refresh")).toBeNull();
+    expect(await adapter.refreshSession("bad-refresh", proofFor("a", "bad-refresh"))).toBeNull();
 
     // signOut revokes cleanly and ignores expired tokens without throwing
     await expect(adapter.signOut("jwt-admin-2")).resolves.toBeUndefined();

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { BookOpen, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LEDGER_DOWNLOAD, RULES_DOWNLOAD } from "@/lib/downloads";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +19,10 @@ export function RulesDialog() {
       <DialogTrigger asChild>
         <Button variant="secondary" size="sm" className="gap-1.5">
           <BookOpen className="size-4 text-esports-violet" />
-          <span>Luật tính điểm</span>
+          {/* The full label does not fit beside the logo on a 320px screen. */}
+          <span>
+            Luật<span className="max-[359px]:sr-only"> tính điểm</span>
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
@@ -68,18 +72,15 @@ export function RulesDialog() {
         </ol>
         <div className="mt-2 flex flex-wrap gap-2.5 border-t border-esports-border pt-4">
           <Button asChild>
-            <a href="/api/downloads/rules" download="luat-cham-diem-lol.md">
+            <a href={RULES_DOWNLOAD.href} download={RULES_DOWNLOAD.fileName}>
               <Download className="size-4" />
-              Tải luật chấm điểm
+              {RULES_DOWNLOAD.label}
             </a>
           </Button>
           <Button variant="secondary" asChild>
-            <a
-              href="/api/downloads/ledger"
-              download="lich-su-bang-xep-hang-lol.md"
-            >
+            <a href={LEDGER_DOWNLOAD.href} download={LEDGER_DOWNLOAD.fileName}>
               <Download className="size-4" />
-              Tải sổ trận Markdown
+              {LEDGER_DOWNLOAD.label}
             </a>
           </Button>
         </div>

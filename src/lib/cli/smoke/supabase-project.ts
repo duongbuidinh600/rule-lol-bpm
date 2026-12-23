@@ -1,5 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
-import { mapPostgrestError, type PostgrestLikeError } from "@/lib/adapters/supabase-mappers";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  mapPostgrestError,
+  type PostgrestLikeError,
+} from "@/lib/adapters/supabase-mappers";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
@@ -13,7 +16,10 @@ const NO_DATE = "1900-01-01";
  * The public key's attempts must change nothing, even where they are wrongly allowed:
  * the update and the delete match no row, and the insert breaks a NOT NULL column.
  */
-const ATTEMPT_ON: Record<TableName, { column: string; matchesNothing: string | number }> = {
+const ATTEMPT_ON: Record<
+  TableName,
+  { column: string; matchesNothing: string | number }
+> = {
   roster_meta: { column: "id", matchesNothing: -1 },
   players: { column: "id", matchesNothing: NOBODY },
   player_accounts: { column: "player_id", matchesNothing: NOBODY },
@@ -32,7 +38,9 @@ const CALL_OF: Record<FunctionName, Record<string, unknown>> = {
     p_player_id: NOBODY,
     p_expected_revision: -1,
     p_tag: "",
+    p_tag_key: null,
     p_accounts: [],
+    p_account_keys: [],
   },
   upsert_daily_lineup: {
     p_match_date: null,
@@ -66,29 +74,23 @@ function assertDone({ error }: { error: PostgrestLikeError | null }): void {
   if (error) throw mapPostgrestError(error);
 }
 
-export function createSupabaseSmokeProject(
-  options: SupabaseSmokeOptions,
-): SmokeProject {
-  const url = options.url.replace(/\/+$/, "");
-  const service = createSupabaseServiceClient(url, options.serviceRoleKey);
-  const anon = createClient(url, options.anonKey, {
+/** What the public key and the Auth endpoint answer, as a visitor sees it. */
+function publicAccess(
+  url: string,
+  anonKey: string,
+): Pick<SmokeProject, "anonAccess" | "anonCall" | "authSettings"> {
+  const anon = createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-
   return {
-    store: new SupabaseStore(service),
-
-    async tableError(table) {
-      return (await service.from(table).select("*").limit(0)).error;
-    },
-
     async anonAccess(table, action) {
       const { column, matchesNothing } = ATTEMPT_ON[table];
       const from = anon.from(table);
       const attempt = {
         read: () => from.select("*").limit(1),
         insert: () => from.insert({ [column]: null }),
-        update: () => from.update({ [column]: matchesNothing }).eq(column, matchesNothing),
+        update: () =>
+          from.update({ [column]: matchesNothing }).eq(column, matchesNothing),
         delete: () => from.delete().eq(column, matchesNothing),
       }[action];
       return (await attempt()).error;
@@ -100,7 +102,7 @@ export function createSupabaseSmokeProject(
 
     async authSettings() {
       const response = await fetch(`${url}/auth/v1/settings`, {
-        headers: { apikey: options.anonKey },
+        headers: { apikey: anonKey },
         signal: AbortSignal.timeout(15_000),
       });
       if (!response.ok) {
@@ -108,7 +110,20 @@ export function createSupabaseSmokeProject(
       }
       return (await response.json()) as { disable_signup?: unknown };
     },
+  };
+}
 
+/** Reads and removes, with the service-role key, what the checks wrote. */
+function testData(
+  service: SupabaseClient,
+): Pick<
+  SmokeProject,
+  | "listLineupDates"
+  | "deleteFundEntries"
+  | "deleteDailyLineup"
+  | "reopenRosterSeed"
+> {
+  return {
     async listLineupDates() {
       const { data, error } = await service
         .from("daily_lineups")
@@ -119,15 +134,39 @@ export function createSupabaseSmokeProject(
     },
 
     async deleteFundEntries(reason) {
-      assertDone(await service.from("fund_entries").delete().eq("reason", reason));
+      assertDone(
+        await service.from("fund_entries").delete().eq("reason", reason),
+      );
     },
 
     async deleteDailyLineup(date) {
-      assertDone(await service.from("daily_lineups").delete().eq("match_date", date));
+      assertDone(
+        await service.from("daily_lineups").delete().eq("match_date", date),
+      );
     },
 
     async reopenRosterSeed() {
-      assertDone(await service.from("roster_meta").update({ revision: 0 }).eq("id", 1));
+      assertDone(
+        await service.from("roster_meta").update({ revision: 0 }).eq("id", 1),
+      );
     },
+  };
+}
+
+export function createSupabaseSmokeProject(
+  options: SupabaseSmokeOptions,
+): SmokeProject {
+  const url = options.url.replace(/\/+$/, "");
+  const service = createSupabaseServiceClient(url, options.serviceRoleKey);
+
+  return {
+    store: new SupabaseStore(service),
+
+    async tableError(table) {
+      return (await service.from(table).select("*").limit(0)).error;
+    },
+
+    ...publicAccess(url, options.anonKey),
+    ...testData(service),
   };
 }

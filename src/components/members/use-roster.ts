@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/client-messages";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -55,7 +56,7 @@ export function useRoster(initialRoster: Roster) {
       router.refresh();
     }
     if (!result.ok && result.status === 401) {
-      toast.error("Phiên quản trị đã hết hạn. Hãy đăng nhập lại.");
+      toast.error(SESSION_EXPIRED_MESSAGE);
       await refresh();
       openLoginDialog();
     }

@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { formatVnd } from "@/lib/domain/validators";
+import { formatVnd } from "@/lib/domain/format";
 import { FundEntryList } from "./fund-entry-list";
 import { FundRecorder } from "./fund-recorder";
 import { useTeamFund } from "./use-team-fund";

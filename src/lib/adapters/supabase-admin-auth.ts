@@ -1,19 +1,25 @@
-import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import type {
-  AdminAuth,
-  AdminAuthResult,
-  AdminSession,
+import { createClient, type Session, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { randomBytes } from "node:crypto";
+import {
+  ADMIN_SESSION_SECONDS,
+  type AdminAuth,
+  type AdminAuthResult,
+  type AdminSession,
+  FORBIDDEN_ROLE_MESSAGE,
 } from "@/lib/ports/admin-auth";
-import { AuthError } from "@/lib/ports/errors";
+import { AuthError, AuthUnavailableError } from "@/lib/ports/errors";
+import { readSignInTime, sessionProof, type TokenKind } from "./session-stamp";
+import { answerOnce } from "./supabase-auth-fetch";
 
 export interface SupabaseAdminAuthOptions {
   url: string;
   anonKey: string;
   fetch?: typeof globalThis.fetch;
+  /** Signs the sign-in time in the cookies. All instances of the site need the same. */
+  sessionSecret?: string;
 }
 
 const INVALID_CREDENTIALS_MESSAGE = "Email hoặc mật khẩu quản trị không đúng.";
-const FORBIDDEN_ROLE_MESSAGE = "Tài khoản này không có quyền quản trị.";
 
 function hasAdminAppMetadataRole(user: User | null | undefined): boolean {
   const appMetadata = user?.app_metadata;
@@ -21,15 +27,38 @@ function hasAdminAppMetadataRole(user: User | null | undefined): boolean {
   return (appMetadata as Record<string, unknown>).role === "admin";
 }
 
+/**
+ * Supabase answers 4xx when it refuses a credential (403 for an access token that has
+ * run out). No status (an unreadable answer), 429 and 5xx mean that it did not check it.
+ */
+function assertAnswered(error: { status?: number } | null): void {
+  if (!error) return;
+  const { status } = error;
+  if (!status || status === 429 || status >= 500) throw new AuthUnavailableError();
+}
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
+const isOver = (signedInAt: number): boolean =>
+  nowInSeconds() >= signedInAt + ADMIN_SESSION_SECONDS;
+
+const toAdminSession = (user: User): AdminSession => ({
+  userId: user.id,
+  email: user.email ?? "",
+  role: "admin",
+});
+
 export class SupabaseAdminAuth implements AdminAuth {
   private readonly url: string;
   private readonly anonKey: string;
-  private readonly customFetch?: typeof globalThis.fetch;
+  private readonly fetch: typeof globalThis.fetch;
+  private readonly secret: string;
 
   constructor(options: SupabaseAdminAuthOptions) {
     this.url = options.url;
     this.anonKey = options.anonKey;
-    this.customFetch = options.fetch;
+    this.secret = options.sessionSecret || randomBytes(32).toString("hex");
+    this.fetch = answerOnce(options.fetch ?? ((input, init) => fetch(input, init)));
   }
 
   private createStatelessClient(): SupabaseClient {
@@ -39,7 +68,7 @@ export class SupabaseAdminAuth implements AdminAuth {
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
-      ...(this.customFetch ? { global: { fetch: this.customFetch } } : {}),
+      global: { fetch: this.fetch },
     });
   }
 
@@ -55,92 +84,101 @@ export class SupabaseAdminAuth implements AdminAuth {
     }
   }
 
+  private async refuseWithoutAdminRole(
+    client: SupabaseClient,
+    user: User,
+    accessToken: string,
+  ): Promise<void> {
+    if (hasAdminAppMetadataRole(user)) return;
+    await this.revokeTokenBestEffort(client, accessToken);
+    throw new AuthError(403, FORBIDDEN_ROLE_MESSAGE);
+  }
+
+  private toResult(
+    session: AdminSession,
+    tokens: Session,
+    signedInAt: number,
+  ): AdminAuthResult {
+    const { access_token: access, refresh_token: refresh } = tokens;
+    return {
+      session,
+      tokens: {
+        accessToken: access,
+        refreshToken: refresh,
+        expiresAt: tokens.expires_at,
+        sessionEndsAt: signedInAt + ADMIN_SESSION_SECONDS,
+        sessionProof: sessionProof(this.secret, signedInAt, { access, refresh }),
+      },
+    };
+  }
+
+  /** When the token's session was signed in, while that session may still be used. */
+  private liveSince(
+    proof: string | undefined,
+    kind: TokenKind,
+    token: string,
+  ): number | null {
+    const signedInAt = readSignInTime(this.secret, proof, kind, token);
+    return signedInAt !== null && !isOver(signedInAt) ? signedInAt : null;
+  }
+
   async signIn(email: string, password: string): Promise<AdminAuthResult> {
-    const trimmedEmail = email.trim();
     const client = this.createStatelessClient();
     const { data, error } = await client.auth.signInWithPassword({
-      email: trimmedEmail,
+      email: email.trim(),
       password,
     });
-
+    assertAnswered(error);
     if (error || !data.user || !data.session) {
       throw new AuthError(401, INVALID_CREDENTIALS_MESSAGE);
     }
+    await this.refuseWithoutAdminRole(client, data.user, data.session.access_token);
 
-    if (!hasAdminAppMetadataRole(data.user)) {
-      await this.revokeTokenBestEffort(client, data.session.access_token);
-      throw new AuthError(403, FORBIDDEN_ROLE_MESSAGE);
-    }
-
-    return {
-      session: {
-        userId: data.user.id,
-        email: data.user.email ?? trimmedEmail,
-        role: "admin",
-      },
-      tokens: {
-        accessToken: data.session.access_token,
-        refreshToken: data.session.refresh_token,
-        expiresAt: data.session.expires_at,
-      },
-    };
+    const session = toAdminSession(data.user);
+    return this.toResult(
+      { ...session, email: session.email || email.trim() },
+      data.session,
+      nowInSeconds(),
+    );
   }
 
-  async verifyAccessToken(accessToken: string): Promise<AdminSession | null> {
-    if (!accessToken.trim()) return null;
+  async verifyAccessToken(
+    accessToken: string,
+    proof?: string,
+  ): Promise<AdminSession | null> {
+    if (this.liveSince(proof, "access", accessToken) === null) return null;
 
     const client = this.createStatelessClient();
     const { data, error } = await client.auth.getUser(accessToken);
-
-    if (error || !data.user) {
-      return null;
-    }
+    assertAnswered(error);
+    if (error || !data.user) return null;
 
     if (!hasAdminAppMetadataRole(data.user)) {
       throw new AuthError(403, FORBIDDEN_ROLE_MESSAGE);
     }
-
-    return {
-      userId: data.user.id,
-      email: data.user.email ?? "",
-      role: "admin",
-    };
+    return toAdminSession(data.user);
   }
 
-  async refreshSession(refreshToken: string): Promise<AdminAuthResult | null> {
-    if (!refreshToken.trim()) return null;
+  async refreshSession(
+    refreshToken: string,
+    proof?: string,
+  ): Promise<AdminAuthResult | null> {
+    const signedInAt = this.liveSince(proof, "refresh", refreshToken);
+    if (signedInAt === null) return null;
 
     const client = this.createStatelessClient();
     const { data, error } = await client.auth.refreshSession({
       refresh_token: refreshToken,
     });
+    assertAnswered(error);
+    if (error || !data.user || !data.session) return null;
+    await this.refuseWithoutAdminRole(client, data.user, data.session.access_token);
 
-    if (error || !data.user || !data.session) {
-      return null;
-    }
-
-    if (!hasAdminAppMetadataRole(data.user)) {
-      await this.revokeTokenBestEffort(client, data.session.access_token);
-      throw new AuthError(403, FORBIDDEN_ROLE_MESSAGE);
-    }
-
-    return {
-      session: {
-        userId: data.user.id,
-        email: data.user.email ?? "",
-        role: "admin",
-      },
-      tokens: {
-        accessToken: data.session.access_token,
-        refreshToken: data.session.refresh_token,
-        expiresAt: data.session.expires_at,
-      },
-    };
+    return this.toResult(toAdminSession(data.user), data.session, signedInAt);
   }
 
   async signOut(accessToken?: string): Promise<void> {
     if (!accessToken?.trim()) return;
-    const client = this.createStatelessClient();
-    await this.revokeTokenBestEffort(client, accessToken);
+    await this.revokeTokenBestEffort(this.createStatelessClient(), accessToken);
   }
 }

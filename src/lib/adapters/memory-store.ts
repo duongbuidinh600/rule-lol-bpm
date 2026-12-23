@@ -4,6 +4,8 @@ import type {
   FundEntry,
   LineupMode,
   Match,
+  Member,
+  MatchPlayer,
   Roster,
   SessionReview,
   TeamFundState,
@@ -19,15 +21,13 @@ import type {
   AppendFundEntryInput,
   HealthCheckResult,
   LatestStandingsSnapshot,
+  ListMatchesOptions,
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
-import {
-  assertUniqueMatches,
-  selectRemovedMatchIds,
-} from "./history-plan";
+import { assertUniqueMatches, selectRemovedMatchIds } from "./history-plan";
 import {
   isRosterSeeded,
   selectMissingFundEntries,
@@ -36,6 +36,8 @@ import {
 import type {
   SeedMutableDataInput,
   SeedMutableDataResult,
+  SeedDailyLineupRecord,
+  SeedFundEntryRecord,
 } from "./supabase-mappers";
 import type { SeedableStore } from "./supabase-store";
 
@@ -60,6 +62,11 @@ export interface MemoryStoreOptions {
   now?: () => Date;
 }
 
+function withoutDetail(player: MatchPlayer): MatchPlayer {
+  const { stats, loadout, utility, scoreParts, ...rest } = player;
+  return rest;
+}
+
 export class MemoryStore implements SeedableStore {
   private roster: Roster;
   private lineups: Map<string, StoredLineup>;
@@ -73,35 +80,8 @@ export class MemoryStore implements SeedableStore {
     this.roster = options.roster
       ? structuredClone(options.roster)
       : { revision: 0, members: [], unassigned: [] };
-    this.lineups = new Map();
-    if (options.lineups) {
-      for (const [date, lineup] of Object.entries(options.lineups)) {
-        const blueIds = lineup.memberIds.slice(0, 5);
-        const redIds = lineup.memberIds.slice(5, 10);
-        this.lineups.set(date, {
-          date,
-          blueMemberIds: [...blueIds],
-          redMemberIds: [...redIds],
-          mode: lineup.mode,
-          blueSlots: lineup.blueSlots ? [...lineup.blueSlots] : null,
-          revision: lineup.revision,
-          updatedAt: lineup.updatedAt ?? new Date().toISOString(),
-        });
-      }
-    }
-    this.fundEntries = options.fund?.entries
-      ? structuredClone(options.fund.entries).sort((a, b) => b.revision - a.revision)
-      : options.fund && options.fund.revision > 0 && options.fund.balance !== null
-        ? [
-            {
-              revision: options.fund.revision,
-              delta: null,
-              balance: options.fund.balance,
-              reason: "Số dư đầu kỳ",
-              updatedAt: options.fund.updatedAt ?? new Date().toISOString(),
-            },
-          ]
-        : [];
+    this.lineups = initialLineups(options.lineups);
+    this.fundEntries = initialFundEntries(options.fund);
     this.matches = options.matches
       ? structuredClone(options.matches).map((match, idx) => ({
           ...match,
@@ -141,31 +121,37 @@ export class MemoryStore implements SeedableStore {
       throw new StoreValidationError(validated.error);
     }
 
-    const { id, tag, accounts, hasEstimatedRank, estimatedRank } = validated.data;
+    const { id, tag, accounts, hasEstimatedRank, estimatedRank } =
+      validated.data;
     const member = this.roster.members.find((m) => m.id === id)!;
     const nextKeys = new Set(accounts.map(normalizeKey));
+    const unassigned = unassignedAfterEdit(
+      this.roster.unassigned,
+      member.accounts,
+      nextKeys,
+    );
 
-    const pending = new Map<string, string>();
-    for (const acc of this.roster.unassigned) {
-      const k = normalizeKey(acc);
-      if (!nextKeys.has(k)) pending.set(k, acc);
-    }
-    for (const removed of member.accounts) {
-      const k = normalizeKey(removed);
-      if (!nextKeys.has(k)) pending.set(k, removed);
-    }
-
-    member.tag = tag;
-    member.accounts = accounts;
+    const edited: Member = { ...member, tag, accounts };
     if (hasEstimatedRank) {
-      if (estimatedRank === null) {
-        delete member.estimatedRank;
-      } else {
-        member.estimatedRank = estimatedRank;
-      }
+      if (estimatedRank === null) delete edited.estimatedRank;
+      else edited.estimatedRank = estimatedRank;
     }
-    this.roster.unassigned = [...pending.values()];
-    this.roster.revision += 1;
+    this.roster = {
+      ...this.roster,
+      revision: this.roster.revision + 1,
+      unassigned,
+      members: this.roster.members.map((other) => {
+        if (other.id === id) return edited;
+        // An archived Member gives up a Riot ID that now belongs to an active one.
+        if (!other.archived) return other;
+        return {
+          ...other,
+          accounts: other.accounts.filter(
+            (acc) => !nextKeys.has(normalizeKey(acc)),
+          ),
+        };
+      }),
+    };
     return structuredClone(this.roster);
   }
 
@@ -213,7 +199,9 @@ export class MemoryStore implements SeedableStore {
       blueMemberIds: [...validated.data.blue],
       redMemberIds: [...validated.data.red],
       mode: validated.data.mode,
-      blueSlots: validated.data.blueSlots ? [...validated.data.blueSlots] : null,
+      blueSlots: validated.data.blueSlots
+        ? [...validated.data.blueSlots]
+        : null,
       revision: currentRevision + 1,
       updatedAt: this.now().toISOString(),
       updatedBy: adminUserId,
@@ -291,8 +279,20 @@ export class MemoryStore implements SeedableStore {
     };
   }
 
-  async listMatches(): Promise<Match[]> {
-    return structuredClone(this.orderedMatches());
+  async listMatches(options: ListMatchesOptions = {}): Promise<Match[]> {
+    const matches = structuredClone(this.orderedMatches());
+    if (options.playerDetail ?? true) return matches;
+    return matches.map((match) => ({
+      ...match,
+      players: match.players.map(withoutDetail),
+    }));
+  }
+
+  async getLastMatch(): Promise<Match | null> {
+    const last = this.orderedMatches().at(-1);
+    return last
+      ? structuredClone({ ...last, players: last.players.map(withoutDetail) })
+      : null;
   }
 
   async getMatchById(id: string): Promise<Match | null> {
@@ -366,13 +366,6 @@ export class MemoryStore implements SeedableStore {
   async seedMutableData(
     input: SeedMutableDataInput,
   ): Promise<SeedMutableDataResult> {
-    let playersCount = 0;
-    let accountsCount = 0;
-    let unassignedCount = 0;
-    let rosterRevision: number | null = null;
-    let lineupsCount = 0;
-    let fundEntriesCount = 0;
-
     const rosterSkipped =
       input.roster !== undefined &&
       isRosterSeeded(this.roster.revision, input.roster.revision);
@@ -385,71 +378,127 @@ export class MemoryStore implements SeedableStore {
       this.fundEntries,
       input.fundEntries ?? [],
     );
-    if (input.roster) rosterRevision = this.roster.revision;
+    const storedRevision = input.roster ? this.roster.revision : null;
 
-    if (roster) {
-      const cloned = structuredClone(roster);
-      cloned.revision = Math.max(this.roster.revision, cloned.revision);
-      this.roster = cloned;
-      playersCount = cloned.members.length;
-      accountsCount = cloned.members.reduce(
-        (sum, m) => sum + m.accounts.length,
-        0,
-      );
-      unassignedCount = cloned.unassigned.length;
-      rosterRevision = cloned.revision;
-    }
-
-    if (lineups.length > 0) {
-      for (const lineup of lineups) {
-        this.lineups.set(lineup.matchDate, {
-          date: lineup.matchDate,
-          blueMemberIds: [...lineup.blueMemberIds],
-          redMemberIds: [...lineup.redMemberIds],
-          mode: lineup.mode,
-          blueSlots:
-            lineup.mode === "custom"
-              ? null
-              : lineup.blueSlots
-                ? [...lineup.blueSlots]
-                : null,
-          revision: Math.max(1, lineup.revision),
-          updatedAt: lineup.updatedAt ?? this.now().toISOString(),
-        });
-      }
-      lineupsCount = lineups.length;
-    }
-
-    if (fundEntries.length > 0) {
-      const byRevision = new Map<number, FundEntry>(
-        this.fundEntries.map((e) => [e.revision, e]),
-      );
-      for (const entry of fundEntries) {
-        byRevision.set(entry.revision, {
-          id: `fund-${entry.revision}`,
-          revision: entry.revision,
-          kind: entry.kind,
-          amount: entry.amount,
-          delta: entry.delta,
-          balance: entry.balanceAfter,
-          reason: entry.reason,
-          updatedAt: entry.createdAt,
-        });
-      }
-      this.fundEntries = [...byRevision.values()].sort(
-        (a, b) => b.revision - a.revision,
-      );
-      fundEntriesCount = fundEntries.length;
-    }
+    const seeded = roster
+      ? this.seedRoster(roster)
+      : {
+          playersCount: 0,
+          accountsCount: 0,
+          unassignedCount: 0,
+          rosterRevision: storedRevision,
+        };
+    this.seedLineups(lineups);
+    this.seedFundEntries(fundEntries);
 
     return {
-      playersCount,
-      accountsCount,
-      unassignedCount,
-      rosterRevision,
+      ...seeded,
       rosterSkipped,
-      lineupsCount,
-      fundEntriesCount,
+      lineupsCount: lineups.length,
+      fundEntriesCount: fundEntries.length,
     };
   }
+
+  private seedRoster(source: Roster) {
+    const roster = {
+      ...structuredClone(source),
+      revision: Math.max(this.roster.revision, source.revision),
+    };
+    this.roster = roster;
+    return {
+      playersCount: roster.members.length,
+      accountsCount: roster.members.reduce(
+        (sum, m) => sum + m.accounts.length,
+        0,
+      ),
+      unassignedCount: roster.unassigned.length,
+      rosterRevision: roster.revision,
+    };
+  }
+
+  private seedLineups(lineups: SeedDailyLineupRecord[]): void {
+    for (const lineup of lineups) {
+      const slots = lineup.mode === "custom" ? null : lineup.blueSlots;
+      this.lineups.set(lineup.matchDate, {
+        date: lineup.matchDate,
+        blueMemberIds: [...lineup.blueMemberIds],
+        redMemberIds: [...lineup.redMemberIds],
+        mode: lineup.mode,
+        blueSlots: slots ? [...slots] : null,
+        revision: Math.max(1, lineup.revision),
+        updatedAt: lineup.updatedAt ?? this.now().toISOString(),
+      });
+    }
+  }
+
+  private seedFundEntries(entries: SeedFundEntryRecord[]): void {
+    if (entries.length === 0) return;
+    const added = entries.map((entry): FundEntry => ({
+      id: `fund-${entry.revision}`,
+      revision: entry.revision,
+      kind: entry.kind,
+      amount: entry.amount,
+      delta: entry.delta,
+      balance: entry.balanceAfter,
+      reason: entry.reason,
+      updatedAt: entry.createdAt,
+    }));
+    this.fundEntries = [
+      ...new Map(
+        [...this.fundEntries, ...added].map((e) => [e.revision, e]),
+      ).values(),
+    ].sort((a, b) => b.revision - a.revision);
+  }
+}function initialLineups(
+  lineups: MemoryStoreOptions["lineups"] = {},
+): Map<string, StoredLineup> {
+  return new Map(
+    Object.entries(lineups).map(([date, lineup]) => [
+      date,
+      {
+        date,
+        blueMemberIds: lineup.memberIds.slice(0, 5),
+        redMemberIds: lineup.memberIds.slice(5, 10),
+        mode: lineup.mode,
+        blueSlots: lineup.blueSlots ? [...lineup.blueSlots] : null,
+        revision: lineup.revision,
+        updatedAt: lineup.updatedAt ?? new Date().toISOString(),
+      },
+    ]),
+  );
 }
+
+/** The stored entries, or one opening entry for a balance without history. */
+function initialFundEntries(fund: MemoryStoreOptions["fund"]): FundEntry[] {
+  if (fund?.entries) {
+    return structuredClone(fund.entries).sort(
+      (a, b) => b.revision - a.revision,
+    );
+  }
+  if (!fund || fund.revision <= 0 || fund.balance === null) return [];
+  return [
+    {
+      revision: fund.revision,
+      delta: null,
+      balance: fund.balance,
+      reason: "Số dư đầu kỳ",
+      updatedAt: fund.updatedAt ?? new Date().toISOString(),
+    },
+  ];
+}
+
+/** The unassigned Riot IDs after an edit, including those the Member gave up. */
+function unassignedAfterEdit(
+  unassigned: string[],
+  previousAccounts: string[],
+  nextKeys: ReadonlySet<string>,
+): string[] {
+  const pending = new Map(
+    [...unassigned, ...previousAccounts]
+      .map((account) => [normalizeKey(account), account] as const)
+      .filter(([key]) => !nextKeys.has(key)),
+  );
+  return [...pending.values()];
+}
+
+

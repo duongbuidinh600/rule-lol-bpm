@@ -7,6 +7,7 @@ import {
   rankMembers,
 } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
+import type { Store } from "@/lib/ports/store";
 import type {
   Member,
   ReferenceSplit,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/mcp/inputs";
 import { hideArchivedInLineup } from "@/lib/mcp/archived";
 import { loadProfileData, profilesFor } from "@/lib/mcp/profile-data";
+import { DETAILED_CHAMPIONS } from "@/lib/mcp/profile-view";
 import { answerFromStore, errorResult, jsonResult } from "@/lib/mcp/results";
 
 const BLUE_SLOTS_MESSAGE =
@@ -81,6 +83,53 @@ function buildGuidance(split: ReferenceSplit) {
   };
 }
 
+async function answerTeamSplit(
+  store: Store,
+  { players, blueSlots, recentMatches }: z.infer<typeof inputSchema>,
+) {
+  const roster = await store.getRoster();
+  const resolved = resolveAttendees(players, roster.members);
+  if (!isCompleteAttendeeList(players, resolved)) {
+    return errorResult(
+      describeIncompleteAttendees(players, resolved, roster.members),
+    );
+  }
+
+  const [data, todayLineup] = await Promise.all([
+    loadProfileData(store),
+    store.getDailyLineup(todayInVietnam()),
+  ]);
+  const split = splitTenMembers(
+    resolved.members,
+    data.standings,
+    blueSlots ?? DEFAULT_BLUE_SLOTS,
+  );
+  const bySlot = split.order.map((slot) =>
+    resolved.members.find((member) => member.id === slot.id)!,
+  );
+  const { blue, red, order, clipboard } = split;
+
+  return jsonResult({
+    memberProfiles: profilesFor(
+      bySlot,
+      data,
+      roster.members,
+      recentMatches,
+      DETAILED_CHAMPIONS,
+    ),
+    referenceSplit: {
+      blue,
+      red,
+      order,
+      blueSlots: split.blueSlots,
+      redSlots: split.redSlots,
+      markdownTable: clipboard.text,
+    },
+    todayLineup: hideArchivedInLineup(todayLineup, roster.members),
+    guidance: buildGuidance(split),
+  });
+}
+
 export function registerPrepareTeamSplit(server: McpServer): void {
   server.registerTool(
     "prepare_team_split",
@@ -91,52 +140,11 @@ export function registerPrepareTeamSplit(server: McpServer): void {
         "referenceSplit, a fixed baseline where Slots 1,3,5,8,10 form Blue (Đội Xanh) and 2,4,6,7,9 form Red (Đội Đỏ), with a Markdown table ready to copy; " +
         "todayLineup, the split an Admin already confirmed for today, or null; and guidance on how to answer. " +
         `${SLOT_TERM} ${RANK_TERMS} ${PROFILE_TERMS} ` +
+        `Here championStats holds only the ${DETAILED_CHAMPIONS} most played champions and otherChampions names the rest. ` +
         "If the list is not exactly 10 distinct, clearly identified Members, the call fails and returns the candidates to choose from.",
       inputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    ({ players, blueSlots, recentMatches }) =>
-      answerFromStore(async (store) => {
-        const roster = await store.getRoster();
-        const resolved = resolveAttendees(players, roster.members);
-        if (!isCompleteAttendeeList(players, resolved)) {
-          return errorResult(
-            describeIncompleteAttendees(players, resolved, roster.members),
-          );
-        }
-
-        const [data, todayLineup] = await Promise.all([
-          loadProfileData(store),
-          store.getDailyLineup(todayInVietnam()),
-        ]);
-        const split = splitTenMembers(
-          resolved.members,
-          data.standings,
-          blueSlots ?? DEFAULT_BLUE_SLOTS,
-        );
-        const bySlot = split.order.map((slot) =>
-          resolved.members.find((member) => member.id === slot.id)!,
-        );
-        const { blue, red, order, clipboard } = split;
-
-        return jsonResult({
-          memberProfiles: profilesFor(
-            bySlot,
-            data,
-            roster.members,
-            recentMatches,
-          ),
-          referenceSplit: {
-            blue,
-            red,
-            order,
-            blueSlots: split.blueSlots,
-            redSlots: split.redSlots,
-            markdownTable: clipboard.text,
-          },
-          todayLineup: hideArchivedInLineup(todayLineup, roster.members),
-          guidance: buildGuidance(split),
-        });
-      }),
+    (input) => answerFromStore((store) => answerTeamSplit(store, input)),
   );
 }

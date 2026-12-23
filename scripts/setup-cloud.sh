@@ -303,16 +303,64 @@ site_is_healthy() {
 send_to_vercel() {
   local value="${!1}"
   printf '%s' "$value" |
-    npx --yes vercel@69 env add "$1" production "$2" --force --yes >/dev/null ||
+    npx --yes vercel@69 env add "$1" --environment production "$2" --force --yes >/dev/null ||
     die "Không đưa được biến $1 lên Vercel."
   say "✓ đã đặt $1 trên Vercel"
+}
+
+# Links this folder to a Vercel project. `vercel link` can overwrite .env.local with
+# the project's own variables, so the file is put back afterwards.
+link_vercel_project() {
+  local backup linked=yes
+  backup=$(mktemp)
+  cat "$ENV_FILE" >"$backup"
+  npx --yes vercel@69 link || linked=no
+  cat "$backup" >"$ENV_FILE"
+  rm -f "$backup"
+  [[ "$linked" == yes ]]
+}
+
+# The one firewall rule that Vercel's free plan allows. Adds it only when the project
+# does not have it yet; publishing is confirmed by the person, in Vercel's own prompt.
+set_up_rate_limit() {
+  local rules
+  if [[ ! -f .vercel/project.json ]]; then
+    say "Cần nối thư mục này với project Vercel đang chạy site."
+    warn "Chọn ĐÚNG project đó, đừng tạo mới. Được hỏi kéo biến môi trường về: trả lời n."
+    npx --yes vercel@69 login || return 1
+    link_vercel_project || return 1
+  fi
+  rules=$(npx --yes vercel@69 firewall rules list --json) || return 1
+  if [[ "$rules" == *"\"$RATE_RULE\""* ]]; then
+    say "Project đã có quy tắc $RATE_RULE, không thêm nữa."
+    say "Áp dụng thay đổi còn chờ, nếu có (không còn gì chờ thì bỏ qua thông báo):"
+    npx --yes vercel@69 firewall publish ||
+      note "Kiểm tra ở trang Firewall của project: quy tắc $RATE_RULE phải đang bật."
+    return 0
+  fi
+  npx --yes vercel@69 firewall rules add "$RATE_RULE" \
+    --condition '{"type":"path","op":"pre","value":"/api/"}' \
+    --or --condition '{"type":"path","op":"eq","value":"/chia-team"}' \
+    --action rate_limit --rate-limit-window 60 --rate-limit-requests 300 \
+    --rate-limit-keys ip --yes || return 1
+  say "Áp dụng quy tắc (Vercel hỏi xác nhận):"
+  npx --yes vercel@69 firewall publish
+}
+
+show_rate_limit_by_hand() {
+  warn "Chưa đặt được quy tắc bằng lệnh. Đặt bằng tay, site vẫn chạy bình thường:"
+  step "Trên vercel.com: vào project → Firewall → thêm Custom Rule, tên $RATE_RULE."
+  step "Điều kiện: Request Path «Starts with» /api/  HOẶC (OR)  «Equals» /chia-team."
+  step "Hành động: Rate Limit, Fixed Window, 60 giây, 300 request, theo IP Address."
+  step "Vượt giới hạn: trả 429 (mặc định), không chặn thêm sau đó."
+  step "Lưu rồi bấm Publish."
 }
 
 run_wizard() {
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ENV_FILE=.env.local
-TOTAL_STAGES=9
+TOTAL_STAGES=10
 VARIABLES=(NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY)
 
 command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 ||
@@ -445,6 +493,7 @@ while [[ "$another" == yes ]]; do
   open_url "https://supabase.com/dashboard/project/_/auth/users"
   step "Authentication → Users → «Add user» → «Create new user»."
   step "Nhập email, mật khẩu, và chọn «Auto Confirm User»."
+  step "Mật khẩu: để trình quản lý mật khẩu tự sinh, dài từ 20 ký tự trở lên."
   note "Mật khẩu chỉ nhập trên trang đó, không nhập vào script."
   ask ADMIN_EMAIL "Email vừa tạo:"
   [[ "$ADMIN_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] ||
@@ -544,14 +593,7 @@ case "$VERCEL_WAY" in
   npx --yes vercel@69 login || die "Chưa đăng nhập được Vercel."
   say "Nối thư mục này với một project Vercel (tạo mới nếu chưa có)."
   warn "Nếu được hỏi nối repository Git, hoặc kéo biến môi trường về: trả lời n."
-  env_backup=$(mktemp)
-  cat "$ENV_FILE" >"$env_backup"
-  linked=yes
-  npx --yes vercel@69 link || linked=no
-  # `vercel link` can overwrite .env.local with the project's own variables.
-  cat "$env_backup" >"$ENV_FILE"
-  rm -f "$env_backup"
-  [[ "$linked" == yes ]] || die "Chưa nối được project."
+  link_vercel_project || die "Chưa nối được project."
   # Before the first build: a site built without these serves empty pages.
   send_to_vercel NEXT_PUBLIC_SUPABASE_URL --no-sensitive
   send_to_vercel NEXT_PUBLIC_SUPABASE_ANON_KEY --no-sensitive
@@ -616,6 +658,14 @@ say "✓ $SITE_URL/api/health trả lời ok"
 pause "Nhấn Enter"
 
 # ── 9 ─────────────────────────────────────────────────────────────────────
+stage "Giới hạn số lần gọi (Vercel Firewall)"
+say "Một địa chỉ gọi /api/ và /chia-team quá 300 lần một phút thì bị từ chối đến hết"
+say "phút đó. Nhiều người chung một mạng vẫn dùng thoải mái."
+RATE_RULE=bpm-rate-limit
+set_up_rate_limit || show_rate_limit_by_hand
+pause "Nhấn Enter"
+
+# ── 10 ────────────────────────────────────────────────────────────────────
 stage "Nối máy này với site"
 write_env SITE_URL "$SITE_URL"
 export SITE_URL

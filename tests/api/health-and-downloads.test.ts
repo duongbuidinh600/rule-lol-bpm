@@ -1,4 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getLedgerDownload } from "@/app/api/downloads/ledger/route";
 import { GET as getRulesDownload } from "@/app/api/downloads/rules/route";
@@ -71,5 +74,26 @@ describe("Healthcheck and Markdown download Route Handlers", () => {
     );
     const ledgerText = await ledgerRes.text();
     expect(ledgerText).toContain("VN2-1675188370");
+  });
+
+  it("answers 404 only when the file is missing, and logs any other failure", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const folder = await mkdtemp(path.join(os.tmpdir(), "bpm-download-"));
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(folder);
+    try {
+      expect((await getRulesDownload()).status).toBe(404);
+      expect((await getLedgerDownload()).status).toBe(404);
+
+      // A folder where the file should be: there, but it cannot be read.
+      await mkdir(path.join(folder, "luat-cham-diem-lol.md"));
+      await mkdir(path.join(folder, "lich-su-bang-xep-hang-lol.md"));
+      expect((await getRulesDownload()).status).toBe(500);
+      expect((await getLedgerDownload()).status).toBe(500);
+      expect(log).toHaveBeenCalled();
+    } finally {
+      cwd.mockRestore();
+      log.mockRestore();
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 });

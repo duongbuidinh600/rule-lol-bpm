@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FundEntryKind } from "@/lib/domain/types";
-import { formatVnd } from "@/lib/domain/validators";
+import { formatVnd } from "@/lib/domain/format";
 import { EMPTY_FUND_DRAFT, type FundDraft, parseFundDraft } from "./fund-draft";
 import { saveFundEntry } from "./save-fund-entry";
 import type { TeamFundStore } from "./use-team-fund";

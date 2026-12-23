@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import {
   matchCommentary,
   participants,
   sessionCommentary,
+  sourceFingerprint,
 } from "@/lib/domain/analysis";
 
 const tempDirs: string[] = [];
@@ -98,7 +99,7 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
         expect(sessionCommentary(person, storedReviews)?.title).toBeTruthy();
         for (const entry of person.entries) {
           expect(
-            matchCommentary(entry.game, entry.person, storedReviews)?.title,
+            matchCommentary(entry.match, entry.person, storedReviews)?.title,
           ).toBeTruthy();
         }
       }
@@ -170,6 +171,61 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
         option,
       ).rejects.toThrow(/File not found: .*typo\.json/);
     }
+  });
+
+  it("writes a Session Review only for a date that has none yet", async () => {
+    const store = new MemoryStore();
+    await runSeed({ store });
+    const imported = {
+      ...(await store.getSessionReview("2026-12-15"))!,
+      basis: "Renewed by import-review",
+    };
+    await store.upsertSessionReviews([imported]);
+
+    const { reviewsCount, keptReviewDates } = await runSeed({ store });
+
+    expect(await store.getSessionReview("2026-12-15")).toEqual(imported);
+    expect(reviewsCount).toBe(0);
+    expect(keptReviewDates).toEqual(["2026-12-10", "2026-12-15", "2026-12-17"]);
+  });
+
+  it("leaves out the review of a Session whose ledger was corrected, says so, and seeds the rest", async () => {
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "bpm-seed-test-"));
+    tempDirs.push(tmpDir);
+    const history = JSON.parse(
+      await readFile("tests/fixtures/legacy-history.json", "utf8"),
+    ) as { id: string; duration: number }[];
+    // The ledger now disagrees with what was reviewed, as after a correction.
+    const legacyHistoryPath = path.join(tmpDir, "history.json");
+    await writeFile(
+      legacyHistoryPath,
+      JSON.stringify(
+        history.map((match) =>
+          match.id === "VN2-1667733540" ? { ...match, duration: 1 } : match,
+        ),
+      ),
+    );
+    const reviews = JSON.parse(
+      await readFile("tests/fixtures/legacy-reviews.json", "utf8"),
+    );
+    // The stored hash belongs to that legacy history.
+    reviews["2026-12-10"].reviewedMatches["VN2-1667733540"] = sourceFingerprint({
+      ...history.find((match) => match.id === "VN2-1667733540")!,
+      duration: 1,
+    } as never);
+    const reviewsPath = path.join(tmpDir, "reviews.json");
+    await writeFile(reviewsPath, JSON.stringify(reviews));
+    const store = new MemoryStore();
+
+    const summary = await runSeed({ store, legacyHistoryPath, reviewsPath });
+
+    expect(Object.keys(await store.listSessionReviews())).toEqual([
+      "2026-12-15",
+      "2026-12-17",
+    ]);
+    expect(summary.bundle.skippedReviews).toEqual([
+      { date: "2026-12-10", reason: expect.stringMatching(/VN2-1667733540/) },
+    ]);
   });
 
   it("keeps live Admin edits when the seed runs again", async () => {

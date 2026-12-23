@@ -1,14 +1,15 @@
+import { isNumber } from "./format";
+import { kdaRatio } from "./match-view";
 import {
   metrics,
   sessionCommentary,
   type ReviewsInput,
 } from "./analysis";
-import { findActiveMemberForStanding } from "./team-split";
+import { findActiveMember } from "./member-identity";
 import type {
   Match,
   MatchPlayer,
   Member,
-  MemberChampionAggregate,
   MemberLatestSessionReview,
   MemberProfile,
   MemberRecentMatch,
@@ -18,6 +19,8 @@ import type {
 
 export interface MemberProfileContext {
   matches: Match[];
+  /** The whole roster: which Member a participant is cannot be told from one Member. */
+  roster: Member[];
   standings?: SessionStanding[];
   reviews?: ReviewsInput;
   /** Number of recent matches to include (default 6, clamped to 1..10). */
@@ -26,10 +29,7 @@ export interface MemberProfileContext {
 
 const DEFAULT_RECENT_MATCHES = 6;
 const MAX_RECENT_MATCHES = 10;
-
-function normalizeIdentity(value: string): string {
-  return value.normalize("NFC").trim().toLocaleLowerCase("vi");
-}
+const RECENT_FORM_LENGTH = 10;
 
 function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals;
@@ -38,7 +38,7 @@ function roundTo(value: number, decimals: number): number {
 
 function average(values: Array<number | null | undefined>, decimals: number): number | null {
   const valid = values.filter(
-    (v): v is number => typeof v === "number" && Number.isFinite(v),
+    isNumber,
   );
   if (!valid.length) return null;
   const sum = valid.reduce((acc, v) => acc + v, 0);
@@ -53,58 +53,41 @@ function clampRecentCount(value?: number): number {
   return Math.min(MAX_RECENT_MATCHES, Math.max(1, int));
 }
 
-function belongsToMember(player: MatchPlayer, member: Member): boolean {
-  if (player.playerId && player.playerId === member.id) return true;
-  if (player.id === member.id) return true;
-  const memberKeys = new Set(
-    [member.id, member.name, member.sourceName, ...member.accounts]
-      .filter(Boolean)
-      .map(normalizeIdentity),
-  );
-  return (
-    memberKeys.has(normalizeIdentity(player.id)) ||
-    memberKeys.has(normalizeIdentity(player.name))
-  );
-}
-
 interface Appearance {
-  game: Match;
+  match: Match;
   person: MatchPlayer;
   won: boolean | null;
   csPerMinute: number | null;
   damagePerMinute: number | null;
 }
 
-function aggregateBucket(
-  appearances: Appearance[],
-): Omit<MemberRoleAggregate, "role"> {
-  const games = appearances.length;
+/** Matches played and won; the win rate is null before a decided Match. */
+function tallyResults(appearances: Appearance[]) {
   const wins = appearances.filter((a) => a.won === true).length;
   const losses = appearances.filter((a) => a.won === false).length;
   const decided = wins + losses;
-  const winRate = decided > 0 ? roundTo((wins / decided) * 100, 1) : 0;
+  return {
+    games: appearances.length,
+    wins,
+    losses,
+    winRate: decided > 0 ? roundTo((wins / decided) * 100, 1) : null,
+  };
+}
 
+function aggregateBucket(
+  appearances: Appearance[],
+): Omit<MemberRoleAggregate, "role"> {
+  const { games, wins, losses, winRate } = tallyResults(appearances);
   const avgKills = average(appearances.map((a) => a.person.kills), 2);
   const avgDeaths = average(appearances.map((a) => a.person.deaths), 2);
   const avgAssists = average(appearances.map((a) => a.person.assists), 2);
-  const kdaRatios = appearances
-    .map((a) => {
-      const { kills, deaths, assists } = a.person;
-      if (
-        typeof kills !== "number" ||
-        typeof deaths !== "number" ||
-        typeof assists !== "number"
-      ) {
-        return null;
-      }
-      return (kills + assists) / Math.max(1, deaths);
-    });
+  const kdaRatios = appearances.map((a) => kdaRatio(a.person));
 
   return {
     games,
     wins,
     losses,
-    winRate,
+    winRate: winRate ?? 0,
     avgKills,
     avgDeaths,
     avgAssists,
@@ -124,144 +107,115 @@ function findLatestVerifiedReview(
   reviews?: ReviewsInput,
 ): MemberLatestSessionReview | null {
   if (!reviews || !appearances.length) return null;
-  const byDate = new Map<string, Appearance[]>();
-  for (const appearance of appearances) {
-    const list = byDate.get(appearance.game.date);
-    if (list) list.push(appearance);
-    else byDate.set(appearance.game.date, [appearance]);
-  }
-  const datesDesc = [...byDate.keys()].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
-  for (const date of datesDesc) {
-    const entries = byDate.get(date)!.map((a, index) => ({
-      game: a.game,
-      person: a.person,
-      index,
-    }));
+  const dates = [...new Set(appearances.map((a) => a.match.date))].sort((a, b) =>
+    a < b ? 1 : a > b ? -1 : 0,
+  );
+  for (const date of dates) {
+    const entries = appearances
+      .filter((a) => a.match.date === date)
+      .map(({ match, person }, index) => ({ match, person, index }));
     const verified = sessionCommentary({ entries }, reviews);
     if (verified) {
-      return {
-        date,
-        title: verified.title,
-        summary: verified.summary,
-        review: verified.review,
-      };
+      const { title, summary, review } = verified;
+      return { date, title, summary, review };
     }
   }
   return null;
 }
 
+function findAppearances(member: Member, context: MemberProfileContext): Appearance[] {
+  return context.matches.flatMap((match) =>
+    match.players
+      .filter((person) => findActiveMember(person, context.roster)?.id === member.id)
+      .map((person) => {
+        const { csPerMinute, damagePerMinute } = metrics(match, person);
+        const won =
+          match.winner && person.team ? match.winner === person.team : null;
+        return { match, person, won, csPerMinute, damagePerMinute };
+      }),
+  );
+}
+
+/** Where the Member stands: an Official Rank, or else the Admin's Estimated Rank. */
+function standingOf(member: Member, context: MemberProfileContext) {
+  const standings =
+    context.standings ??
+    context.matches.findLast((m) => m.standings.length > 0)?.standings ??
+    [];
+  const standing = standings.find(
+    (row) => findActiveMember(row, context.roster)?.id === member.id,
+  );
+  const officialRank = standing?.rank ?? null;
+  const { estimatedRank } = member;
+  const isEstimate =
+    officialRank === null &&
+    typeof estimatedRank === "number" &&
+    Number.isSafeInteger(estimatedRank) &&
+    estimatedRank > 0;
+  return {
+    officialRank,
+    estimatedRank: isEstimate ? estimatedRank : null,
+    score: standing?.score ?? null,
+    leaderboardGames: standing?.games ?? 0,
+  };
+}
+
+/** The appearances per role or champion, most played first. */
+function aggregateBy<K extends "role" | "champion">(
+  appearances: Appearance[],
+  key: K,
+): Array<Record<K, string> & Omit<MemberRoleAggregate, "role">> {
+  const names = [...new Set(appearances.map((a) => a.person[key]).filter(Boolean))];
+  return names
+    .map((name) => ({
+      ...({ [key]: name } as Record<K, string>),
+      ...aggregateBucket(appearances.filter((a) => a.person[key] === name)),
+    }))
+    .sort((a, b) => b.games - a.games || a[key].localeCompare(b[key], "vi"));
+}
+
+function toRecentMatch({ match, person, won, ...rates }: Appearance): MemberRecentMatch {
+  const { kills, deaths, assists } = person;
+  const { csPerMinute, damagePerMinute } = rates;
+  return {
+    matchId: match.id,
+    date: match.date,
+    team: person.team ?? null,
+    role: person.role,
+    champion: person.champion,
+    winner: match.winner ?? null,
+    won,
+    kills,
+    deaths,
+    assists,
+    kda:
+      kills != null && deaths != null && assists != null
+        ? `${kills}/${deaths}/${assists}`
+        : "—",
+    grade: person.grade,
+    delta: person.delta,
+    opponent: person.opponent,
+    stats: {
+      gold: person.stats?.gold ?? null,
+      cs: person.stats?.cs ?? null,
+      csPerMinute: csPerMinute != null ? roundTo(csPerMinute, 2) : null,
+      damage: person.stats?.damage ?? null,
+      damagePerMinute: damagePerMinute != null ? roundTo(damagePerMinute, 1) : null,
+      vision: person.stats?.vision ?? null,
+    },
+  };
+}
+
 /**
- * Builds an internal BPM LoL Member Profile dossier for an active Member.
+ * Builds the Member Profile of an active Member.
  * Strictly internal custom-match performance — never includes external Riot solo-queue rank.
  */
 export function buildMemberProfile(
   member: Member,
   context: MemberProfileContext,
 ): MemberProfile {
-  const standings =
-    context.standings ??
-    [...context.matches].reverse().find((m) => m.standings.length > 0)?.standings ??
-    [];
+  const appearances = findAppearances(member, context);
   const recentLimit = clampRecentCount(context.recentMatches);
-
-  const standing = standings.find(
-    (row) => findActiveMemberForStanding(row, [member])?.id === member.id,
-  );
-  const officialRank = standing?.rank ?? null;
-  const estimatedRank =
-    officialRank === null &&
-    typeof member.estimatedRank === "number" &&
-    Number.isSafeInteger(member.estimatedRank) &&
-    member.estimatedRank > 0
-      ? member.estimatedRank
-      : null;
-
-  const appearances: Appearance[] = [];
-  for (const game of context.matches) {
-    for (const person of game.players) {
-      if (!belongsToMember(person, member)) continue;
-      const computed = metrics(game, person);
-      const won =
-        game.winner && person.team ? game.winner === person.team : null;
-      appearances.push({
-        game,
-        person,
-        won,
-        csPerMinute: computed.csPerMinute,
-        damagePerMinute: computed.damagePerMinute,
-      });
-    }
-  }
-
-  const games = appearances.length;
-  const wins = appearances.filter((a) => a.won === true).length;
-  const losses = appearances.filter((a) => a.won === false).length;
-  const decided = wins + losses;
-  const winRate = decided > 0 ? roundTo((wins / decided) * 100, 1) : null;
-
-  const byRole = new Map<string, Appearance[]>();
-  const byChampion = new Map<string, Appearance[]>();
-  for (const app of appearances) {
-    if (app.person.role) {
-      const list = byRole.get(app.person.role) ?? [];
-      list.push(app);
-      byRole.set(app.person.role, list);
-    }
-    if (app.person.champion) {
-      const list = byChampion.get(app.person.champion) ?? [];
-      list.push(app);
-      byChampion.set(app.person.champion, list);
-    }
-  }
-
-  const roleStats: MemberRoleAggregate[] = [...byRole.entries()]
-    .map(([role, list]) => ({ role, ...aggregateBucket(list) }))
-    .sort((a, b) => b.games - a.games || a.role.localeCompare(b.role, "vi"));
-
-  const championStats: MemberChampionAggregate[] = [...byChampion.entries()]
-    .map(([champion, list]) => ({ champion, ...aggregateBucket(list) }))
-    .sort((a, b) => b.games - a.games || a.champion.localeCompare(b.champion, "vi"));
-
-  const recentMatches: MemberRecentMatch[] = [...appearances]
-    .reverse()
-    .slice(0, recentLimit)
-    .map((app) => ({
-      matchId: app.game.id,
-      date: app.game.date,
-      team: app.person.team ?? null,
-      role: app.person.role,
-      champion: app.person.champion,
-      winner: app.game.winner ?? null,
-      won: app.won,
-      kills: app.person.kills,
-      deaths: app.person.deaths,
-      assists: app.person.assists,
-      kda:
-        app.person.kills != null &&
-        app.person.deaths != null &&
-        app.person.assists != null
-          ? `${app.person.kills}/${app.person.deaths}/${app.person.assists}`
-          : "—",
-      grade: app.person.grade,
-      delta: app.person.delta,
-      opponent: app.person.opponent,
-      stats: {
-        gold: app.person.stats?.gold ?? null,
-        cs: app.person.stats?.cs ?? null,
-        csPerMinute:
-          app.csPerMinute != null ? roundTo(app.csPerMinute, 2) : null,
-        damage: app.person.stats?.damage ?? null,
-        damagePerMinute:
-          app.damagePerMinute != null ? roundTo(app.damagePerMinute, 1) : null,
-        vision: app.person.stats?.vision ?? null,
-      },
-    }));
-
-  const recentForm = appearances
-    .map((a) => a.person.grade)
-    .filter(Boolean)
-    .slice(-10);
-
   return {
     id: member.id,
     name: member.name,
@@ -269,18 +223,15 @@ export function buildMemberProfile(
     tag: member.tag,
     accounts: [...member.accounts],
     roles: [...member.roles],
-    officialRank,
-    estimatedRank,
-    score: standing?.score ?? null,
-    leaderboardGames: standing?.games ?? 0,
-    games,
-    wins,
-    losses,
-    winRate,
-    recentForm,
-    roleStats,
-    championStats,
-    recentMatches,
+    ...standingOf(member, context),
+    ...tallyResults(appearances),
+    recentForm: appearances
+      .map((a) => a.person.grade)
+      .filter(Boolean)
+      .slice(-RECENT_FORM_LENGTH),
+    roleStats: aggregateBy(appearances, "role"),
+    championStats: aggregateBy(appearances, "champion"),
+    recentMatches: [...appearances].reverse().slice(0, recentLimit).map(toRecentMatch),
     latestSessionReview: findLatestVerifiedReview(appearances, context.reviews),
   };
 }

@@ -279,23 +279,21 @@ describe("/api/mcp over Streamable HTTP", () => {
       players: ["duongbd"],
     });
     const [profile] = data.memberProfiles;
+    const champions = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(
+      (n) => `Champ${String(n).padStart(2, "0")}`,
+    );
 
-    expect(profile.championStats.map((c: any) => c.champion)).toEqual([
-      "Champ12",
-      "Champ01",
-      "Champ02",
-      "Champ03",
-      "Champ04",
-      "Champ05",
-    ]);
-    expect(profile.otherChampions).toEqual([
-      "Champ06",
-      "Champ07",
-      "Champ08",
-      "Champ09",
-      "Champ10",
-      "Champ11",
-    ]);
+    // One Member asked for by name: every champion's statistics.
+    expect(profile.championStats.map((c: any) => c.champion)).toEqual(champions);
+    expect(profile.otherChampions).toEqual([]);
+
+    // Ten profiles at once: the six most played, and the rest by name.
+    const split = await callTool("prepare_team_split", { players: ATTENDEES });
+    const inSplit = split.data.memberProfiles.find((p: any) => p.id === profile.id);
+    expect(inSplit.championStats.map((c: any) => c.champion)).toEqual(
+      champions.slice(0, 6),
+    );
+    expect(inSplit.otherChampions).toEqual(champions.slice(6));
     expect(profile.roleStats[0].games).toBe(13);
     expect(profile.roleStats[0].grades).toHaveLength(10);
     // The score line and the result are each said once.

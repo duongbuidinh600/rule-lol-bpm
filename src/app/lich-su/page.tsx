@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function MatchHistoryPage() {
   const store = getStore();
-  const [matches, roster] = await Promise.all([store.listMatches(), store.getRoster()]);
+  const [matches, roster] = await Promise.all([store.listMatches({ playerDetail: false }), store.getRoster()]);
   const sessions = groupSessions(matches);
 
   return (

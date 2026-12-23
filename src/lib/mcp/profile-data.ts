@@ -11,12 +11,39 @@ export interface ProfileData {
   reviews: ReviewsInput;
 }
 
-/** Everything besides the roster that a Member Profile is built from. */
+const KEEP_MS = 60_000;
+
+/**
+ * Remembers one read per Store for a minute. Calls that arrive together share it, and a
+ * failed read is not kept. Not Next's data cache: it refuses entries over 2 MB, which the
+ * Match history will pass.
+ */
+function keptForAMinute<T>(read: (store: Store) => Promise<T>) {
+  const kept = new WeakMap<Store, { since: number; value: Promise<T> }>();
+  return (store: Store): Promise<T> => {
+    const entry = kept.get(store);
+    if (entry && Date.now() - entry.since < KEEP_MS) return entry.value;
+    const value = read(store);
+    kept.set(store, { since: Date.now(), value });
+    value.catch(() => {
+      if (kept.get(store)?.value === value) kept.delete(store);
+    });
+    return value;
+  };
+}
+
+const readMatches = keptForAMinute((store) => store.listMatches());
+const readReviews = keptForAMinute((store) => store.listSessionReviews());
+
+/**
+ * Everything besides the roster that a Member Profile is built from. The standings are
+ * read every time: teams split by old ranks would be wrong.
+ */
 export async function loadProfileData(store: Store): Promise<ProfileData> {
   const [matches, latest, reviews] = await Promise.all([
-    store.listMatches(),
+    readMatches(store),
     store.getLatestStandings(),
-    store.listSessionReviews(),
+    readReviews(store),
   ]);
   return { matches, standings: latest?.standings ?? [], reviews };
 }
@@ -26,9 +53,10 @@ export function profilesFor(
   data: ProfileData,
   roster: Member[],
   recentMatches?: number,
+  championLimit?: number,
 ) {
   return hideArchivedOpponents(
-    buildMemberProfiles(members, { ...data, recentMatches }),
+    buildMemberProfiles(members, { ...data, roster, recentMatches }),
     roster,
-  ).map(toProfileView);
+  ).map((profile) => toProfileView(profile, championLimit));
 }

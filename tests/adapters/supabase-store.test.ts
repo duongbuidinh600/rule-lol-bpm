@@ -319,6 +319,77 @@ describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
     }
   });
 
+  /** Answers as the Data API does for the query parameters that reading Matches uses. */
+  async function ledgerProject() {
+    const { matches } = parseLedgerMarkdown(await readFile(LEDGER_PATH, "utf8"));
+    const rows = matches.map((match, index) => serializeMatchForDb(match, index + 1));
+    const tables: Record<string, object[]> = {
+      matches: rows.map((row) => row.matchRow),
+      match_players: rows.flatMap((row) => row.playerRows),
+      session_standings: rows.flatMap((row) => row.standingRows),
+    };
+    const reads: Array<{ table: string; columns: string[]; rows: number }> = [];
+    const answer: typeof fetch = async (input) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      const table = url.pathname.split("/").at(-1) ?? "";
+      const columns = (url.searchParams.get("select") ?? "")
+        .split(",")
+        .map((column) => column.trim());
+      const ids = /^in\.\((.*)\)$/.exec(url.searchParams.get("match_id") ?? "");
+      const wanted = ids?.[1].split(",").map((id) => id.replaceAll('"', ""));
+      const found = tables[table].filter(
+        (row) => !wanted || wanted.includes((row as { match_id: string }).match_id),
+      );
+      const ordered =
+        url.searchParams.get("order") === "seq.desc" ? [...found].reverse() : found;
+      const limit = Number(url.searchParams.get("limit") ?? 1000);
+      const page = ordered
+        .slice(0, limit)
+        .map((row) =>
+          Object.fromEntries(
+            Object.entries(row).filter(([key]) => columns.includes(key)),
+          ),
+        );
+      reads.push({ table, columns, rows: page.length });
+      return Response.json(page);
+    };
+    const store = new SupabaseStore(
+      createClient("http://supabase.test", "test-key", {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch: answer },
+      }),
+    );
+    return { store, matches, reads };
+  }
+
+  it("reads the history for the public pages without the heavy columns of each player", async () => {
+    const { store, reads } = await ledgerProject();
+
+    const listed = await store.listMatches({ playerDetail: false });
+
+    const asked = reads.find((read) => read.table === "match_players")?.columns;
+    for (const column of ["stats", "loadout", "utility", "score_parts"]) {
+      expect(asked).not.toContain(column);
+    }
+    expect(asked).toContain("grade");
+    expect(listed).toHaveLength(6);
+    expect(listed[0].players[0]).not.toHaveProperty("stats");
+  });
+
+  it("reads only the last Match when only that one is wanted", async () => {
+    const { store, matches, reads } = await ledgerProject();
+
+    const last = await store.getLastMatch();
+
+    expect(last?.id).toBe(matches.at(-1)?.id);
+    expect(last?.players).toHaveLength(10);
+    expect(reads.find((read) => read.table === "matches")?.rows).toBe(1);
+    const players = reads.find((read) => read.table === "match_players");
+    expect(players?.rows).toBe(10);
+    expect(players?.columns).not.toContain("stats");
+    expect(players?.columns).not.toContain("loadout");
+  });
+
   it("replaces the Match history in one database call, so it cannot be half applied", async () => {
     const { matches } = parseLedgerMarkdown(await readFile(LEDGER_PATH, "utf8"));
     const calls: Array<{ path: string; body: Record<string, unknown> }> = [];

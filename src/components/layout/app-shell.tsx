@@ -27,6 +27,39 @@ const NAV_ITEMS = [
   { href: "/nguoi-choi", label: "Người chơi", icon: Users },
 ] as const;
 
+function NavLink({
+  item: { href, label, icon: Icon },
+  active,
+  mobile = false,
+}: {
+  item: (typeof NAV_ITEMS)[number];
+  active: boolean;
+  mobile?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "items-center rounded-lg px-3 text-sm font-medium transition-colors",
+        mobile ? "flex gap-2.5 py-2.5" : "inline-flex gap-1.5 py-2",
+        active
+          ? "bg-esports-surface text-esports-text"
+          : "text-esports-muted hover:bg-esports-surface/60 hover:text-esports-text",
+        active && !mobile && "shadow-xs",
+      )}
+    >
+      <Icon
+        className={cn(
+          "size-4",
+          active ? "text-esports-violet" : "text-esports-muted",
+        )}
+      />
+      {label}
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AdminAuthProvider>
@@ -36,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function AppShellLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -68,7 +101,7 @@ function AppShellLayout({ children }: { children: React.ReactNode }) {
               <span className="flex size-8 items-center justify-center rounded-lg border border-esports-violet/40 bg-esports-violet/15 text-esports-violet">
                 <Shield className="size-4" />
               </span>
-              <span>
+              <span className="whitespace-nowrap">
                 BPM <strong className="text-esports-violet">LoL</strong>
               </span>
             </Link>
@@ -77,30 +110,13 @@ function AppShellLayout({ children }: { children: React.ReactNode }) {
               aria-label="Điều hướng chính"
               className="hidden items-center gap-1 md:flex"
             >
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                const active = isActive(href);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      active
-                        ? "bg-esports-surface text-esports-text shadow-xs"
-                        : "text-esports-muted hover:bg-esports-surface/60 hover:text-esports-text",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4",
-                        active ? "text-esports-violet" : "text-esports-muted",
-                      )}
-                    />
-                    {label}
-                  </Link>
-                );
-              })}
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={isActive(item.href)}
+                />
+              ))}
             </nav>
           </div>
 
@@ -131,30 +147,14 @@ function AppShellLayout({ children }: { children: React.ReactNode }) {
             className="border-t border-esports-border bg-esports-panel px-4 py-3 md:hidden"
           >
             <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                const active = isActive(href);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                      active
-                        ? "bg-esports-surface text-esports-text"
-                        : "text-esports-muted hover:bg-esports-surface/60 hover:text-esports-text",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4",
-                        active ? "text-esports-violet" : "text-esports-muted",
-                      )}
-                    />
-                    {label}
-                  </Link>
-                );
-              })}
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={isActive(item.href)}
+                  mobile
+                />
+              ))}
             </div>
           </nav>
         )}

@@ -1,7 +1,7 @@
+import { OFFLINE_MESSAGE } from "@/lib/client-messages";
 import type { Roster } from "@/lib/domain/types";
 import type { UpdateMemberProfileInput } from "@/lib/ports/store";
 
-const OFFLINE_MESSAGE = "Không thể kết nối máy chủ. Vui lòng thử lại.";
 const SAVE_FAILED_MESSAGE = "Chưa lưu được thay đổi.";
 
 export type SaveMemberResult =

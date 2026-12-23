@@ -49,7 +49,7 @@ describe("Session analysis report download", () => {
       await res.arrayBuffer(),
     );
     expect(text).toMatch(/^# Phân tích cá nhân · 17\/12\/2026\n/);
-    expect(text).toContain("## Tổng quan hai ván");
+    expect(text).toContain("## Tổng quan buổi đấu");
     expect(text).toContain("## Dont Lie Me#vn2 · #hungnh");
     expect(text).toContain("Ưu tiên cuối BXH");
     expect(text).toContain(reviews["2026-12-17"].players["Dont Lie Me#vn2"].title);
@@ -61,7 +61,7 @@ describe("Session analysis report download", () => {
     await useStore(changed);
 
     const text = await (await download("2026-12-17")).text();
-    expect(text).not.toContain("## Tổng quan hai ván");
+    expect(text).not.toContain("## Tổng quan buổi đấu");
     expect(text).toContain("## Cách đọc và giới hạn");
   });
 

@@ -20,7 +20,7 @@ import type { PersonView } from "./session-view";
  */
 export function PlayerSwitcher({ people }: { people: PersonView[] }) {
   const pathname = usePathname();
-  const requested = useSearchParams().get("player");
+  const requested = useSearchParams()?.get("player") ?? null;
   const selected = selectPerson(people, requested);
 
   // Next.js follows the History API, so this switches without a server request.

@@ -35,12 +35,21 @@ async function main(): Promise<void> {
       `  [roster] database is already at revision ${mutableResult.rosterRevision} -> left unchanged`,
     );
   }
+  for (const date of summary.keptReviewDates) {
+    console.log(`  review ${date}: already stored -> left unchanged`);
+  }
   for (const review of bundle.sessionReviews) {
+    if (summary.keptReviewDates.includes(review.date)) continue;
     const hashes = Object.entries(review.reviewedMatches)
       .map(([id, hash]) => `${id}=${hash}`)
       .join(", ");
     console.log(
       `  review ${review.date}: ${hashes}${review.itemSource ? ` (itemSource=${review.itemSource.patch})` : ""}`,
+    );
+  }
+  for (const skipped of bundle.skippedReviews) {
+    console.warn(
+      `  [skipped] review ${skipped.date}: the ledger was corrected since it was written. Read session-reviews/${skipped.date}.json against the new statistics, then run import-review. (${skipped.reason})`,
     );
   }
   for (const skipped of bundle.skippedLineups) {
