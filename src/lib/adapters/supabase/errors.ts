@@ -15,7 +15,7 @@ export function isPostgrestConflict(error: PostgrestLikeError): boolean {
   );
 }
 
-export function isPostgrestValidation(error: PostgrestLikeError): boolean {
+function isPostgrestValidation(error: PostgrestLikeError): boolean {
   return (
     error.details === "VALIDATION" ||
     Boolean(error.message?.startsWith("VALIDATION:")) ||

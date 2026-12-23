@@ -1,7 +1,7 @@
 import { matchAttendeeInputs } from "@/lib/domain/team-split";
 import type { AttendeeMatchResult, Member } from "@/lib/domain/types";
 
-export const REQUIRED_ATTENDEES = 10;
+const REQUIRED_ATTENDEES = 10;
 
 export interface ResolvedAttendees extends AttendeeMatchResult {
   /** Distinct matched Members, in the order they were first named. */

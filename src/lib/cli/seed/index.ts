@@ -7,8 +7,6 @@ import type {
 } from "./types";
 
 export { prepareSeedBundle } from "./bundle";
-export { parseLegacyFundEntries } from "./fund";
-export { parseLegacyLineupRecord } from "./lineups";
 export { reAttestSessionReviews } from "./re-attestation";
 export type * from "./types";
 
@@ -16,7 +14,7 @@ export type * from "./types";
  * Convenience helper for seeding mutable data and Session Reviews into any
  * SeedableStore (`SupabaseStore` in production/smoke checks, `MemoryStore` in tests).
  */
-export async function seedRosterAndMutableData(
+async function seedRosterAndMutableData(
   store: SeedableStore,
   bundle: PreparedSeedBundle,
 ): Promise<

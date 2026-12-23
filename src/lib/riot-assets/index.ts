@@ -29,8 +29,8 @@ export interface RuneCatalog {
 
 const DDRAGON_BASE = "https://ddragon.leagueoflegends.com/cdn";
 
-export const championCatalog = championCatalogJson as ChampionCatalog;
-export const equipmentCatalog = equipmentCatalogJson as unknown as EquipmentCatalog;
+const championCatalog = championCatalogJson as ChampionCatalog;
+const equipmentCatalog = equipmentCatalogJson as unknown as EquipmentCatalog;
 
 const championFiles = new Map<string, string>(Object.entries(championCatalog.files));
 
@@ -50,7 +50,7 @@ export function headerKey(value: string): string {
     .replace(/^_|_$/g, "");
 }
 
-export function championKey(value: string): string {
+function championKey(value: string): string {
   return headerKey(value).replace(/_/g, "");
 }
 

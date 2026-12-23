@@ -14,8 +14,7 @@ import { getAdminAuth } from "@/lib/runtime/services";
 
 export const ADMIN_ACCESS_COOKIE = "bpm_admin_access";
 export const ADMIN_REFRESH_COOKIE = "bpm_admin_refresh";
-export const ADMIN_SINCE_COOKIE = "bpm_admin_since";
-export const ADMIN_COOKIE_MAX_AGE_SECONDS = ADMIN_SESSION_SECONDS;
+const ADMIN_SINCE_COOKIE = "bpm_admin_since";
 
 const UNAUTHENTICATED_MESSAGE =
   "Hãy đăng nhập quản trị để thực hiện thao tác này.";
@@ -76,7 +75,7 @@ function parseCookies(cookieHeader: string | null): Map<string, string> {
   return cookies;
 }
 
-export function readAdminTokensFromRequest(req: Request): {
+function readAdminTokensFromRequest(req: Request): {
   accessToken: string | null;
   refreshToken: string | null;
   sessionProof: string | undefined;

@@ -80,7 +80,7 @@ function blueSlotsOf(
     : [...LEGACY_BLUE_SLOTS];
 }
 
-export function parseLegacyLineupRecord(
+function parseLegacyLineupRecord(
   matchDate: string,
   payload: LegacyLineupPayload,
   roster: Roster,
