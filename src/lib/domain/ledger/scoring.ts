@@ -6,9 +6,9 @@ import type { Match, MatchPlayer, SessionStanding } from "../types";
 /** From this date on, the matchup points of a participant are checked. */
 const MATCHUP_RULE_FROM = "2026-12-15";
 /** From this date on, role multipliers and the bottom-of-table priority are checked. */
-const PRIORITY_RULE_FROM = "2026-12-17";
+export const PRIORITY_RULE_FROM = "2026-12-17";
 
-const ROLE_MULTIPLIERS = new Map<string, number>([
+export const ROLE_MULTIPLIERS = new Map<string, number>([
   ["Top", 1.05],
   ["Rừng", 1.05],
   ["Mid", 1.05],

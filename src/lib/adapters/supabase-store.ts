@@ -13,7 +13,9 @@ import type {
   ListMatchesOptions,
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
+  SaveSessionMatchOptions,
   Store,
+  StoredLedgerEntry,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
@@ -28,6 +30,12 @@ import {
   listMatchesByDate,
   replaceMatches,
 } from "./supabase/matches";
+import {
+  getHistoryVersion,
+  listLedgerEntries,
+  removeSessionMatch,
+  saveSessionMatch,
+} from "./supabase/recording";
 import {
   getSessionReview,
   listSessionReviews,
@@ -122,6 +130,22 @@ export class SupabaseStore implements SeedableStore {
     options: ReplaceMatchesOptions = {},
   ): Promise<ReplaceMatchesResult> {
     return replaceMatches(this.client, matches, options);
+  }
+
+  getHistoryVersion(): Promise<string> {
+    return getHistoryVersion(this.client);
+  }
+
+  listLedgerEntries(): Promise<StoredLedgerEntry[]> {
+    return listLedgerEntries(this.client);
+  }
+
+  saveSessionMatch(match: Match, options: SaveSessionMatchOptions): Promise<void> {
+    return saveSessionMatch(this.client, match, options);
+  }
+
+  removeSessionMatch(id: string, expectedVersion: string): Promise<void> {
+    return removeSessionMatch(this.client, id, expectedVersion);
   }
 
   upsertSessionReviews(

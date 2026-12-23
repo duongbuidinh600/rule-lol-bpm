@@ -24,10 +24,17 @@ import type {
   ListMatchesOptions,
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
+  SaveSessionMatchOptions,
+  StoredLedgerEntry,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
-import { assertUniqueMatches, selectRemovedMatchIds } from "./history-plan";
+import {
+  assertOpenSession,
+  assertSessionMatch,
+  assertUniqueMatches,
+  selectRemovedMatchIds,
+} from "./history-plan";
 import {
   isRosterSeeded,
   selectMissingFundEntries,
@@ -72,6 +79,8 @@ export class MemoryStore implements SeedableStore {
   private lineups: Map<string, StoredLineup>;
   private fundEntries: FundEntry[];
   private matches: Match[];
+  private historyWrites = 0;
+  private ledgerEntries = new Map<string, string>();
   private reviews: Map<string, SessionReview>;
   private healthy: boolean;
   private now: () => Date;
@@ -347,7 +356,50 @@ export class MemoryStore implements SeedableStore {
       ...match,
       seq: match.seq ?? idx + 1,
     }));
+    this.historyWrites += 1;
+    this.ledgerEntries = new Map();
     return { importedCount: matches.length, removedIds };
+  }
+
+  async getHistoryVersion(): Promise<string> {
+    return this.matches.length === 0 ? "" : String(this.historyWrites);
+  }
+
+  async listLedgerEntries(): Promise<StoredLedgerEntry[]> {
+    return this.orderedMatches().flatMap(({ id }) => {
+      const entry = this.ledgerEntries.get(id);
+      return entry === undefined ? [] : [{ matchId: id, entry }];
+    });
+  }
+
+  private async assertHistoryVersion(expected: string): Promise<void> {
+    if (expected !== (await this.getHistoryVersion())) {
+      throw new StoreConflictError("The Match history changed in the meantime.");
+    }
+  }
+
+  async removeSessionMatch(id: string, expectedVersion: string): Promise<void> {
+    await this.assertHistoryVersion(expectedVersion);
+    const removed = this.matches.find((match) => match.id === id);
+    if (!removed) throw new StoreValidationError(`${id} is not stored.`);
+    assertOpenSession(this.matches, removed);
+    this.matches = this.matches.filter((match) => match !== removed);
+    this.ledgerEntries = new Map([...this.ledgerEntries].filter(([key]) => key !== id));
+    this.historyWrites += 1;
+  }
+
+  async saveSessionMatch(
+    match: Match,
+    { ledgerEntry, expectedVersion }: SaveSessionMatchOptions,
+  ): Promise<void> {
+    await this.assertHistoryVersion(expectedVersion);
+    assertSessionMatch(this.matches, match, ledgerEntry);
+    this.matches = [
+      ...this.matches.filter((stored) => stored.id !== match.id),
+      structuredClone(match),
+    ];
+    this.ledgerEntries = new Map(this.ledgerEntries).set(match.id, ledgerEntry);
+    this.historyWrites += 1;
   }
 
   async upsertSessionReviews(

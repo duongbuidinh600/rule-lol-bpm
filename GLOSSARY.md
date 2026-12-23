@@ -19,7 +19,7 @@ A Riot ID recorded from match history or detached from a Member that is waiting 
 _Avoid_: Orphan account, pending player
 
 **Admin**:
-An authenticated group organizer permitted to edit Members, confirm the Daily Lineup, and record Team Fund entries.
+An authenticated group organizer permitted to edit Members, confirm the Daily Lineup, record Team Fund entries, and record Matches.
 _Avoid_: Moderator, operator, superuser
 
 ### Matches & Ranking
@@ -31,6 +31,14 @@ _Avoid_: Day, event, round
 **Match**:
 One recorded 5v5 custom game identified by a unique match code (such as `VN2-1675188370`) with ten participants, team objectives, and per-player scores.
 _Avoid_: Game, round
+
+**Open Session**:
+The latest Session while it has recorded Matches but no closing Leaderboard; its Matches can still be corrected, and ranks have not moved yet.
+_Avoid_: Pending session, draft session
+
+**Ledger Entry**:
+The Markdown block of one Match in `lich-su-bang-xep-hang-lol.md`. A Match recorded over MCP keeps its entry in the database until it is exported to that file.
+_Avoid_: Match log, record
 
 **Leaderboard**:
 The continuous, non-resetting group ranking ordered by cumulative score across all finalized Sessions.

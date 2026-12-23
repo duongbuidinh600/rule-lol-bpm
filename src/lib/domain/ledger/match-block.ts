@@ -30,7 +30,7 @@ const OBJECTIVE_FIELDS = [
 ] as const;
 
 export const FINAL_STANDINGS = "Đã chốt cuối buổi";
-const PENDING_STANDINGS = "Chờ chốt cuối buổi";
+export const PENDING_STANDINGS = "Chờ chốt cuối buổi";
 
 function parseBans(block: string, patch: string): MatchBans | undefined {
   const side = (name: string): MatchBan[] =>

@@ -25,6 +25,8 @@ const FUNCTIONS = [
   "upsert_daily_lineup",
   "append_fund_entry",
   "replace_match_history",
+  "save_session_match",
+  "remove_session_match",
 ];
 
 async function smoke(project: FakeProject, cwd?: string) {
