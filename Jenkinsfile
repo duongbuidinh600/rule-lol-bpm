@@ -1,6 +1,6 @@
 // Pipeline for bpm/rule-lol-bpm/main
 // Runs on the permanent agent jenkins-slave-1.
-// Triggered on push to main by .github/workflows/trigger-jenkins.yml via the GitHub plugin endpoint (no polling).
+// Nothing in this repository triggers it any more: a push to main deploys the new site on Vercel.
 pipeline {
   agent { label 'jenkins-slave-1' }
 

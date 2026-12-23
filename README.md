@@ -7,8 +7,8 @@ Tài liệu này dành cho Admin: người chạy site và nhập trận đấu.
 
 ## Website cũ vẫn còn đây
 
-Website cũ (`site-bxh-lol/`, Docker, Jenkins) **vẫn nằm trong repository và vẫn chạy như trước cho đến khi chuyển hẳn sang site mới**.
-Đừng xóa hay sửa các phần đó. Lưu ý: đẩy code lên nhánh `main` vẫn kích hoạt Jenkins deploy website cũ.
+Website cũ (`site-bxh-lol/`, Docker, Jenkins) **vẫn nằm trong repository cho đến khi chuyển hẳn sang site mới**. Đừng xóa hay sửa các phần đó.
+Đẩy code lên nhánh `main` không còn deploy website cũ nữa, nên site cũ đứng yên ở bản cuối.
 
 ## Máy cần có
 
@@ -39,6 +39,10 @@ Dừng lúc nào cũng được rồi chạy lại. Trên Windows, chạy trong 
 | `SITE_URL` | Địa chỉ site đang chạy | Chỉ trên máy |
 
 Đổi biến trên Vercel xong phải deploy lại thì site mới nhận.
+
+### Cập nhật site
+
+Project Vercel đã nối với repository này: mỗi lần đẩy code lên nhánh `main`, Vercel tự build và deploy. Build lỗi thì site giữ nguyên bản đang chạy.
 
 ### Dữ liệu chỉ có trên máy chạy website cũ
 
