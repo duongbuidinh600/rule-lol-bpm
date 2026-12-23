@@ -1,0 +1,30 @@
+import { Badge, gradeToBadgeVariant } from "@/components/ui/badge";
+import { scoreTone } from "@/components/ui/score-tone";
+import { formatPoints, MISSING_VALUE } from "@/lib/domain/format";
+import { cn } from "@/lib/utils";
+
+/** A score change, coloured by its direction. */
+export function SignedPoints({
+  value,
+  className,
+}: {
+  value: number | null | undefined;
+  className?: string;
+}) {
+  return (
+    <span className={cn("tabular-nums", scoreTone(value), className)}>
+      {formatPoints(value, { signed: true })}
+    </span>
+  );
+}
+
+export function GradeBadge({ grade }: { grade: string }) {
+  return (
+    <Badge
+      variant={gradeToBadgeVariant(grade)}
+      className="min-w-8 justify-center px-1.5"
+    >
+      {grade || MISSING_VALUE}
+    </Badge>
+  );
+}

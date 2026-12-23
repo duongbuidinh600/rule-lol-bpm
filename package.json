@@ -1,0 +1,47 @@
+{
+  "name": "bpm-lol",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "tsx scripts/seed.ts",
+    "import-history": "tsx scripts/import-history.ts",
+    "import-review": "tsx scripts/import-review.ts",
+    "smoke-supabase": "tsx scripts/smoke-supabase.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2",
+    "@radix-ui/react-collapsible": "^1",
+    "@radix-ui/react-dialog": "^1",
+    "@radix-ui/react-label": "^2",
+    "@radix-ui/react-popover": "^1",
+    "@radix-ui/react-select": "^2",
+    "@radix-ui/react-slot": "^1",
+    "@supabase/supabase-js": "^2",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "lucide-react": "^0.511",
+    "mcp-handler": "^2",
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19",
+    "sonner": "^2",
+    "tailwind-merge": "^3",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "postcss": "^8",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "^5",
+    "vitest": "^3"
+  }
+}

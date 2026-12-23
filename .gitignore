@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.scratch/
+.env
+.env.local
+.env.*.local
+.local/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+supabase/.temp/

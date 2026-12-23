@@ -1,0 +1,90 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { todayInVietnam } from "@/lib/domain/time";
+import type { DailyLineup } from "@/lib/domain/types";
+import { parseLineupFields } from "@/lib/domain/validators";
+import type { UpsertDailyLineupInput } from "@/lib/ports/store";
+import {
+  type DailyLineupRow,
+  hydrateDailyLineup,
+  isPostgrestConflict,
+  mapPostgrestError,
+  toNullableUuid,
+} from "../supabase-mappers";
+import { checked } from "./query";
+
+async function loadMemberNamesByIds(
+  client: SupabaseClient,
+  ids: string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await client
+    .from("players")
+    .select("id, name")
+    .in("id", ids);
+  if (error) throw mapPostgrestError(error);
+  return new Map(
+    ((data as Array<{ id: string; name: string }>) ?? []).map((row) => [
+      row.id,
+      row.name,
+    ]),
+  );
+}
+
+export async function getDailyLineup(
+  client: SupabaseClient,
+  date: string,
+): Promise<DailyLineup | null> {
+  const { data, error } = await client
+    .from("daily_lineups")
+    .select(
+      "match_date, blue_member_ids, red_member_ids, mode, blue_slots, revision, updated_at, updated_by",
+    )
+    .eq("match_date", date)
+    .maybeSingle();
+
+  if (error) throw mapPostgrestError(error);
+  if (!data) return null;
+
+  const row = data as DailyLineupRow;
+  const allIds = [...row.blue_member_ids, ...row.red_member_ids];
+  const namesById = await loadMemberNamesByIds(client, allIds);
+  return hydrateDailyLineup(row, namesById);
+}
+
+export async function upsertDailyLineup(
+  client: SupabaseClient,
+  input: UpsertDailyLineupInput,
+  adminUserId: string,
+  todayDate?: string,
+): Promise<DailyLineup> {
+  const today = todayDate ?? todayInVietnam();
+  const fields = checked(parseLineupFields(input, today));
+
+  const { data, error } = await client.rpc("upsert_daily_lineup", {
+    p_match_date: today,
+    p_expected_revision: fields.revision,
+    p_blue_member_ids: fields.blue,
+    p_red_member_ids: fields.red,
+    p_mode: fields.mode,
+    p_blue_slots: fields.blueSlots,
+    p_admin_user_id: toNullableUuid(adminUserId),
+  });
+
+  if (error) {
+    if (isPostgrestConflict(error)) {
+      const current = await getDailyLineup(client, today);
+      throw mapPostgrestError(error, { revision: current?.revision ?? 0 });
+    }
+    throw mapPostgrestError(error);
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as
+    DailyLineupRow | undefined;
+  if (!row) {
+    throw new Error("upsert_daily_lineup returned no row.");
+  }
+
+  const allIds = [...row.blue_member_ids, ...row.red_member_ids];
+  const namesById = await loadMemberNamesByIds(client, allIds);
+  return hydrateDailyLineup(row, namesById);
+}

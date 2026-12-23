@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --color-esports-bg: #111317;
+  --color-esports-panel: #191c21;
+  --color-esports-surface: #22252b;
+  --color-esports-border: #30343c;
+  --color-esports-text: #f1f2f4;
+  --color-esports-muted: #b1b6bf;
+  --color-esports-violet: #baa5f3;
+  --color-esports-violet-strong: #9f84ef;
+  --color-esports-blue: #45d7ff;
+  --color-esports-red: #ff728d;
+  --color-esports-gain: #72e0b1;
+  --color-esports-gain-bright: #55ffc1;
+  --color-esports-loss: #ff9aab;
+  --color-esports-gold: #ffe56d;
+
+  --color-grade-s-fg: #ffe0a6;
+  --color-grade-s-bg: #483926;
+  --color-grade-aplus-fg: #f1d7ff;
+  --color-grade-aplus-bg: #4e315e;
+  --color-grade-a-fg: #ded2fb;
+  --color-grade-a-bg: #30283e;
+  --color-grade-b-fg: #c4d7ff;
+  --color-grade-b-bg: #293650;
+  --color-grade-c-fg: #f6c8bc;
+  --color-grade-c-bg: #4c3032;
+  --color-grade-d-fg: #f6b6bd;
+  --color-grade-d-bg: #4e2c38;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  /* Only the root has a colour: a colour on body would cover the picture behind it. */
+  html {
+    background-color: var(--color-esports-bg);
+  }
+
+  /*
+   * The picture behind every page. As a background of its own layer it never holds back
+   * the text. The dark gradient keeps even its brightest spot at 4.5:1 under muted text.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, #111317cc 0%, #111317e6 65%, #111317ed 100%),
+      url("/images/rift-background.webp") center top / cover no-repeat;
+    filter: saturate(0.7);
+  }
+
+  html,
+  body {
+    color: var(--color-esports-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--color-esports-border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-esports-violet);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The header of the home page: the arena shows on the right, the text sits on the left. */
+.hero-arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-arena::before,
+.hero-arena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.hero-arena::before {
+  z-index: -2;
+  background: url("/images/arena.webp") right 42% / cover no-repeat;
+  filter: saturate(0.5);
+}
+
+.hero-arena::after {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #17191e 1%, #17191eed 30%, #15171c65 64%, #15171c18),
+    linear-gradient(0deg, #111317ad, transparent 65%);
+}
+
+/* On a narrow screen the text reaches across the picture, so more of it is shaded. */
+@media (max-width: 620px) {
+  .hero-arena::before {
+    background-position: 65% 45%;
+  }
+
+  .hero-arena::after {
+    background:
+      linear-gradient(90deg, #17191e 1%, #17191ed9 47%, #15171c73),
+      linear-gradient(0deg, #111317b8, transparent);
+  }
+}
