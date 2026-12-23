@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import type { Match } from "@/lib/domain/types";
 
-const LEDGER_PATH = path.resolve(process.cwd(), "lich-su-bang-xep-hang-lol.md");
+const LEDGER_PATH = path.resolve(process.cwd(), "tests/fixtures/ledger-2026-12-17.md");
 const LEGACY_HISTORY_PATH = path.resolve(
   process.cwd(),
   "tests/fixtures/legacy-history.json",
@@ -37,7 +37,7 @@ function stripAssetUrls(match: Match): unknown {
 }
 
 describe("Markdown ledger parser and scoring rule validator", () => {
-  it("parses lich-su-bang-xep-hang-lol.md with 100% parity and Data Dragon CDN URLs", async () => {
+  it("parses the ledger with 100% parity and Data Dragon CDN URLs", async () => {
     const [markdown, legacyRaw] = await Promise.all([
       readFile(LEDGER_PATH, "utf8"),
       readFile(LEGACY_HISTORY_PATH, "utf8"),

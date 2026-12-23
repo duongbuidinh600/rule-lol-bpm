@@ -11,7 +11,7 @@ import {
 import { sourceFingerprint } from "@/lib/domain/analysis";
 import type { Roster } from "@/lib/domain/types";
 
-const LEDGER_PATH = path.resolve(process.cwd(), "lich-su-bang-xep-hang-lol.md");
+const LEDGER_PATH = path.resolve(process.cwd(), "tests/fixtures/ledger-2026-12-17.md");
 const LEGACY_PLAYERS_PATH = path.resolve(
   process.cwd(),
   "tests/fixtures/legacy-players.json",

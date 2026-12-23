@@ -165,7 +165,7 @@ describe("Smoke check: a project that holds real data", () => {
     const matches = await project.store.listMatches();
     await project.store.replaceMatches([
       ...matches,
-      { ...matches[0], id: "VN2-9999999999", seq: 7 },
+      { ...matches[0], id: "VN2-9999999999", seq: matches.length + 1 },
     ]);
     await project.store.upsertSessionReviews([
       { date: "2026-12-20", reviewedMatches: {}, players: {} },
@@ -189,7 +189,10 @@ describe("Smoke check: seed, history import, and revisions", () => {
     expect(lines).toContain(
       "PASS  seed and history import run twice and the second run changes nothing",
     );
-    expect(lines).toContain("PASS  every Match keeps its Source Fingerprint (6 Matches)");
+    const { length: matchCount } = await project.store.listMatches();
+    expect(lines).toContain(
+      `PASS  every Match keeps its Source Fingerprint (${matchCount} Matches)`,
+    );
     expect(lines).toContain(
       "PASS  every Session Review matches its stored Matches (3 Session Reviews)",
     );

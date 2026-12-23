@@ -343,7 +343,7 @@ describe("Post-match analysis & Source Fingerprint verification (ported legacy t
     ]);
 
     const ledgerMd = await readFile(
-      path.resolve(process.cwd(), "lich-su-bang-xep-hang-lol.md"),
+      path.resolve(process.cwd(), "tests/fixtures/ledger-2026-12-17.md"),
       "utf8",
     );
     const { matches: parsedMatches } = parseLedgerMarkdown(ledgerMd);

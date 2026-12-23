@@ -8,7 +8,7 @@ import { assertFitsSession } from "@/lib/cli/review-file";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import type { SessionReview } from "@/lib/domain/types";
 
-const LEDGER = path.resolve("lich-su-bang-xep-hang-lol.md");
+const LEDGER = path.resolve("tests/fixtures/ledger-2026-12-17.md");
 const DATE = "2026-12-17";
 
 type ReviewFile = Omit<SessionReview, "reviewedMatches" | "itemSource">;

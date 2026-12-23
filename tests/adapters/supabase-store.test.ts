@@ -21,7 +21,7 @@ import type { Roster, SessionReview } from "@/lib/domain/types";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import { getStore, resetServiceOverrides } from "@/lib/runtime/services";
 
-const LEDGER_PATH = path.resolve(process.cwd(), "lich-su-bang-xep-hang-lol.md");
+const LEDGER_PATH = path.resolve(process.cwd(), "tests/fixtures/ledger-2026-12-17.md");
 const LEGACY_PLAYERS_PATH = path.resolve(
   process.cwd(),
   "tests/fixtures/legacy-players.json",
