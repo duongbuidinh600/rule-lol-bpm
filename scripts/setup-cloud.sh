@@ -556,7 +556,7 @@ if [[ -n "$OLD_LOCAL" ]]; then
     die "Thư mục đó không có team-fund.json hay lineups.json."
 fi
 say "Nếu đã sửa hồ sơ người chơi trên máy cũ, cần thêm file site-bxh-lol/dist/players.json"
-say "của máy đó (không phải file trong repository này)."
+say "của máy đó."
 ask OLD_PLAYERS "Đường dẫn players.json của máy cũ (Enter nếu không sửa gì):"
 if [[ -n "$OLD_PLAYERS" ]]; then
   OLD_PLAYERS=$(clean_path "$OLD_PLAYERS")

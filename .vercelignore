@@ -1,5 +1,5 @@
 # The Vercel CLI reads this file and not .gitignore. Without it, `npx vercel` uploads
-# the old server's data (site-bxh-lol/.local: Admin password, Team Fund) and secrets.
+# secrets and any copy of the old server's data (.local: Admin password, Team Fund).
 .env*
 .local
 .scratch
@@ -7,11 +7,3 @@
 .codegraph
 graphify-out
 coverage
-
-# The old static site and its hosting files are not part of the new one.
-site-bxh-lol
-*.zip
-Dockerfile
-nginx.conf
-Jenkinsfile
-cicd
