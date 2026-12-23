@@ -6,15 +6,9 @@ import type {
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
 } from "@/lib/ports/store";
-import {
-  hydrateMatches,
-  hydrateStanding,
-  mapPostgrestError,
-  type MatchPlayerRow,
-  type MatchRow,
-  serializeMatchForDb,
-  type SessionStandingRow,
-} from "../supabase-mappers";
+import { mapPostgrestError } from "./errors";
+import { hydrateMatches, hydrateStanding, serializeMatchForDb } from "./mappers";
+import type { MatchPlayerRow, MatchRow, SessionStandingRow } from "./rows";
 import { fetchAllRows } from "./query";
 
 const MATCH_COLUMNS =

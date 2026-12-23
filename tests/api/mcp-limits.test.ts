@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/mcp/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import type { Match, Roster } from "@/lib/domain/types";
 import { resetServiceOverrides, setStoreOverride } from "@/lib/runtime/services";
 

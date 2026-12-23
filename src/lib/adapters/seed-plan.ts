@@ -1,9 +1,6 @@
 import type { FundEntry } from "@/lib/domain/types";
 import { StoreConflictError } from "@/lib/ports/errors";
-import type {
-  SeedDailyLineupRecord,
-  SeedFundEntryRecord,
-} from "./supabase-mappers";
+import type { SeedDailyLineupRecord, SeedFundEntryRecord } from "@/lib/ports/seed";
 
 /*
  * The seed can be run again after go-live, so these rules decide what it may still

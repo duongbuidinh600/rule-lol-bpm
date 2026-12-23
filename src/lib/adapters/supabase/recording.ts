@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Match } from "@/lib/domain/types";
 import type { SaveSessionMatchOptions, StoredLedgerEntry } from "@/lib/ports/store";
-import { mapPostgrestError, serializeMatchForDb } from "../supabase-mappers";
+import { mapPostgrestError } from "./errors";
+import { serializeMatchForDb } from "./mappers";
 
 /** Postgres's code for a column that does not exist. */
 const UNDEFINED_COLUMN = "42703";

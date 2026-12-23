@@ -1,4 +1,4 @@
-import type { SeedFundEntryRecord } from "@/lib/adapters/supabase-mappers";
+import type { SeedFundEntryRecord } from "@/lib/ports/seed";
 import { INPUT_LIMITS } from "@/lib/domain/validators";
 import type { FundEntryKind } from "@/lib/domain/types";
 
@@ -14,7 +14,7 @@ interface LegacyFundEntryPayload {
   updatedAt?: string;
 }
 
-interface LegacyFundFile {
+export interface LegacyFundFile {
   balance?: number | null;
   revision?: number;
   updatedAt?: string | null;

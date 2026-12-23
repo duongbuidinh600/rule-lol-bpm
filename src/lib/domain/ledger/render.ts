@@ -6,7 +6,7 @@ import { formatVietnamDate } from "../time";
 import { FINAL_STANDINGS, PENDING_STANDINGS } from "./match-block";
 
 /** The rules that the scores of `scoring/` follow. */
-export const SCORING_RULE = "Hệ số vị trí và ưu tiên cuối BXH · 17/12/2026";
+const SCORING_RULE = "Hệ số vị trí và ưu tiên cuối BXH · 17/12/2026";
 
 export interface EntryPlayer extends ReplayPerson, MatchScore {
   /** Participant reference, which also finds the row in the standings. */

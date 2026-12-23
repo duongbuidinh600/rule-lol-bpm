@@ -25,7 +25,6 @@ async function main(): Promise<void> {
     const playersPath = await resolveInputPath(
       playersFlagPath === undefined ? undefined : path.resolve(playersFlagPath),
       [
-        path.resolve(process.cwd(), "site-bxh-lol/dist/players.json"),
         path.resolve(process.cwd(), "tests/fixtures/legacy-players.json"),
       ],
     );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import { AuthError } from "@/lib/ports/errors";
 
 describe("StubAdminAuth adapter", () => {

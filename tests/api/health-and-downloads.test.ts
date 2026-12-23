@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getLedgerDownload } from "@/app/api/downloads/ledger/route";
 import { GET as getRulesDownload } from "@/app/api/downloads/rules/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import { resetServiceOverrides, setStoreOverride } from "@/lib/runtime/services";
 
 afterEach(() => {

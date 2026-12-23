@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
-import { sessionProof } from "@/lib/adapters/session-stamp";
-import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
+import { sessionProof } from "@/lib/adapters/supabase/session-stamp";
+import { SupabaseAdminAuth } from "@/lib/adapters/supabase/admin-auth";
 import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_REFRESH_COOKIE,

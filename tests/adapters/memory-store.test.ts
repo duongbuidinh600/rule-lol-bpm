@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import type { Match, Roster } from "@/lib/domain/types";
 

@@ -1,11 +1,11 @@
-import { MemoryStore, type MemoryStoreOptions } from "@/lib/adapters/memory-store";
+import { MemoryStore, type MemoryStoreOptions } from "@/lib/adapters/memory/store";
 import type {
   FunctionName,
   SmokeProject,
   TableAction,
   TableName,
 } from "@/lib/cli/smoke/project";
-import type { PostgrestLikeError } from "@/lib/adapters/supabase-mappers";
+import type { PostgrestLikeError } from "@/lib/adapters/supabase/errors";
 
 /** MemoryStore that remembers which dates have a Daily Lineup. */
 export class FakeStore extends MemoryStore {

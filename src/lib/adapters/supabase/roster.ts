@@ -3,16 +3,14 @@ import type { Roster } from "@/lib/domain/types";
 import { normalizeKey, parseMemberEditFields } from "@/lib/domain/validators";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import type { UpdateMemberProfileInput } from "@/lib/ports/store";
-import {
-  hydrateRoster,
-  isPostgrestConflict,
-  mapPostgrestError,
-  type PlayerAccountRow,
-  type PlayerRow,
-  type RosterMetaRow,
-  toNullableUuid,
-  type UnassignedAccountRow,
-} from "../supabase-mappers";
+import { isPostgrestConflict, mapPostgrestError } from "./errors";
+import { hydrateRoster, toNullableUuid } from "./mappers";
+import type {
+  PlayerAccountRow,
+  PlayerRow,
+  RosterMetaRow,
+  UnassignedAccountRow,
+} from "./rows";
 import { checked } from "./query";
 
 export async function getRoster(client: SupabaseClient): Promise<Roster> {

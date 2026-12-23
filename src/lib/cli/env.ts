@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
-} from "@/lib/adapters/supabase-store";
+} from "@/lib/adapters/supabase/store";
 
 /**
  * Loads `.env.local` and `.env` from `cwd` without overriding already-set
@@ -38,7 +38,7 @@ export async function loadLocalEnv(cwd: string = process.cwd()): Promise<void> {
   }
 }
 
-export async function fileExists(filePath: string): Promise<boolean> {
+async function fileExists(filePath: string): Promise<boolean> {
   try {
     await access(filePath);
     return true;
@@ -47,7 +47,7 @@ export async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-export async function resolveFirstExistingPath(
+async function resolveFirstExistingPath(
   candidates: Array<string | undefined | null>,
 ): Promise<string | null> {
   for (const candidate of candidates) {

@@ -33,5 +33,5 @@
     "vitest.config.ts",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "site-bxh-lol"]
+  "exclude": ["node_modules"]
 }

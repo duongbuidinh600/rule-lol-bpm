@@ -1,10 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ValidationResult } from "@/lib/domain/validators";
 import { StoreValidationError } from "@/lib/ports/errors";
-import {
-  mapPostgrestError,
-  type PostgrestLikeError,
-} from "../supabase-mappers";
+import { mapPostgrestError, type PostgrestLikeError } from "./errors";
 
 /** Supabase cuts every response at 1000 rows by default, without an error. */
 const PAGE_SIZE = 1000;

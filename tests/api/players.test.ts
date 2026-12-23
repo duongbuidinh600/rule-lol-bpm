@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, PUT } from "@/app/api/players/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { MemoryStore } from "@/lib/adapters/memory/store";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import { ADMIN_ACCESS_COOKIE } from "@/lib/auth/session";
 import type { Roster } from "@/lib/domain/types";
 import {

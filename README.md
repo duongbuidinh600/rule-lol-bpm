@@ -1,14 +1,15 @@
 # BPM LoL
 
 Website của nhóm custom LoL 5v5: bảng xếp hạng, lịch sử trận, phân tích buổi đấu, chia team, hồ sơ người chơi và quỹ team.
-Repository này có bản site mới (Next.js, dữ liệu trên Supabase, chạy trên Vercel).
+Site viết bằng Next.js, dữ liệu trên Supabase, chạy trên Vercel.
 
 Tài liệu này dành cho Admin: người chạy site và nhập trận đấu.
 
-## Website cũ vẫn còn đây
+## Website cũ
 
-Website cũ (`site-bxh-lol/`, Docker, Jenkins) **vẫn nằm trong repository cho đến khi chuyển hẳn sang site mới**. Đừng xóa hay sửa các phần đó.
-Đẩy code lên nhánh `main` không còn deploy website cũ nữa, nên site cũ đứng yên ở bản cuối.
+Code của website cũ (`site-bxh-lol/`, Docker, Jenkins, Kubernetes) đã được gỡ khỏi nhánh `main`. Bản cuối nằm ở tag Git `legacy-static`.
+
+**Trên máy đang chạy website cũ, đừng pull `main` cho đến khi đã nhập xong [quỹ và đội hình cũ](#dữ-liệu-chỉ-có-trên-máy-chạy-website-cũ)**: pull sẽ xóa các file mà website đó cần để chạy.
 
 ## Máy cần có
 
@@ -258,5 +259,20 @@ npm run build
 
 Không có `.env.local` thì các trang vẫn mở được nhưng trống. Khi `.env.local` trỏ vào project thật, mọi thay đổi bạn làm trên máy là thay đổi thật.
 GitHub Actions chạy `typecheck`, `test` và `build` cho mỗi pull request và mỗi lần push lên `main`.
+
+### Cấu trúc thư mục
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `src/app/` | Trang và API của site |
+| `src/components/` | Giao diện, chia theo tính năng; `ui/` là các thành phần dùng chung |
+| `src/lib/domain/` | Luật chấm điểm, đọc sổ, phân tích, chia team; không phụ thuộc database |
+| `src/lib/ports/` | Interface của kho dữ liệu và đăng nhập Admin |
+| `src/lib/adapters/` | Phần cài đặt các interface đó: `supabase/` cho site thật, `memory/` cho test và khi thiếu `.env.local` |
+| `src/lib/recording/`, `src/lib/mcp/` | Ghi trận từ replay, và hai MCP server |
+| `src/lib/cli/`, `scripts/` | Phần xử lý của các lệnh `npm run …`, và file chạy lệnh |
+| `supabase/migrations/` | Các bảng và hàm của database |
+| `session-reviews/` | Bài phân tích từng buổi |
+| `tests/` | Test; `tests/fixtures/legacy-*.json` cũng là dữ liệu website cũ mà `seed` nhập |
 
 Thuật ngữ: [`GLOSSARY.md`](GLOSSARY.md). Quyết định kiến trúc: [`docs/adr/`](docs/adr/).

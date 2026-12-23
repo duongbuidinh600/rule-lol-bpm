@@ -1,11 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SessionReview } from "@/lib/domain/types";
-import {
-  hydrateSessionReview,
-  mapPostgrestError,
-  serializeSessionReviewForDb,
-  type SessionReviewRow,
-} from "../supabase-mappers";
+import { mapPostgrestError } from "./errors";
+import { hydrateSessionReview, serializeSessionReviewForDb } from "./mappers";
+import type { SessionReviewRow } from "./rows";
 
 const REVIEW_COLUMNS =
   "session_date, basis, overview, item_source, reviewed_matches, players, updated_at";

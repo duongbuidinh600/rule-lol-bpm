@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
-    exclude: ["node_modules", ".next", "site-bxh-lol"],
+    exclude: ["node_modules", ".next"],
     environment: "node",
   },
 });

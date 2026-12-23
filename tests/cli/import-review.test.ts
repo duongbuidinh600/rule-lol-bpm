@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import { parseReviewImportArgs, runReviewImport } from "@/lib/cli/import-review";
 import { assertFitsSession } from "@/lib/cli/review-file";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";

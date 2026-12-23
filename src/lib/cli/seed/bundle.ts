@@ -1,14 +1,17 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SeedDailyLineupRecord } from "@/lib/adapters/supabase-mappers";
+import type { SeedDailyLineupRecord } from "@/lib/ports/seed";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
-import type { Roster } from "@/lib/domain/types";
+import type { Match, Roster, SessionReview } from "@/lib/domain/types";
 import { resolveInputPath } from "../env";
-import { parseLegacyFundEntries } from "./fund";
-import { loadLegacyHistoryFile, loadLegacyReviewsFile } from "./legacy-files";
+import { type LegacyFundFile, parseLegacyFundEntries } from "./fund";
 import { loadLocalLineups, loadPublishedLineup } from "./lineups";
 import { reAttestWhatStillFits } from "./re-attestation";
 import type { PreparedSeedBundle, PrepareSeedBundleOptions } from "./types";
+
+async function readJson<T>(filePath: string): Promise<T> {
+  return JSON.parse(await readFile(filePath, "utf8")) as T;
+}
 
 /** The first of the given file or the default ones that exists. */
 function locate(
@@ -27,15 +30,14 @@ async function loadRoster(
   options: PrepareSeedBundleOptions,
 ): Promise<{ playersPath: string; roster: Roster }> {
   const playersPath = await locate(cwd, options.playersPath, [
-    "site-bxh-lol/dist/players.json",
     "tests/fixtures/legacy-players.json",
   ]);
   if (!playersPath) {
     throw new Error(
-      "Could not locate legacy players.json (checked --players, site-bxh-lol/dist/players.json, and tests/fixtures/legacy-players.json).",
+      "Could not locate legacy players.json (checked --players and tests/fixtures/legacy-players.json).",
     );
   }
-  const roster = JSON.parse(await readFile(playersPath, "utf8")) as Roster;
+  const roster = await readJson<Roster>(playersPath);
   return { playersPath, roster };
 }
 
@@ -47,7 +49,6 @@ async function loadLineups(
   roster: Roster,
 ) {
   const lineupPath = await locate(cwd, options.lineupPath, [
-    "site-bxh-lol/dist/team-lineup.json",
     "tests/fixtures/legacy-lineup.json",
   ]);
   const published = await loadPublishedLineup(lineupPath, roster);
@@ -77,7 +78,7 @@ async function loadFund(
 ) {
   const fundPath = await locate(cwd, options.fundPath, localDefaults);
   if (!fundPath) return { fundPath, fundEntries: [] };
-  const raw = JSON.parse(await readFile(fundPath, "utf8"));
+  const raw = await readJson<LegacyFundFile>(fundPath);
   return { fundPath, fundEntries: parseLegacyFundEntries(raw) };
 }
 
@@ -86,17 +87,15 @@ async function loadSessionReviews(
   options: PrepareSeedBundleOptions,
 ) {
   const reviewsPath = await locate(cwd, options.reviewsPath, [
-    "site-bxh-lol/dist/analysis-commentary.js",
     "tests/fixtures/legacy-reviews.json",
   ]);
   if (!reviewsPath) {
     throw new Error(
-      "Could not locate legacy Session Reviews (checked --reviews, site-bxh-lol/dist/analysis-commentary.js, and tests/fixtures/legacy-reviews.json).",
+      "Could not locate legacy Session Reviews (checked --reviews and tests/fixtures/legacy-reviews.json).",
     );
   }
   const legacyHistoryPath = await locate(cwd, options.legacyHistoryPath, [
     "tests/fixtures/legacy-history.json",
-    "site-bxh-lol/dist/history-data.js",
   ]);
   if (!legacyHistoryPath) {
     throw new Error(
@@ -109,8 +108,8 @@ async function loadSessionReviews(
   );
 
   const [legacyReviews, legacyHistory, ledgerMarkdown] = await Promise.all([
-    loadLegacyReviewsFile(reviewsPath),
-    loadLegacyHistoryFile(legacyHistoryPath),
+    readJson<Record<string, SessionReview>>(reviewsPath),
+    readJson<Match[]>(legacyHistoryPath),
     readFile(ledgerPath, "utf8"),
   ]);
   return {
