@@ -14,7 +14,7 @@ interface LegacyFundEntryPayload {
   updatedAt?: string;
 }
 
-interface LegacyFundFile {
+export interface LegacyFundFile {
   balance?: number | null;
   revision?: number;
   updatedAt?: string | null;

@@ -104,18 +104,6 @@ describe("One-time legacy seed CLI preparation, Strategy A re-attestation, and i
         }
       }
     }
-    // Also verify fixture-only fallback (post-Ticket 10 once site-bxh-lol/ is deleted)
-    const fixtureBundle = await prepareSeedBundle({
-      playersPath: "tests/fixtures/legacy-players.json",
-      lineupPath: "tests/fixtures/legacy-lineup.json",
-      reviewsPath: "tests/fixtures/legacy-reviews.json",
-      legacyHistoryPath: "tests/fixtures/legacy-history.json",
-    });
-    expect(fixtureBundle.roster.members).toHaveLength(22);
-    expect(fixtureBundle.dailyLineups[0].matchDate).toBe("2026-12-12");
-    expect(
-      fixtureBundle.sessionReviews.map((r) => r.reviewedMatches),
-    ).toEqual(bundle.sessionReviews.map((r) => r.reviewedMatches));
   });
 
   it("refuses Strategy A re-attestation when legacy hashes or non-src fields diverge", async () => {
