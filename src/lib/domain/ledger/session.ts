@@ -1,7 +1,7 @@
 /* What the Matches of one Session must add up to, and what carries over between them. */
 import type { Match, SessionStanding } from "../types";
 import { invalid } from "./markdown";
-import { FINAL_STANDINGS } from "./match-block";
+import { FINAL_STANDINGS, PENDING_STANDINGS } from "./match-block";
 
 export interface Tally {
   /** The standings the current Session opened with, by participant reference. */
@@ -88,4 +88,21 @@ export function closeStandings(tally: Tally, match: Match): SessionStanding[] {
       };
     })
     .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}
+
+/** The tally after a stored history, whose Matches were checked when they were recorded. */
+export function tallyHistory(matches: Match[]): Tally {
+  return matches.reduce(
+    (tally, match, i) =>
+      addPoints(
+        openSession(
+          tally,
+          match,
+          matches[i - 1],
+          match.sessionStandings ? FINAL_STANDINGS : PENDING_STANDINGS,
+        ),
+        match,
+      ),
+    emptyTally(),
+  );
 }
