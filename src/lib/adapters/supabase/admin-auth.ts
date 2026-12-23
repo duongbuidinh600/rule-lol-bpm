@@ -9,7 +9,7 @@ import {
 } from "@/lib/ports/admin-auth";
 import { AuthError, AuthUnavailableError } from "@/lib/ports/errors";
 import { readSignInTime, sessionProof, type TokenKind } from "./session-stamp";
-import { answerOnce } from "./supabase-auth-fetch";
+import { answerOnce } from "./auth-fetch";
 
 export interface SupabaseAdminAuthOptions {
   url: string;

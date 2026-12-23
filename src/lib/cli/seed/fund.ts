@@ -1,4 +1,4 @@
-import type { SeedFundEntryRecord } from "@/lib/adapters/supabase-mappers";
+import type { SeedFundEntryRecord } from "@/lib/ports/seed";
 import { INPUT_LIMITS } from "@/lib/domain/validators";
 import type { FundEntryKind } from "@/lib/domain/types";
 

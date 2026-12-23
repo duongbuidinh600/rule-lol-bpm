@@ -1,4 +1,4 @@
-import type { SeedableStore } from "@/lib/adapters/supabase-store";
+import type { SeedableStore } from "@/lib/ports/seed";
 import { prepareSeedBundle } from "./bundle";
 import type {
   PreparedSeedBundle,

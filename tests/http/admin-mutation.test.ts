@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import { ADMIN_ACCESS_COOKIE, ADMIN_REFRESH_COOKIE } from "@/lib/auth/session";
 import { handleAdminMutation } from "@/lib/http/admin-mutation";
 import { noStoreJson } from "@/lib/http/guards";

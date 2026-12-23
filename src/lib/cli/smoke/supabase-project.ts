@@ -2,11 +2,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   mapPostgrestError,
   type PostgrestLikeError,
-} from "@/lib/adapters/supabase-mappers";
+} from "@/lib/adapters/supabase/errors";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
-} from "@/lib/adapters/supabase-store";
+} from "@/lib/adapters/supabase/store";
 import type { FunctionName, SmokeProject, TableName } from "./project";
 
 const NOBODY = "bpm-smoke-none";

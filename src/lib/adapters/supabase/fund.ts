@@ -2,13 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TeamFundState } from "@/lib/domain/types";
 import { parseFundFields } from "@/lib/domain/validators";
 import type { AppendFundEntryInput } from "@/lib/ports/store";
-import {
-  type FundEntryRow,
-  hydrateTeamFund,
-  isPostgrestConflict,
-  mapPostgrestError,
-  toNullableUuid,
-} from "../supabase-mappers";
+import { isPostgrestConflict, mapPostgrestError } from "./errors";
+import { hydrateTeamFund, toNullableUuid } from "./mappers";
+import type { FundEntryRow } from "./rows";
 import { checked, fetchAllRows } from "./query";
 
 const FUND_COLUMNS =

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/admin/session/route";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
-import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
+import { SupabaseAdminAuth } from "@/lib/adapters/supabase/admin-auth";
 import { handleAdminMutation } from "@/lib/http/admin-mutation";
 import { resetServiceOverrides, setAdminAuthOverride } from "@/lib/runtime/services";
 

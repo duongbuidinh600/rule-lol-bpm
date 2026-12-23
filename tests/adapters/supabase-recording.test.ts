@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { SupabaseStore } from "@/lib/adapters/supabase-store";
+import { SupabaseStore } from "@/lib/adapters/supabase/store";
 import { StoreConflictError, StoreValidationError } from "@/lib/ports/errors";
 import { recordedMatches } from "../scoring/replay-fixture";
 

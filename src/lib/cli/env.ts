@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
-} from "@/lib/adapters/supabase-store";
+} from "@/lib/adapters/supabase/store";
 
 /**
  * Loads `.env.local` and `.env` from `cwd` without overriding already-set

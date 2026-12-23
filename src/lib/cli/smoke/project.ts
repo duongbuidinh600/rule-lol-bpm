@@ -1,5 +1,5 @@
-import type { PostgrestLikeError } from "@/lib/adapters/supabase-mappers";
-import type { SeedableStore } from "@/lib/adapters/supabase-store";
+import type { PostgrestLikeError } from "@/lib/adapters/supabase/errors";
+import type { SeedableStore } from "@/lib/ports/seed";
 
 export type DatabaseError = PostgrestLikeError;
 

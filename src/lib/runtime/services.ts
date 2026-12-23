@@ -1,11 +1,11 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { MemoryStore } from "@/lib/adapters/memory-store";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
-import { SupabaseAdminAuth } from "@/lib/adapters/supabase-admin-auth";
+import { MemoryStore } from "@/lib/adapters/memory/store";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
+import { SupabaseAdminAuth } from "@/lib/adapters/supabase/admin-auth";
 import {
   createSupabaseServiceClient,
   SupabaseStore,
-} from "@/lib/adapters/supabase-store";
+} from "@/lib/adapters/supabase/store";
 import type { AdminAuth } from "@/lib/ports/admin-auth";
 import type { Store } from "@/lib/ports/store";
 

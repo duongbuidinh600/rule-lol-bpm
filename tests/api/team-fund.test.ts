@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GET, PUT } from "@/app/api/team-fund/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { MemoryStore } from "@/lib/adapters/memory/store";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import { ADMIN_ACCESS_COOKIE } from "@/lib/auth/session";
 import {
   resetServiceOverrides,

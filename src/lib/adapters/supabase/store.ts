@@ -14,14 +14,18 @@ import type {
   ReplaceMatchesOptions,
   ReplaceMatchesResult,
   SaveSessionMatchOptions,
-  Store,
   StoredLedgerEntry,
   UpdateMemberProfileInput,
   UpsertDailyLineupInput,
 } from "@/lib/ports/store";
-import { appendFundEntry, getTeamFund } from "./supabase/fund";
-import { checkHealth } from "./supabase/health";
-import { getDailyLineup, upsertDailyLineup } from "./supabase/lineups";
+import type {
+  SeedableStore,
+  SeedMutableDataInput,
+  SeedMutableDataResult,
+} from "@/lib/ports/seed";
+import { appendFundEntry, getTeamFund } from "./fund";
+import { checkHealth } from "./health";
+import { getDailyLineup, upsertDailyLineup } from "./lineups";
 import {
   getLastMatch,
   getLatestStandings,
@@ -29,30 +33,22 @@ import {
   listMatches,
   listMatchesByDate,
   replaceMatches,
-} from "./supabase/matches";
+} from "./matches";
 import {
   getHistoryVersion,
   listLedgerEntries,
   removeSessionMatch,
   saveSessionMatch,
-} from "./supabase/recording";
+} from "./recording";
 import {
   getSessionReview,
   listSessionReviews,
   upsertSessionReviews,
-} from "./supabase/reviews";
-import { getRoster, updateMemberProfile } from "./supabase/roster";
-import { seedMutableData } from "./supabase/seed";
-import type {
-  SeedMutableDataInput,
-  SeedMutableDataResult,
-} from "./supabase-mappers";
+} from "./reviews";
+import { getRoster, updateMemberProfile } from "./roster";
+import { seedMutableData } from "./seed";
 
-export { createSupabaseServiceClient } from "./supabase/query";
-
-export interface SeedableStore extends Store {
-  seedMutableData(input: SeedMutableDataInput): Promise<SeedMutableDataResult>;
-}
+export { createSupabaseServiceClient } from "./query";
 
 /**
  * Production Store adapter backed by Supabase Postgres over HTTPS via

@@ -2,19 +2,19 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it } from "vitest";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
+import { mapPostgrestError } from "@/lib/adapters/supabase/errors";
 import {
   hydrateDailyLineup,
   hydrateMatches,
   hydrateRoster,
   hydrateSessionReview,
   hydrateTeamFund,
-  mapPostgrestError,
   serializeMatchForDb,
   serializeSessionReviewForDb,
   toNullableUuid,
-} from "@/lib/adapters/supabase-mappers";
-import { SupabaseStore } from "@/lib/adapters/supabase-store";
+} from "@/lib/adapters/supabase/mappers";
+import { SupabaseStore } from "@/lib/adapters/supabase/store";
 import { sourceFingerprint } from "@/lib/domain/analysis";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import type { Roster, SessionReview } from "@/lib/domain/types";

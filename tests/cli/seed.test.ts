@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import { runHistoryImport } from "@/lib/cli/import-history";
 import {
   prepareSeedBundle,

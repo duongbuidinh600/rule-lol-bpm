@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { SeedDailyLineupRecord } from "@/lib/adapters/supabase-mappers";
+import type { SeedDailyLineupRecord } from "@/lib/ports/seed";
 import { findActiveMember } from "@/lib/domain/member-identity";
 import {
   isValidBlueSlotPreset,

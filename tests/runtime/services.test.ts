@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as signIn } from "@/app/api/admin/session/route";
 import { GET as getHealth } from "@/app/api/health/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { MemoryStore } from "@/lib/adapters/memory/store";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import { getAdminAuth, getStore } from "@/lib/runtime/services";
 
 const SETTINGS = [

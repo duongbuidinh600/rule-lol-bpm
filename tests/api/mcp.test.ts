@@ -10,7 +10,7 @@ import {
   vi,
 } from "vitest";
 import { GET, OPTIONS, POST } from "@/app/api/mcp/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import type {
   DailyLineup,
   Match,

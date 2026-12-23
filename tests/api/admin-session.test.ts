@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/admin/session/route";
-import { StubAdminAuth } from "@/lib/adapters/stub-admin-auth";
+import { StubAdminAuth } from "@/lib/adapters/memory/stub-admin-auth";
 import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_REFRESH_COOKIE,

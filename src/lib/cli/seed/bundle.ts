@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SeedDailyLineupRecord } from "@/lib/adapters/supabase-mappers";
+import type { SeedDailyLineupRecord } from "@/lib/ports/seed";
 import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import type { Roster } from "@/lib/domain/types";
 import { resolveInputPath } from "../env";

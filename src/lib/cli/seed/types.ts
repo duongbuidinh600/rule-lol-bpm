@@ -2,8 +2,8 @@ import type {
   SeedDailyLineupRecord,
   SeedFundEntryRecord,
   SeedMutableDataResult,
-} from "@/lib/adapters/supabase-mappers";
-import type { SeedableStore } from "@/lib/adapters/supabase-store";
+} from "@/lib/ports/seed";
+import type { SeedableStore } from "@/lib/ports/seed";
 import type { Roster, SessionReview } from "@/lib/domain/types";
 
 export interface PrepareSeedBundleOptions {

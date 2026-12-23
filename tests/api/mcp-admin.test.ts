@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/mcp/admin/route";
 import { POST as PUBLIC_POST } from "@/app/api/mcp/route";
-import { MemoryStore } from "@/lib/adapters/memory-store";
+import { MemoryStore } from "@/lib/adapters/memory/store";
 import { runLedgerExport } from "@/lib/cli/export-ledger";
 import { prepareHistoryImport, runHistoryImport } from "@/lib/cli/import-history";
 import { sourceFingerprint } from "@/lib/domain/analysis";
