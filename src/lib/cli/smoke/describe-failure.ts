@@ -18,6 +18,8 @@ const MIGRATION_OF: Record<TableName | FunctionName, string> = {
   upsert_daily_lineup: MUTABLE,
   append_fund_entry: MUTABLE,
   replace_match_history: "0003_replace_match_history.sql",
+  save_session_match: "0004_record_session_match.sql",
+  remove_session_match: "0004_record_session_match.sql",
 };
 
 /** How the Data API and Postgres say that a table or a function does not exist. */

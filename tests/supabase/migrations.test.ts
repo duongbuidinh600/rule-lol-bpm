@@ -17,6 +17,11 @@ const MIGRATION_3 = path.join(
   "0003_replace_match_history.sql",
 );
 
+const MIGRATION_4 = path.join(
+  MIGRATIONS_DIR,
+  "0004_record_session_match.sql",
+);
+
 describe("Supabase SQL migrations contract", () => {
   it("0001 defines all mutable tables, constraints, strict RLS with zero anon/authenticated policies, and three atomic RPCs", async () => {
     const sql = await readFile(MIGRATION_1, "utf8");
@@ -146,6 +151,29 @@ describe("Supabase SQL migrations contract", () => {
       /GRANT EXECUTE ON FUNCTION public\.replace_match_history\([^)]*\) TO service_role;/i,
     );
     // Supabase's API roles refuse a DELETE without WHERE, also inside a function.
+    expect(sql).not.toMatch(/DELETE FROM public\.\w+\s*;/i);
+  });
+
+  it("0004 records and removes one Match in functions that only service_role may call, behind the import's lock", async () => {
+    const sql = await readFile(MIGRATION_4, "utf8");
+    const importSql = await readFile(MIGRATION_3, "utf8");
+    const lock = "PERFORM pg_advisory_xact_lock(hashtextextended('public.matches', 0));";
+
+    expect(importSql).toContain(lock);
+    for (const name of ["save_session_match", "remove_session_match"]) {
+      const body = sql.split(`CREATE OR REPLACE FUNCTION public.${name}(`)[1]?.split("$$;")[0];
+      expect(body).toContain(lock);
+      expect(body).toMatch(/SECURITY DEFINER\s+SET search_path = public/i);
+      expect(sql).toMatch(
+        new RegExp(
+          `REVOKE ALL ON FUNCTION public\\.${name}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`,
+          "i",
+        ),
+      );
+      expect(sql).toMatch(
+        new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${name}\\([^)]*\\) TO service_role;`, "i"),
+      );
+    }
     expect(sql).not.toMatch(/DELETE FROM public\.\w+\s*;/i);
   });
 

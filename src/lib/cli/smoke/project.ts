@@ -22,6 +22,8 @@ export const FUNCTIONS = [
   "upsert_daily_lineup",
   "append_fund_entry",
   "replace_match_history",
+  "save_session_match",
+  "remove_session_match",
 ] as const;
 export type FunctionName = (typeof FUNCTIONS)[number];
 

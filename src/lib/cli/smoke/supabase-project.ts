@@ -62,6 +62,18 @@ const CALL_OF: Record<FunctionName, Record<string, unknown>> = {
     p_standings: [],
     p_allow_removal: false,
   },
+  // No history was last changed then, so the function reports a conflict.
+  save_session_match: {
+    p_match: {},
+    p_players: [],
+    p_standings: [],
+    p_ledger_entry: "",
+    p_expected_version: "1970-01-01T00:00:00Z",
+  },
+  remove_session_match: {
+    p_id: NOBODY,
+    p_expected_version: "1970-01-01T00:00:00Z",
+  },
 };
 
 export interface SupabaseSmokeOptions {

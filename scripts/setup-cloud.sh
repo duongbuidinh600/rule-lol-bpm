@@ -439,11 +439,11 @@ say "✓ project trả lời"
 pause "Nhấn Enter"
 
 # ── 3 ─────────────────────────────────────────────────────────────────────
-stage "Tạo bảng và hàm (ba file SQL)"
+stage "Tạo bảng và hàm (các file SQL)"
 apply=yes
 if table_exists roster_meta && table_exists session_reviews; then
-  say "Các bảng đã có. Chạy lại ba file không hại gì."
-  confirm "Chạy lại ba file SQL? (chọn y nếu chưa chắc đã chạy đủ cả ba)" || apply=no
+  say "Các bảng đã có. Chạy lại các file không hại gì."
+  confirm "Chạy lại các file SQL? (chọn y nếu chưa chắc đã chạy đủ)" || apply=no
 fi
 if [[ "$apply" == yes ]]; then
   project_ref="${NEXT_PUBLIC_SUPABASE_URL#https://}"

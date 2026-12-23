@@ -54,6 +54,18 @@ export interface ReplaceMatchesResult {
   removedIds: string[];
 }
 
+export interface StoredLedgerEntry {
+  matchId: string;
+  /** The `###` block of the Match, as the Markdown ledger will have it. */
+  entry: string;
+}
+
+export interface SaveSessionMatchOptions {
+  ledgerEntry: string;
+  /** From `getHistoryVersion`, read before the history that the Match was scored with. */
+  expectedVersion: string;
+}
+
 export interface HealthCheckResult {
   ok: boolean;
   latencyMs?: number;
@@ -106,6 +118,18 @@ export interface Store {
     matches: Match[],
     options?: ReplaceMatchesOptions,
   ): Promise<ReplaceMatchesResult>;
+  /** Changes with every write to the Match history. Empty while there is none. */
+  getHistoryVersion(): Promise<string>;
+  /** Entries of the Matches that are not in the Markdown ledger yet, in order played. */
+  listLedgerEntries(): Promise<StoredLedgerEntry[]>;
+  /**
+   * Adds a Match to the open Session, or replaces the one with its ID. A Match with
+   * standings closes the Session. Throws `StoreConflictError` if the history is no longer
+   * at `expectedVersion`.
+   */
+  saveSessionMatch(match: Match, options: SaveSessionMatchOptions): Promise<void>;
+  /** Removes a Match from the open Session, under the same conditions. */
+  removeSessionMatch(id: string, expectedVersion: string): Promise<void>;
   upsertSessionReviews(
     reviews: SessionReview[],
   ): Promise<{ importedCount: number }>;

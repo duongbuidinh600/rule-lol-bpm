@@ -1,4 +1,5 @@
 import { StoreValidationError } from "@/lib/ports/errors";
+import type { Match } from "@/lib/domain/types";
 
 /*
  * A history import replaces every stored Match with the ledger's. These are the rules
@@ -36,4 +37,22 @@ export function selectRemovedMatchIds(
     );
   }
   return removedIds;
+}
+
+export function assertOpenSession(stored: Match[], match: Pick<Match, "id" | "seq">): void {
+  if (stored.some((other) => other.sessionStandings && other.seq! >= match.seq!)) {
+    throw new StoreValidationError(`The Session of ${match.id} is closed.`);
+  }
+}
+
+/** Refuses what `save_session_match` refuses, once the version has been checked. */
+export function assertSessionMatch(
+  stored: Match[],
+  match: Match,
+  ledgerEntry: string,
+): void {
+  assertOpenSession(stored, match);
+  if (match.players.length !== 10 || !ledgerEntry) {
+    throw new StoreValidationError(`${match.id} is incomplete.`);
+  }
 }
