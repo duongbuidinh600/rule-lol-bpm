@@ -1,5 +1,7 @@
 # Public read-only Remote MCP at `/api/mcp` with Admin-only web authentication
 
+> Amended by [ADR 0004](0004-token-protected-admin-mcp-records-matches.md): Matches can also be recorded over a second MCP server that requires a token.
+
 All public reads and the Remote MCP server (stateless Streamable HTTP via `mcp-handler` at `/api/mcp`) operate without authentication; MCP exposes four read-only tools (`list_members`, `get_member_details`, `get_daily_lineup`, `prepare_team_split`) focused strictly on internal BPM LoL custom-match data (excluding Team Fund, archived Members, and external Riot solo-queue rank) so agents perform primary team-balance analysis using detailed Member Profiles with the Slot rule as a Reference Split. Authentication is strictly limited to Admin web mutations (editing Members, confirming Daily Lineups in `slots` or `custom` mode, recording Team Fund entries) via Supabase Auth (`Email + Password`, public signups disabled, `app_metadata.role = "admin"`) stored in `HttpOnly` cookies, with RLS blocking direct `anon`/`authenticated` writes.
 
 ## Considered Options

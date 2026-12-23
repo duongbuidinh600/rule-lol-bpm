@@ -35,6 +35,7 @@ Dừng lúc nào cũng được rồi chạy lại. Trên Windows, chạy trong 
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Khóa công khai (Publishable hoặc `anon`) | Máy và Vercel |
 | `SUPABASE_SERVICE_ROLE_KEY` | Khóa bí mật (Secret hoặc `service_role`) | Máy và Vercel |
 | `CRON_SECRET` | Mật khẩu để làm mới trang | Máy và Vercel, cùng một giá trị |
+| `MCP_ADMIN_TOKEN` | Mật khẩu để trợ lý AI ghi trận (không bắt buộc) | Vercel |
 | `SITE_URL` | Địa chỉ site đang chạy | Chỉ trên máy |
 
 Đổi biến trên Vercel xong phải deploy lại thì site mới nhận.
@@ -80,6 +81,8 @@ Sổ `lich-su-bang-xep-hang-lol.md` là lịch sử trận đầy đủ; databas
 4. Commit và push sổ, để nút tải sổ trên site có bản mới:
    - Deploy qua GitHub: push lên nhánh mà Vercel dùng làm Production Branch.
    - Deploy không qua GitHub: `npx vercel@69 deploy --prod`.
+
+Trận do trợ lý AI ghi qua MCP thì làm theo mục [Cho trợ lý AI ghi trận](#cho-trợ-lý-ai-ghi-trận-admin-mcp).
 
 Nếu bạn **cố ý** bỏ một trận khỏi sổ, lệnh import sẽ từ chối cho đến khi bạn thêm `--allow-removal`:
 
@@ -171,6 +174,68 @@ Cursor và các công cụ dùng file cấu hình `mcpServers`:
 ```
 
 Ứng dụng khác (ví dụ Claude trên web hoặc desktop): tìm mục thêm connector hay MCP server từ xa và dán địa chỉ `https://<địa-chỉ-site>/api/mcp`.
+
+## Cho trợ lý AI ghi trận (Admin MCP)
+
+Địa chỉ `https://<địa-chỉ-site>/api/mcp/admin` cho trợ lý ghi trận từ file replay và cập nhật bảng xếp hạng. Trợ lý chỉ gửi số liệu; server tự chấm theo [luật](luat-cham-diem-lol.md).
+Địa chỉ này cần token. **Ai có token đều ghi được trận**, nên chỉ đưa cho Admin và không commit.
+
+### Bật tính năng (làm một lần)
+
+1. Trong SQL Editor của Supabase, chạy file `supabase/migrations/0004_record_session_match.sql`.
+2. Tạo token: `openssl rand -hex 32`.
+3. Thêm biến `MCP_ADMIN_TOKEN` với giá trị đó trên Vercel, rồi deploy lại.
+
+Để thu hồi token, đổi giá trị trên Vercel rồi deploy lại.
+
+### Kết nối
+
+Claude Code:
+
+```bash
+claude mcp add --scope user --transport http bpm-lol-admin https://<địa-chỉ-site>/api/mcp/admin --header "Authorization: Bearer <token>"
+```
+
+Codex: đặt token vào biến môi trường `BPM_LOL_ADMIN_TOKEN` trên máy, rồi:
+
+```bash
+codex mcp add bpm-lol-admin --url https://<địa-chỉ-site>/api/mcp/admin --bearer-token-env-var BPM_LOL_ADMIN_TOKEN
+```
+
+Antigravity, trong `~/.gemini/config/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "bpm-lol-admin": {
+      "serverUrl": "https://<địa-chỉ-site>/api/mcp/admin",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+### Ghi một buổi
+
+Nói với trợ lý, ví dụ: «Ghi hai trận tối nay, 24/12, từ các file replay này: …». Trợ lý phải đọc được file `.rofl` trên máy. Nhớ báo nếu có ai chơi bằng tài khoản mượn.
+
+1. Trợ lý tính thử từng trận và cho bạn xem. Bạn đồng ý thì trận mới được lưu.
+2. Bảng xếp hạng chỉ đổi khi chốt buổi, sau trận cuối. **Chốt rồi thì không sửa qua MCP được nữa.**
+3. Chốt buổi xong, đưa các trận vào sổ, trên máy có repository này:
+
+   ```bash
+   npm run export-ledger
+   npm run import-history
+   ```
+
+   Sau đó commit và push sổ như bình thường. `export-ledger` chỉ thêm trận còn thiếu, không ghi đè trận đã có trong sổ. Khi còn trận chưa có trong sổ, `import-history` sẽ từ chối chạy, kể cả với `--allow-removal`.
+
+### Khi ghi sai
+
+- **Sai số liệu hoặc sai người, buổi chưa chốt**: bảo trợ lý ghi lại trận đó.
+- **Sai mã trận, sai ngày, hoặc ghi nhầm trận, buổi chưa chốt**: bảo trợ lý xóa trận đó rồi ghi lại.
+- **Buổi đã chốt, hoặc trận của ngày cũ**: sửa trong sổ Markdown, rồi chạy `npm run import-history`.
+- **Đồng hạng trong nhóm 3 người cuối**: MCP không chốt được. Chạy `npm run export-ledger -- --include-open` để đưa buổi đó vào sổ, chốt trong sổ, rồi chạy `npm run import-history`.
 
 ## Khi có sự cố
 
