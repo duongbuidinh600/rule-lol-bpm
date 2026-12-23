@@ -5,6 +5,7 @@ import { parseLedgerMarkdown } from "@/lib/domain/ledger";
 import { findActiveMember, type ParticipantRef } from "@/lib/domain/member-identity";
 import type { Match, Roster } from "@/lib/domain/types";
 import type { Store } from "@/lib/ports/store";
+import { entryDate, isClosingEntry } from "./export-ledger";
 import { assertCompleteLedger } from "./ledger-completeness";
 
 export interface MatchImportFingerprint {
@@ -87,6 +88,31 @@ export function prepareHistoryImport(
 }
 
 /**
+ * The import makes the database equal to the ledger, so it must not drop or undo what
+ * was recorded over MCP and has not reached the ledger. `allowRemoval` is no way around
+ * it: that consents to removing what the ledger once had, not to losing the only copy.
+ */
+async function assertNothingUnexported(store: Store, matches: Match[]): Promise<void> {
+  const entries = await store.listLedgerEntries();
+  const inLedger = new Set(matches.map((match) => match.id));
+  const missing = entries.filter(({ matchId }) => !inLedger.has(matchId));
+  if (missing.length > 0) {
+    throw new Error(
+      `The ledger does not have what was recorded over MCP: ${missing.map((e) => e.matchId).join(", ")}. Nothing was changed. Close the Session, run "npm run export-ledger", and import again.`,
+    );
+  }
+  const closedDates = new Set(matches.filter((m) => m.sessionStandings).map((m) => m.date));
+  const undone = entries.find(
+    ({ entry }) => isClosingEntry(entry) && !closedDates.has(entryDate(entry)),
+  );
+  if (undone) {
+    throw new Error(
+      `The Session of ${undone.matchId} was closed over MCP, but not in the ledger. Nothing was changed. Delete the block of ${undone.matchId} from the ledger and run "npm run export-ledger".`,
+    );
+  }
+}
+
+/**
  * Reads the root Markdown ledger, validates all BPM LoL scoring rules, and
  * either reports a dry-run summary or makes the stored Matches equal to the ledger.
  */
@@ -122,6 +148,7 @@ export async function runHistoryImport(
     throw new Error("A Store instance is required when running without --dry-run.");
   }
 
+  await assertNothingUnexported(options.store, prepared.matches);
   const { importedCount, removedIds } = await options.store.replaceMatches(
     prepared.matches,
     { allowRemoval: options.allowRemoval },
