@@ -1,8 +1,11 @@
 import type { Match, SessionStanding } from "../types";
+import { ATTENDANCE_RULE } from "../scoring/attendance";
 import { TOP_THREE_RULE_FROM } from "../scoring/base-points";
 import { numeric, parseTable } from "./markdown";
 
 export const RESCORED_RULE = "Chấm lại theo luật Top 1–3 ngày 25/12/2026";
+
+export const FULL_RESCORED_RULE = `Chấm lại theo toàn bộ luật ngày 25/12/2026 · ${ATTENDANCE_RULE}`;
 
 // Only the four explicitly regraded matches use the later rules. The session
 // tally still carries the real dates, scores and ranks through both closings.
@@ -11,10 +14,14 @@ export function scoringContext(
   opening: Map<string, SessionStanding>,
   ledger: string,
 ) {
-  if (match.scoringRule !== RESCORED_RULE) return { match, opening };
-  const scoringMatch = { ...match, date: TOP_THREE_RULE_FROM };
+  const full = match.scoringRule === FULL_RESCORED_RULE;
+  if (!full && match.scoringRule !== RESCORED_RULE) return { match, opening };
+  // Only the score validator uses the effective date. The entry keeps its calendar date.
+  const rules = full
+    ? { match: { ...match, date: "2026-12-25" } }
+    : { match, topThreeDate: TOP_THREE_RULE_FROM };
   if (match.date === "2026-12-22" && ["VN2-1679963552", "VN2-1679990803"].includes(match.id)) {
-    return { match: scoringMatch, opening };
+    return { ...rules, opening };
   }
   if (match.date !== "2026-12-24" || !["VN2-1681748586", "VN2-1681774590"].includes(match.id)) {
     throw new Error(`Không có quyết định chấm lại trận ${match.id}`);
@@ -30,10 +37,10 @@ export function scoringContext(
     if (!before || rank !== snapshot.size + 1 || score == null || snapshot.has(before.id)) {
       throw new Error("Mốc chấm 24/12 không hợp lệ");
     }
-    snapshot.set(before.id, { ...before, rank, score });
+    snapshot.set(before.id, { ...before, rank, score, attendance: undefined });
   }
   if (snapshot.size !== opening.size || !snapshot.size) {
     throw new Error("Thiếu mốc chấm 24/12");
   }
-  return { match: scoringMatch, opening: snapshot };
+  return { ...rules, opening: snapshot };
 }

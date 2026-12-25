@@ -142,14 +142,23 @@ it("applies the top-three B base from 25/12 using the opening ranks for both mat
   expect(base(SECOND, "Dont Lie Me#vn2")).toBe(0);
   const score = (id: string, name: string) => {
     const p = matches.find((m) => m.id === id)?.players.find((p) => p.id === name);
-    return [p?.scoreParts?.topThreeMultiplier, p?.delta];
+    return [p?.scoreParts?.responsibilityMultiplier, p?.scoreParts?.rankGap, p?.delta];
   };
-  expect(score(FIRST, "duongdayroyy#1838")).toEqual([1.2, -2.5]);
-  expect(score(SECOND, "duongdayroyy#1838")).toEqual([undefined, -1.4]);
-  expect(score(FIRST, "DOI LA BE KHO#9268")).toEqual([1.15, -0.75]);
-  expect(score(SECOND, "DOI LA BE KHO#9268")).toEqual([undefined, 0.16]);
-  expect(score(FIRST, "HAShinichi#9193")).toEqual([undefined, 0.98]);
-  expect(score(SECOND, "HAShinichi#9193")).toEqual([1.1, -0.77]);
+  expect(score(FIRST, "duongdayroyy#1838")).toEqual([undefined, { places: 6, multiplier: 1.25 }, -2.5]);
+  expect(score(SECOND, "duongdayroyy#1838")).toEqual([1.2, undefined, -1.68]);
+  expect(score(FIRST, "DOI LA BE KHO#9268")).toEqual([undefined, { places: 10, multiplier: 1.4 }, -0.91]);
+  expect(score(SECOND, "DOI LA BE KHO#9268")).toEqual([1.15, undefined, -0.29]);
+  const second = matches.find(m => m.id === SECOND)!;
+  const mid = second.players.filter(p => p.role === "Mid");
+  expect(mid.find(p => p.id === "DOI LA BE KHO#9268")).toMatchObject({
+    matchup: 0, scoreParts: { topFourMatchup: true, matchup: 0 },
+  });
+  expect(mid.find(p => p.id === "duongdayroyy#1838")).toMatchObject({
+    matchup: -0.4, scoreParts: { topFourMatchup: true, matchup: -0.4 },
+  });
+  expect(score(FIRST, "Dont Lie Me#vn2")).toEqual([0.95, undefined, 1.05]);
+  expect(score(FIRST, "HAShinichi#9193")).toEqual([0.9, undefined, 0.88]);
+  expect(score(SECOND, "HAShinichi#9193")).toEqual([undefined, { places: 3, multiplier: 1.15 }, -0.81]);
 });
 
 describe("recording the real Session of 22/12/2026", () => {

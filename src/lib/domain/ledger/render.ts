@@ -3,6 +3,7 @@ import type { ReplayPerson } from "../replay";
 import type { MatchScore } from "../scoring/match-score";
 import type { SessionStanding, TeamObjectives, TeamSide } from "../types";
 import { formatVietnamDate } from "../time";
+import { ATTENDANCE_RULE } from "../scoring/attendance";
 import { TOP_THREE_RULE_FROM } from "../scoring/base-points";
 import { FINAL_STANDINGS, PENDING_STANDINGS } from "./match-block";
 
@@ -141,7 +142,7 @@ export function renderEntry(entry: LedgerEntry): string {
     ["ACE", entry.ace],
     ["Nguồn thống kê", `Replay ${entry.id}`],
     ["Phiên bản luật", entry.date >= TOP_THREE_RULE_FROM
-      ? `Trách nhiệm Top 1–3 và hệ số khi gặp đối thủ ngoài Top 4 · ${formatVietnamDate(TOP_THREE_RULE_FROM)}`
+      ? `Trách nhiệm Top 1–4, chênh lệch hạng và đối đầu trong Top 4 · ${ATTENDANCE_RULE} · ${formatVietnamDate(TOP_THREE_RULE_FROM)}`
       : SCORING_RULE],
     ["Chốt BXH", PENDING_STANDINGS],
   ];
@@ -158,9 +159,20 @@ export function renderEntry(entry: LedgerEntry): string {
 
 /** The same entry as the last of its Session, with the closing Leaderboard. */
 export function renderClosedEntry(entry: string, standings: SessionStanding[]): string {
-  const closing = table(
+  const closing = renderStandings(standings);
+  // Functions, because `$` in a replacement text has a meaning.
+  return entry
+    .replace(`**Chốt BXH** — ${PENDING_STANDINGS}`, () => `**Chốt BXH** — ${FINAL_STANDINGS}`)
+    .replace("\n**Ghi chú** — ", () => `\n${closing}\n\n**Ghi chú** — `);
+}
+
+export function renderStandings(standings: SessionStanding[]): string {
+  const weighted = Boolean(standings[0]?.attendance);
+  return table(
     "Bảng xếp hạng sau trận",
-    "Hạng sau|Hạng trước|Người chơi|Số trận đã tính|Điểm BXH trước|Điểm BXH sau",
+    weighted
+      ? "Hạng sau|Hạng trước|Người chơi|Số trận đã tính|Điểm gốc trước|Điểm gốc sau|Mốc trận|Điểm phạt|Điểm BXH sau"
+      : "Hạng sau|Hạng trước|Người chơi|Số trận đã tính|Điểm BXH trước|Điểm BXH sau",
     standings.map((s) => [
       s.rank!,
       s.rankBefore ?? "—",
@@ -168,10 +180,9 @@ export function renderClosedEntry(entry: string, standings: SessionStanding[]): 
       s.games!,
       signed(s.scoreBefore!),
       signed(s.score!),
+      ...(s.attendance ? [
+        s.attendance.reference, signed(-s.attendance.penalty), signed(s.attendance.finalScore),
+      ] : []),
     ]),
   );
-  // Functions, because `$` in a replacement text has a meaning.
-  return entry
-    .replace(`**Chốt BXH** — ${PENDING_STANDINGS}`, () => `**Chốt BXH** — ${FINAL_STANDINGS}`)
-    .replace("\n**Ghi chú** — ", () => `\n${closing}\n\n**Ghi chú** — `);
 }

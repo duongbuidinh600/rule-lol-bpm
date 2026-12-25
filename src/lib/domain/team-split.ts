@@ -108,7 +108,7 @@ function officiallyRanked(
       toRankedMember(member, {
         rank: entry.rank,
         estimated: false,
-        score: entry.score,
+        score: entry.attendance?.finalScore ?? entry.score,
         games: entry.games ?? 0,
       }),
     );

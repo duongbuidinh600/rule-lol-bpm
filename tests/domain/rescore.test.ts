@@ -11,16 +11,36 @@ describe("December corrections", () => {
     const games = matches.filter(m => ["2026-12-22", "2026-12-24"].includes(m.date));
     expect(games.map(m => m.standings.length)).toEqual([0, 12, 0, 13]);
     expect(games.every(m => m.players.every(p => audit(p).agrees))).toBe(true);
-    expect(games[1].standings.slice(0, 4).map(s => s.score)).toEqual([5.57, 5.5, 5.11, 4.77]);
-    const jungle = games.slice(2).map(m => m.players.find(p => p.id === "penaldo#haild")!);
-    expect(jungle.map(p => p.scoreParts?.topThreeMultiplier)).toEqual([1.1, 1.1]);
-    expect(jungle.map(p => p.delta)).toEqual([-2.5, -0.77]);
-    expect(games[3].standings[6]).toMatchObject({
-      id: "penaldo#haild", rankBefore: 2, scoreBefore: 5.5, score: 2.23,
-    });
-    expect(games[3].standings.map(s => s.score)).toEqual([
-      8.98, 8.15, 4.22, 4.01, 3.67, 3.18, 2.23, 1.71, 0.4, 0.2, -1.83, -2.32, -8.09,
+    const [, day22, , day24] = games;
+    expect(day22.standings.map(s => s.attendance?.finalScore)).toEqual([
+      5.50, 4.96, 4.63, 4.49, 4.34, 3.18, 1.25, -0.43, -1.31, -3.32, -6.40, -8.09,
     ]);
+    expect(day22.standings.every(s => s.attendance?.reference === 8)).toBe(true);
+    const scores = (id: string) => games.slice(2).map(m => m.players.find(p => p.id === id)!);
+    // Old Dec 22 ranks: HAShinichi #4 vs Đạt #11. The gap of 7 takes precedence.
+    expect(scores("HAShinichi#9193").map(p => p.scoreParts?.rankGap)).toEqual([
+      { places: 7, multiplier: 0.65 }, { places: 7, multiplier: 0.65 },
+    ]);
+    expect(scores("duongdayroyy#1838").map(p => p.matchup)).toEqual([0, 0]);
+    expect(scores("duongdayroyy#1838").map(p => p.delta)).toEqual([1.29, 1.65]);
+    expect(day24.standings[1]).toMatchObject({
+      id: "HAShinichi#9193", rankBefore: 5, scoreBefore: 4.97, score: 6.95,
+      attendance: { reference: 9, penalty: 0.12, finalScore: 6.83 },
+    });
+    expect(day24.standings[7]).toMatchObject({
+      id: "dangcapso1bpm#4648", rankBefore: 11, scoreBefore: -0.77, score: 4.01,
+      attendance: { reference: 9, penalty: 3.09, finalScore: 0.92 },
+    });
+    expect(day24.standings.map(s => s.attendance?.finalScore)).toEqual([
+      7.43, 6.83, 4.22, 3.06, 2.66, 2.19, 1.19, 0.92, -0.91, -2.05, -3.43, -5.65, -8.21,
+    ]);
+  });
+
+  it("rejects a stale attendance deduction or rank", () => {
+    expect(() => parseLedgerMarkdown(ledger.replace("| -3,09 | +0,92 |", "| -3,08 | +0,92 |")))
+      .toThrow("sau phạt thiếu trận");
+    expect(() => parseLedgerMarkdown(ledger.replace("| 8 | 11 | dangcapso1bpm", "| 4 | 11 | dangcapso1bpm")))
+      .toThrow("sau phạt thiếu trận");
   });
 
   it("rejects a missing reference instead of silently using the amended table", () => {

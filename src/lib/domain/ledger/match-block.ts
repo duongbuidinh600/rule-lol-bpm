@@ -18,6 +18,8 @@ import {
   parseTable,
   statCount,
 } from "./markdown";
+import { rankStandings } from "../scoring/closing";
+import { usesAttendance, withAttendance } from "../scoring/attendance";
 import { parsePlayers } from "./players";
 
 const OBJECTIVE_FIELDS = [
@@ -46,18 +48,17 @@ function parseBans(block: string, patch: string): MatchBans | undefined {
   return bans.blue.length || bans.red.length ? bans : undefined;
 }
 
-function parseStandings(block: string, id: string): SessionStanding[] {
-  const standings: SessionStanding[] = parseTable(
-    block,
-    "Bảng xếp hạng sau trận",
-  ).map((row) => ({
+function parseStandings(block: string, id: string, date: string, scoringRule: string): SessionStanding[] {
+  const rows = parseTable(block, "Bảng xếp hạng sau trận");
+  const weighted = usesAttendance({ date, scoringRule });
+  const standings: SessionStanding[] = rows.map((row) => ({
     id: row.riot_id || row.ma_ho_so || row.nguoi_choi,
     name: row.nguoi_choi,
     rank: numeric(row.hang_sau),
     rankBefore: numeric(row.hang_truoc),
     initial: numeric(row.moc_dau),
-    scoreBefore: numeric(row.diem_bxh_truoc),
-    score: numeric(row.diem_bxh_sau),
+    scoreBefore: numeric(weighted ? row.diem_goc_truoc : row.diem_bxh_truoc),
+    score: numeric(weighted ? row.diem_goc_sau : row.diem_bxh_sau),
     games: numeric(row.so_tran_da_tinh),
     pending: /chờ xác minh/i.test(row.ghi_chu || ""),
   }));
@@ -66,7 +67,17 @@ function parseStandings(block: string, id: string): SessionStanding[] {
   if (missing || standings.some((p) => !p.name || p.rank == null || p.score == null)) {
     throw new Error(`Thiếu bảng xếp hạng hợp lệ cho trận ${id}`);
   }
-  return standings;
+  if (!weighted) return standings;
+  const ranked = rankStandings(withAttendance(standings, { date, scoringRule }));
+  for (const [i, standing] of ranked.entries()) {
+    const { reference, penalty, finalScore } = standing.attendance!;
+    if (standing.id !== standings[i].id || standing.rank !== standings[i].rank ||
+        reference !== numeric(rows[i].moc_tran) || -penalty !== numeric(rows[i].diem_phat) ||
+        finalScore !== numeric(rows[i].diem_bxh_sau)) {
+      throw new Error(`${id} · Sai hạng hoặc điểm sau phạt thiếu trận của ${standing.name}`);
+    }
+  }
+  return ranked;
 }
 
 function parseObjectives(block: string): MatchObjectives {
@@ -86,7 +97,9 @@ export function parseMatchBlock(block: string, id: string, seq: number): Match {
   const version = field(block, "Bản game");
   const patch = derivePatch(version);
   const bans = parseBans(block, patch);
-  const standings = parseStandings(block, id);
+  const date = isoDate(field(block, "Thời điểm thi đấu theo giờ Việt Nam"));
+  const scoringRule = field(block, "Phiên bản luật");
+  const standings = parseStandings(block, id, date, scoringRule);
   const standingIds = new Map(standings.map((p) => [p.name, p.id]));
   const objectives = parseObjectives(block);
   const players = parsePlayers(block, patch, standingIds);
@@ -102,12 +115,12 @@ export function parseMatchBlock(block: string, id: string, seq: number): Match {
   const match: Match = {
     id,
     seq,
-    date: isoDate(field(block, "Thời điểm thi đấu theo giờ Việt Nam")),
+    date,
     result: field(block, "Kết quả"),
     winner: parseSide(field(block, "Đội thắng")),
     duration: elapsedSeconds(field(block, "Thời lượng")),
     version,
-    scoringRule: field(block, "Phiên bản luật"),
+    scoringRule,
     sessionStandings: field(block, "Chốt BXH") === FINAL_STANDINGS,
     ...(bans ? { bans } : {}),
     ...(Object.keys(objectives).length ? { objectives } : {}),

@@ -102,7 +102,7 @@ Trước ngày đó, cả ba hạng dùng điểm cơ sở B là 0,00, C là −
 
 Áp dụng từ buổi **15/12/2026**. Lấy hạng chính thức của hai người trên toàn BXH lúc bắt đầu buổi. Hạng dự kiến chỉ dùng chia đội. Khi một người chưa có hạng hoặc chưa xác định được đúng cặp, cả hai nhận 0 điểm đối đầu.
 
-Quy đổi D = 0, C = 1, B = 2, A = 3, A+ = 4, S = 5, S+ = 6. Tính từ phía người có hạng cao hơn đầu buổi. Nếu đồng hạng, chọn một trong hai phía, kết quả vẫn đối xứng.
+Quy đổi D = 0, C = 1, B = 2, A = 3, A+ = 4, S = 5, S+ = 6. Tính từ phía người có hạng cao hơn đầu buổi. Nếu đồng hạng, chọn một trong hai phía để tính điểm ban đầu.
 
 | Chênh hạng | Kỳ vọng người hạng cao hơn | Khoảng điểm người hạng cao | Khoảng điểm người hạng thấp |
 |---|---|---|---|
@@ -113,7 +113,10 @@ Quy đổi D = 0, C = 1, B = 2, A = 3, A+ = 4, S = 5, S+ = 6. Tính từ phía n
 
 1. Lấy bậc hạng chữ của người hạng cao trừ bậc của người hạng thấp.
 2. Trừ kỳ vọng khỏi chênh lệch thực tế rồi nhân 0,20. Giới hạn kết quả theo cột người hạng cao. Giữ nguyên độ chính xác cho đến khi tính xong điểm trận.
-3. Điểm đối đầu của người hạng thấp bằng số đối của kết quả trên. Khi cách nhau từ 5 hạng, người hạng cao chỉ có thể hòa hoặc bị trừ ở phần đối đầu. Điểm cơ sở và điểm thắng thua vẫn tính riêng.
+3. Điểm đối đầu ban đầu của người hạng thấp bằng số đối của kết quả trên. Khi cách nhau từ 5 hạng, người hạng cao chỉ có thể hòa hoặc bị trừ ở phần đối đầu. Điểm cơ sở và điểm thắng thua vẫn tính riêng.
+4. **Từ 25/12/2026, khi hai người cùng vị trí đều thuộc Top 1–4 đầu buổi**, tính riêng cho từng người `điểm đối đầu = min(0, điểm đối đầu ban đầu)`. Giữ nguyên điểm âm và 0, đưa điểm dương về 0. Sau đó mới cộng với điểm cơ sở và điểm thắng/thua. Các cặp có người ngoài Top 4 giữ cách tính ở bước 3.
+
+Ví dụ hạng 1 gặp hạng 2, nếu điểm đối đầu ban đầu lần lượt là −0,40 và +0,40 thì ghi **−0,40 và 0,00**. Nếu hạng 1 được +0,20 và hạng 2 bị −0,20 thì ghi **0,00 và −0,20**.
 
 Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạng 1 nhận 0. Nếu đạt A so với C thì nhận −0,20. Nếu cùng đạt B thì nhận −0,60 và người hạng 10 nhận +0,60.
 
@@ -123,14 +126,37 @@ Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạn
 
 1. Tính tổng bằng **điểm cơ sở + điểm kết quả + điểm đối đầu**. Thắng cộng **0,25**, thua trừ **0,25**.
 2. Nếu tổng dương, nhân với **1,05** cho Top, Rừng, Mid và ADC hoặc **0,80** cho Support. Nếu tổng bằng 0 hoặc âm, giữ nguyên ở bước này.
-3. Từ **25/12/2026**, khi **Top 1–3 gặp đối thủ cùng vị trí xếp hạng 5 trở xuống**, giảm điểm cộng và tăng mức trừ theo bảng dưới. Dùng hạng chính thức đầu buổi của cả hai. Bỏ qua bước này nếu chưa xác định được cặp đối đầu hoặc thứ hạng. Điểm 0 và điểm của đối thủ giữ nguyên.
+3. Sau hệ số vị trí, áp dụng mức điều chỉnh theo thứ hạng bên dưới. Điểm dương giảm, điểm âm bị trừ nhiều hơn và điểm 0 giữ nguyên.
 4. Gọi kết quả sau các bước trên là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
 
-| Hạng đầu buổi | Mức điều chỉnh | Điểm dương | Điểm âm |
+### Hệ số trách nhiệm và chênh lệch thứ hạng
+
+Từ **25/12/2026**, dùng hạng chính thức đầu buổi của hai người cùng vị trí. Nếu đồng hạng, chưa có hạng hoặc chưa xác định được đối thủ, bỏ qua bước này. Điểm đối đầu ở mục trên vẫn tính riêng.
+
+**Mức trách nhiệm** áp dụng cho từng người thuộc Top 1–4, kể cả khi họ đối đầu với nhau. Mỗi người chịu mức theo hạng của mình, dù xếp trên hay dưới đối thủ. Từ hạng 5 trở xuống, mức trách nhiệm là 0%.
+
+| Hạng đầu buổi | Mức trách nhiệm | Điểm dương | Điểm âm |
 |---|---:|---:|---:|
 | 1 | 20% | ×0,80 | ×1,20 |
 | 2 | 15% | ×0,85 | ×1,15 |
 | 3 | 10% | ×0,90 | ×1,10 |
+| 4 | 5% | ×0,95 | ×1,05 |
+
+Hạng 4 vẫn dùng điểm cơ sở cân bằng cho B, C và D. Mức 5% áp dụng sau hệ số vị trí khi gặp hạng 1–3, 5 hoặc 6. Từ hạng 7 trở xuống, mức theo chênh lệch hạng cao hơn nên được dùng thay thế.
+
+**Mức theo chênh lệch hạng** chỉ áp dụng cho người xếp cao hơn trong cặp đấu, kể cả khi người đó nằm ngoài Top 4.
+
+| Cách nhau | Mức điều chỉnh | Điểm dương | Điểm âm |
+|---|---:|---:|---:|
+| 0–2 hạng | 0% | ×1,00 | ×1,00 |
+| 3–4 hạng | 15% | ×0,85 | ×1,15 |
+| 5–6 hạng | 25% | ×0,75 | ×1,25 |
+| 7–8 hạng | 35% | ×0,65 | ×1,35 |
+| Từ 9 hạng | 40% | ×0,60 | ×1,40 |
+
+**Mỗi người chỉ dùng mức cao hơn một lần.** Ví dụ, hạng 1 gặp hạng 4 thì hạng 1 dùng 20% vì mức trách nhiệm cao hơn mức chênh hạng 15%. Hạng 4 dùng mức trách nhiệm 5% của mình. Hạng 1 gặp hạng 7 dùng 25% vì chênh 6 hạng. Phần giảm của người xếp cao hơn không chuyển cho đối thủ. Điểm đối đầu vẫn tuân theo quy tắc Top 4 ở trên.
+
+**Ngoại lệ đã chốt cho 22 và 24/12/2026.** Chấm lại cả bốn trận theo toàn bộ luật ngày 25/12. Hai trận 22/12 dùng BXH 17/12. Hai trận 24/12 vẫn dùng [mốc 22/12 cũ](lich-su-bang-xep-hang-lol.md#mốc-chấm-riêng-cho-buổi-24122026) để tính điểm cơ sở, đối đầu, trách nhiệm, chênh hạng và ưu tiên. Cộng điểm buổi 24/12 vào **điểm gốc** của bảng 22/12 đã tính lại. Mỗi buổi tự tính mức phạt thiếu trận ở mục 5.
 
 ### Ưu tiên 3 người cuối BXH
 
@@ -161,12 +187,14 @@ Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất 
 
 **Ví dụ tính điểm**
 
-- Top 1 đi Rừng gặp hạng 7, đạt C và thua, điểm đối đầu −0,50. Tổng `−1,50 − 0,25 − 0,50 = −2,25`. Nhân 1,20 được −2,70, chạm mức trừ tối đa nên ghi **−2,50**.
+- Top 1 đi Rừng gặp hạng 7, đạt C và thua, điểm đối đầu −0,50. Tổng `−1,50 − 0,25 − 0,50 = −2,25`. Nhân 1,25 được −2,8125, chạm mức trừ tối đa nên ghi **−2,50**.
 - Top 1 đi Mid gặp hạng 5, đạt S và thắng, điểm đối đầu 0. Điểm trận là `(1,60 + 0,25) × 1,05 × 0,80 ≈ +1,55`.
-- Với cùng tổng +2,00 trước hệ số và không có ưu tiên cuối bảng, Top, Rừng, Mid và ADC nhận **+2,10**, còn Support nhận **+1,60**. Nếu tổng là −1,00, cả năm vị trí đều nhận **−1,00**.
-- Hạng 2 đạt B, gặp đối thủ trong Top 4 và có điểm đối đầu bằng 0. Nếu thắng, nhận `−0,50 + 0,25 = −0,25`. Nếu thua, nhận `−0,50 − 0,25 = −0,75`.
-- Hạng 2 gặp hạng 12, đạt B và thắng, điểm đối đầu −0,40. Tổng `−0,50 + 0,25 − 0,40 = −0,65`. Nhân 1,15 rồi làm tròn được **−0,75**.
-- Hạng 3 gặp hạng 6, đạt B và thua, điểm đối đầu −0,20. Nhận `(−0,25 − 0,25 − 0,20) × 1,10 = −0,77`.
+- Hạng 4 gặp hạng 5, nếu điểm sau hệ số vị trí là +2,00 thì nhận **+1,90**. Nếu là −2,00 thì nhận **−2,10**.
+- Hạng 4 gặp hạng 11 ở đường trên, thắng hai trận, điểm đối đầu đều bằng 0. Trận S nhận `(1,60 + 0,25) × 1,05 × 0,65 ≈ +1,26`. Trận A nhận `(0,80 + 0,25) × 1,05 × 0,65 ≈ +0,72`. Tổng buổi **+1,98**.
+- Với cùng tổng +2,00 trước hệ số, không có điều chỉnh thứ hạng hay ưu tiên cuối bảng, Top, Rừng, Mid và ADC nhận **+2,10**, còn Support nhận **+1,60**. Nếu tổng là −1,00, cả năm vị trí đều nhận **−1,00**.
+- Hạng 2 đạt B, gặp đối thủ trong Top 4 và có điểm đối đầu bằng 0. Nếu thắng, nhận `(−0,50 + 0,25) × 1,15 ≈ −0,29`. Nếu thua, nhận `(−0,50 − 0,25) × 1,15 ≈ −0,86`.
+- Hạng 2 gặp hạng 12, đạt B và thắng, điểm đối đầu −0,40. Tổng `−0,50 + 0,25 − 0,40 = −0,65`. Nhân 1,40 được **−0,91**.
+- Hạng 3 gặp hạng 6, đạt B và thua, điểm đối đầu −0,20. Nhận `(−0,25 − 0,25 − 0,20) × 1,15 = −0,805`, làm tròn thành **−0,81**.
 - Hạng 2 đánh C và thua khi chưa xác định được đối thủ, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
 - Hạng 9 ngoài nhóm 3 người cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
 - Hạng 10 trong BXH 12 người đánh Rừng đạt A, thắng, đối đầu bằng 0. Theo nhóm 8–10 được `(1,10 + 0,25) × 1,05 = 1,4175`. Theo ưu tiên thứ 3 từ cuối được `(0,80 + 0,25) × 1,05 × 1,10 = 1,21275`. Chọn mức cao hơn và ghi **+1,42**.
@@ -176,17 +204,32 @@ Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất 
 
 ## 5. Bảng xếp hạng xuyên suốt
 
+### Điểm gốc
+
+Mỗi mã trận chỉ tính một lần. Buổi đầu ngày 10/12/2026 bắt đầu từ **0,00**. Người mới dùng điểm khởi tạo đã xác nhận hoặc **0,00**. Cộng các điểm trận đã làm tròn của từng người vào điểm gốc trước buổi. Ví dụ, hai trận **+0,50** và **−2,00** cho tổng **−1,50**. Điểm gốc từ **+0,77** còn **−0,73**.
+
+### Điều chỉnh theo số trận
+
+Áp dụng từ BXH cuối buổi **22/12/2026**. Chỉ tính một lần khi chốt buổi, cho cả những người nghỉ.
+
+1. Đếm tổng số trận đã chốt từ đầu đến hết buổi này. Mỗi người được tính một lượt cho mỗi trận đã tham gia, kể cả khi đổi Riot ID.
+2. Lấy nhóm đã chơi **ít nhất 80%** tổng số trận. Tính trung bình số trận của nhóm rồi làm tròn tới số nguyên gần nhất (0,5 làm tròn lên) để ra **mốc M**. Nếu không ai đạt 80%, tạm không phạt trong buổi đó.
+3. Với từng người đã chơi **n** trận, tính theo công thức dưới đây. Giữ nguyên độ chính xác của tỷ lệ thiếu, chỉ làm tròn điểm phạt đến hai chữ số thập phân.
+
 ```text
-Cộng/trừ buổi = Tổng điểm từng trận đã làm tròn và được chốt trong buổi
-Điểm BXH mới = Điểm trước buổi + Cộng/trừ buổi
+Điểm gốc mới = Điểm gốc trước buổi + Tổng điểm các trận trong buổi
+Tỷ lệ thiếu = max(0, (M − n) / M)
+Điểm phạt = làm tròn(10 × tỷ lệ thiếu², 2)
+Điểm BXH = Điểm gốc mới − Điểm phạt
 ```
 
-Ví dụ, trận đầu được **+0,50**, trận sau bị **−2,00**. Tổng điểm buổi là **−1,50**. Với điểm trước buổi là **+0,77**, điểm BXH mới là **−0,73**.
+- Đạt hoặc vượt mốc thì không bị trừ. Điểm gốc âm vẫn trừ cùng mức như điểm dương.
+- **Không trừ chồng.** Mỗi buổi tính lại mức phạt từ đầu. Người nghỉ giữ nguyên điểm gốc và số trận, nhưng điểm BXH có thể đổi khi mốc thay đổi.
+- Xếp theo điểm BXH giảm dần. Bằng điểm thì đồng hạng và giữ thứ tự đầu buổi. Dưới 5 trận gắn nhãn *tạm tính*.
+- Khi bắt đầu buổi tiếp theo, dùng **điểm BXH sau phạt và hạng chính thức** để tính đối đầu, trách nhiệm, ưu tiên và chia đội. Giữ nguyên mốc đó suốt buổi. Chỉ **điểm gốc** được chuyển tiếp để cộng điểm trận.
+- Lưu hạng chữ và điểm từng trận trong lịch sử theo ngày. Khi sửa một trận đã chốt, kiểm tra lại các buổi sau theo thứ tự thời gian và phiên bản luật tương ứng.
 
-- Buổi đầu ngày 10/12/2026 bắt đầu từ **0,00**. Người mới dùng điểm khởi tạo đã xác nhận hoặc **0,00** nếu chưa có điểm khởi tạo.
-- Mỗi mã trận chỉ tính một lần. Mỗi trận đã chốt tăng số trận của người tham gia thêm 1. Người nghỉ giữ điểm và số trận, thứ hạng có thể thay đổi theo kết quả của người khác.
-- Xếp theo điểm BXH giảm dần. Hiển thị hạng, người chơi, số trận, điểm trước buổi, cộng/trừ buổi và điểm BXH. Điểm hiển thị hai chữ số thập phân. Dưới 5 trận, gắn nhãn *tạm tính*.
-- Lưu hạng chữ và điểm từng trận trong lịch sử theo ngày. Giữ riêng kết quả thử nghiệm. Nếu sửa một trận đã chốt, tính lại buổi đó theo mốc đầu buổi và kiểm tra các buổi sau theo thứ tự thời gian, dùng phiên bản luật tương ứng.
+Ví dụ, mốc 22/12 là 8 trận. DũngPV chơi 2 trận, có −0,77 điểm gốc và bị trừ 5,63, còn **−6,40**. Đến 24/12, 9 người đạt ngưỡng 80% đã chơi tổng cộng 82 lượt, nên mốc mới là 9. DũngPV chơi thêm 2 trận và ghi +4,78. Điểm gốc mới là −0,77 + 4,78 = **4,01**. Với 4 trận, mức phạt mới là 10 × (5/9)² ≈ **3,09**, còn **0,92 điểm BXH**.
 
 ## 6. Chia đội
 

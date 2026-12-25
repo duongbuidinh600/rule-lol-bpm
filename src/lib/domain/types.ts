@@ -33,7 +33,11 @@ export interface RuneRef extends EquipmentRef {
 }
 
 export interface MatchScoreParts {
+  topFourMatchup?: boolean;
+  responsibilityMultiplier?: number;
+  /** Historical Top 1–3 corrections retain their original score breakdown. */
   topThreeMultiplier?: number;
+  rankGap?: { places: number; multiplier: number };
   performance?: number | null;
   base: number | null;
   result: number | null;
@@ -126,8 +130,10 @@ export interface SessionStanding {
   rank: number | null;
   rankBefore: number | null;
   initial: number | null;
+  /** Raw cumulative points, before any attendance deduction. */
   scoreBefore: number | null;
   score: number | null;
+  attendance?: { reference: number; penalty: number; finalScore: number };
   games: number | null;
   pending: boolean;
   /** Rank movement (positive means moved up), null if new to the Leaderboard. */

@@ -1,7 +1,7 @@
 /* Enforces the scoring rules that were in force on the date of a Match. */
-import { matchup } from "../matchup";
+import { isTopFourMatchup, matchup } from "../matchup";
 import { basePoints, TOP_THREE_RULE_FROM } from "../scoring/base-points";
-import { topThreeMultiplier } from "../scoring/top-three";
+import { rankAdjustment, TOP_FOUR_RESPONSIBILITY_FROM } from "../scoring/rank-adjustment";
 import { audit } from "../analysis/scoring";
 import { priorityBreakdown, priorityPosition, priorityScore } from "../priority";
 import type { Match, MatchPlayer, SessionStanding } from "../types";
@@ -21,6 +21,7 @@ export const ROLE_MULTIPLIERS = new Map<string, number>([
 
 interface ScoringContext {
   match: Match;
+  topThreeDate?: string;
   /** The standings the Session opened with, by participant reference. */
   opening: Map<string, SessionStanding>;
 }
@@ -47,7 +48,7 @@ function checkedOpponentRank({ match, opening }: ScoringContext, p: MatchPlayer)
     (q) => q.team !== p.team && q.role === p.role && q.name === p.opponent,
   );
   const expected = other
-    ? matchup(opening.get(p.id), opening.get(other.id), p.grade, other.grade)
+    ? matchup(opening.get(p.id), opening.get(other.id), p.grade, other.grade, match.date)
     : 0;
   if (p.matchup == null || Math.abs(p.matchup - expected) > 1e-8) {
     throw new Error(`${match.id} · ${p.name} cần điểm đối đầu ${expected}`);
@@ -57,7 +58,7 @@ function checkedOpponentRank({ match, opening }: ScoringContext, p: MatchPlayer)
 
 /** The participant with the priority parts of the score filled in. */
 function applyPriority(
-  { match, opening }: ScoringContext,
+  { match, opening, topThreeDate = match.date }: ScoringContext,
   p: MatchPlayer,
   opponentRank: number | null,
 ): ScoredPlayer {
@@ -66,32 +67,35 @@ function applyPriority(
     throw new Error(`${match.id} · Thiếu thành phần điểm của ${p.name}`);
   }
   const parts = { ...p.scoreParts, priority: 0, noUpperCap: Boolean(position) };
+  const rank = opening.get(p.id)?.rank ?? null;
+  if (isTopFourMatchup(match.date, rank, opponentRank)) parts.topFourMatchup = true;
   const player = { ...p, scoreParts: parts };
   if (position === null) {
     const warning = `${match.id} · ${p.name} đồng hạng cuối bảng, cần đối chiếu ưu tiên thủ công.`;
     return { player, warning };
   }
   if (!position) {
-    const rank = opening.get(p.id)?.rank ?? null;
     const subtotal = (parts.base ?? 0) + (parts.result ?? 0) + (parts.matchup ?? 0);
-    const factor = topThreeMultiplier(match.date, rank, opponentRank, subtotal);
-    if (factor !== 1) parts.topThreeMultiplier = factor;
-    if (
-      match.date >= TOP_THREE_RULE_FROM && rank != null && rank <= 3 &&
-      (p.grade === "B" || p.grade === "C" || p.grade === "D")
-    ) {
-      const expected = basePoints(rank, p.grade, match.date);
+    const { factor, gap } = rankAdjustment(match.date, rank, opponentRank, subtotal, topThreeDate);
+    if (gap != null) parts.rankGap = { places: gap, multiplier: factor };
+    else if (factor !== 1) {
+      if (match.date >= TOP_FOUR_RESPONSIBILITY_FROM) parts.responsibilityMultiplier = factor;
+      else parts.topThreeMultiplier = factor;
+    }
+    const topThree = topThreeDate >= TOP_THREE_RULE_FROM && rank != null && rank <= 3;
+    if (topThree && (p.grade === "B" || p.grade === "C" || p.grade === "D")) {
+      const expected = basePoints(rank, p.grade, topThreeDate);
       if (parts.base !== expected) {
         throw new Error(`${match.id} · ${p.name} cần điểm cơ sở ${expected}`);
       }
     }
-    if (match.date >= TOP_THREE_RULE_FROM && rank != null && rank <= 3 && !audit(player).agrees) {
+    if ((topThree || parts.topFourMatchup || factor !== 1) && !audit(player).agrees) {
       throw new Error(`${match.id} · Điểm trận của ${p.name} không khớp với các thành phần`);
     }
     return { player };
   }
 
-  const rank = opening.get(p.id)!.rank!;
+  if (rank == null) throw new Error(`${match.id} · Thiếu hạng đầu buổi của ${p.name}`);
   const delta = priorityScore(position, rank, p.grade, parts);
   if (p.delta !== delta) {
     throw new Error(`${match.id} · ${p.name} cần điểm sau ưu tiên ${delta}`);

@@ -17,7 +17,8 @@ function calculateScore(parts: MatchScoreParts): number {
   const subtotal =
     (parts.base as number) + (parts.result as number) + (parts.matchup as number);
   const adjusted = subtotal * (subtotal > 0 ? (parts.multiplier as number) : 1);
-  const prioritized = adjusted * (parts.topThreeMultiplier ?? 1) + (parts.priority ?? 0);
+  const factor = parts.rankGap?.multiplier ?? parts.responsibilityMultiplier ?? parts.topThreeMultiplier ?? 1;
+  const prioritized = adjusted * factor + (parts.priority ?? 0);
   const bounded = Math.max(
     -SCORE_LIMIT,
     parts.noUpperCap ? prioritized : Math.min(SCORE_LIMIT, prioritized),
@@ -64,10 +65,14 @@ export function scoreRows(person: MatchPlayer): Array<[string, string]> {
     ["Hạng đã chốt", person.grade || "Chưa lưu"],
     ["Điểm cơ sở", points(p.base)],
     ["Điểm thắng/thua", points(p.result)],
-    ["Điểm đối đầu", points(p.matchup)],
+    [p.topFourMatchup ? "Điểm đối đầu (Top 4)" : "Điểm đối đầu", points(p.matchup)],
     ["Hệ số vị trí", valid(p.multiplier) ? `×${fmt(p.multiplier, 2)}` : "Chưa lưu"],
   ];
-  if (p.topThreeMultiplier != null) {
+  if (p.rankGap) {
+    rows.push([`Chênh ${p.rankGap.places} hạng`, `×${fmt(p.rankGap.multiplier, 2)}`]);
+  } else if (p.responsibilityMultiplier != null) {
+    rows.push(["Trách nhiệm Top 1–4", `×${fmt(p.responsibilityMultiplier, 2)}`]);
+  } else if (p.topThreeMultiplier != null) {
     rows.push(["Top 1–3 gặp hạng 5 trở xuống", `×${fmt(p.topThreeMultiplier, 2)}`]);
   }
   if (p.priority) {
@@ -89,10 +94,17 @@ export function scoreExplanation(person: MatchPlayer): string {
     return "Chưa có đủ thành phần tính điểm gốc để kiểm chứng mức cộng/trừ. Chưa lưu không có nghĩa là 0; báo cáo giữ nguyên điểm đã chốt.";
   }
   const limit = fmt(SCORE_LIMIT, 2);
-  const topThree = check.parts.topThreeMultiplier
-    ? ` Gặp đối thủ ngoài Top 4 nên nhân tiếp với ${fmt(check.parts.topThreeMultiplier, 2)}.`
+  const gap = check.parts.rankGap;
+  const responsibility = check.parts.responsibilityMultiplier ?? check.parts.topThreeMultiplier;
+  const adjustment = gap
+    ? ` Cao hơn đối thủ ${gap.places} hạng nên nhân tiếp với ${fmt(gap.multiplier, 2)}.`
+    : responsibility
+      ? ` Theo hạng đầu buổi, nhân tiếp với hệ số trách nhiệm ${fmt(responsibility, 2)}.`
+      : "";
+  const matchupRule = check.parts.topFourMatchup
+    ? " Cả hai cùng Top 4 đầu buổi nên chỉ tính điểm phạt đối đầu."
     : "";
-  const formula = `Cộng điểm cơ sở, thắng/thua và đối đầu. Nhân hệ số vị trí khi tổng dương${check.parts.priority ? ", rồi điều chỉnh theo ưu tiên cuối BXH" : ""}.${topThree} Giới hạn ${check.parts.noUpperCap ? `điểm trừ ở −${limit}` : `từ −${limit} đến +${limit}`} và làm tròn hai chữ số.`;
+  const formula = `Cộng điểm cơ sở, thắng/thua và đối đầu.${matchupRule} Nhân hệ số vị trí khi tổng dương${check.parts.priority ? ", rồi điều chỉnh theo ưu tiên cuối BXH" : ""}.${adjustment} Giới hạn ${check.parts.noUpperCap ? `điểm trừ ở −${limit}` : `từ −${limit} đến +${limit}`} và làm tròn hai chữ số.`;
   const unverified =
     check.performance === null
       ? " Chưa lưu điểm hiệu suất để kiểm chứng hạng chữ."

@@ -12,7 +12,8 @@
     "import-history": "tsx scripts/import-history.ts",
     "export-ledger": "tsx scripts/export-ledger.ts",
     "import-review": "tsx scripts/import-review.ts",
-    "smoke-supabase": "tsx scripts/smoke-supabase.ts"
+    "smoke-supabase": "tsx scripts/smoke-supabase.ts",
+    "prebuild": "tsx scripts/sync-december.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2",

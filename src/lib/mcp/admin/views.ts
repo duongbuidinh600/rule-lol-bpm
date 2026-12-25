@@ -22,7 +22,10 @@ export function matchView(match: Match) {
       result: p.scoreParts?.result,
       matchup: p.scoreParts?.matchup,
       multiplier: p.scoreParts?.multiplier,
+      topFourMatchup: p.scoreParts?.topFourMatchup,
+      responsibilityMultiplier: p.scoreParts?.responsibilityMultiplier,
       topThreeMultiplier: p.scoreParts?.topThreeMultiplier,
+      rankGap: p.scoreParts?.rankGap,
       priority: p.scoreParts?.priority ?? 0,
       delta: p.delta,
     })),
@@ -37,5 +40,8 @@ export const leaderboardView = (standings: SessionStanding[]) =>
     games: s.games,
     scoreBefore: s.scoreBefore,
     sessionDelta: (toCents(s.score!) - toCents(s.scoreBefore ?? 0)) / 100,
-    score: s.score,
+    ...(s.attendance && {
+      rawScore: s.score, referenceGames: s.attendance.reference, penalty: s.attendance.penalty,
+    }),
+    score: s.attendance?.finalScore ?? s.score,
   }));

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { withAttendance } from "@/lib/domain/scoring/attendance";
 import type { Match } from "@/lib/domain/types";
 import type {
   LatestStandingsSnapshot,
@@ -124,7 +125,7 @@ export async function getLatestStandings(
 ): Promise<LatestStandingsSnapshot | null> {
   const { data: latestMatch, error: matchErr } = await client
     .from("matches")
-    .select("id, match_date")
+    .select("id, match_date, scoring_rule")
     .eq("session_standings", true)
     .order("seq", { ascending: false })
     .limit(1)
@@ -146,7 +147,9 @@ export async function getLatestStandings(
   return {
     date: latestMatch.match_date as string,
     matchId: latestMatch.id as string,
-    standings: rows.map(hydrateStanding),
+    standings: withAttendance(rows.map(hydrateStanding), {
+      date: latestMatch.match_date, scoringRule: latestMatch.scoring_rule,
+    }),
   };
 }
 

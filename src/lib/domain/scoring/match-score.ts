@@ -2,7 +2,7 @@
 import { ROLE_MULTIPLIERS } from "../ledger/scoring";
 import { SCORE_LIMIT } from "../points";
 import { basePoints } from "./base-points";
-import { topThreeMultiplier } from "./top-three";
+import { rankAdjustment } from "./rank-adjustment";
 import { priorityBreakdown, priorityPosition, priorityScore } from "../priority";
 import type { SessionStanding } from "../types";
 import type { Grade } from "./grades";
@@ -58,7 +58,8 @@ export function matchScore(input: MatchScoreInput): MatchScore {
   const base = basePoints(rank, grade, input.date);
   const sum = base + result + matchup;
   const adjusted = sum > 0 ? sum * multiplier : sum;
-  const points = adjusted * topThreeMultiplier(input.date, rank, input.opponentRank, adjusted);
+  const { factor } = rankAdjustment(input.date, rank, input.opponentRank, adjusted);
+  const points = adjusted * factor;
   const delta = roundPoints(Math.min(SCORE_LIMIT, Math.max(-SCORE_LIMIT, points)));
   return { base, result, multiplier, delta };
 }

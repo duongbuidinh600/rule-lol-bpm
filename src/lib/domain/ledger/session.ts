@@ -8,6 +8,7 @@ export interface Tally {
   opening: Map<string, SessionStanding>;
   /** Points of the current Session so far, in hundredths, by participant. */
   points: Map<string, number>;
+  games: Map<string, number>;
   /** Every grade so far, oldest first, by participant. */
   forms: Map<string, string[]>;
 }
@@ -15,6 +16,7 @@ export interface Tally {
 export const emptyTally = (): Tally => ({
   opening: new Map(),
   points: new Map(),
+  games: new Map(),
   forms: new Map(),
 });
 
@@ -50,16 +52,18 @@ export function openSession(
 /** Adds the points and grades of the Match's participants. */
 export function addPoints(tally: Tally, match: Match): Tally {
   const points = new Map(tally.points);
+  const games = new Map(tally.games);
   const forms = new Map(tally.forms);
   for (const p of match.players) {
     if (p.delta == null) {
       throw new Error(`${match.id} · Thiếu điểm trận của ${p.name}`);
     }
+    games.set(p.id, (games.get(p.id) ?? 0) + 1);
     points.set(p.id, (points.get(p.id) ?? 0) + Math.round(p.delta * 100));
     if (invalid(p.grade)) continue;
     forms.set(p.id, [...(forms.get(p.id) ?? []), p.grade]);
   }
-  return { ...tally, points, forms };
+  return { ...tally, points, forms, games };
 }
 
 /** The closing standings with rank movement and form, once they add up. */
@@ -67,6 +71,9 @@ export function closeStandings(tally: Tally, match: Match): SessionStanding[] {
   return match.standings
     .map((p) => {
       const before = tally.opening.get(p.id);
+      if (p.attendance && p.games !== tally.games.get(p.id)) {
+        throw new Error(`${match.id} · Sai số trận của ${p.name}`);
+      }
       if (
         p.rankBefore !== (before?.rank ?? null) ||
         p.scoreBefore == null ||

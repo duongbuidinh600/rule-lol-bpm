@@ -56,27 +56,44 @@ export function RulesDialog() {
             <strong className="text-esports-text">
               Đối đầu cùng vị trí.
             </strong>{" "}
-            Cả buổi dùng chung điểm và thứ hạng trên BXH đầu buổi. Cách 0–2
-            hạng, điểm đối đầu tối đa ±0,40. Cách 3–4 hạng, người hạng cao được
-            cộng tối đa 0,20. Từ 5 hạng, người hạng cao không được cộng đối đầu
-            và có thể bị trừ tối đa 0,50 (5–7 hạng) hoặc 0,60 (từ 8 hạng). Người
-            còn lại nhận điểm ngược dấu. Nếu một người chưa có hạng, cả hai nhận
-            0 điểm đối đầu.
+            Dùng BXH đầu buổi cho mọi trận. Nếu một người chưa có hạng, cả hai
+            nhận 0 điểm đối đầu. Từ 25/12/2026,{" "}
+            <strong className="text-esports-text">hai người cùng Top 4</strong>{" "}
+            chỉ chịu phạt đối đầu, không nhận thưởng. Các cặp khác nhận điểm
+            ngược dấu. Cách 0–2 hạng, điểm đối đầu tối đa ±0,40. Cách 3–4 hạng,
+            người hạng cao được cộng tối đa 0,20. Từ 5 hạng, người hạng cao chỉ
+            có thể hòa hoặc bị trừ tối đa 0,50 (5–7 hạng) hoặc 0,60 (từ 8 hạng).
           </li>
           <li>
-            <strong className="text-esports-text">Top 1–3 gặp đối thủ ngoài Top 4.</strong>{" "}
-            Từ 25/12/2026, khi đối thủ cùng vị trí xếp hạng 5 trở xuống trên BXH
-            đầu buổi, điểm cộng giảm và mức trừ tăng 20% cho hạng 1, 15% cho
-            hạng 2 và 10% cho hạng 3. Tính sau hệ số vị trí, trước khi giới hạn
-            điểm trận ở ±2,50.
+            <strong className="text-esports-text">Chênh lệch thứ hạng.</strong>{" "}
+            Từ 25/12/2026, người xếp cao hơn được cộng ít hơn và bị trừ nhiều hơn
+            khi cách đối thủ 3–4 hạng (15%), 5–6 hạng (25%), 7–8 hạng (35%)
+            hoặc từ 9 hạng (40%). Chênh 0–2 hạng thì mức này là 0%.
+          </li>
+          <li>
+            <strong className="text-esports-text">Trách nhiệm Top 1–4.</strong>{" "}
+            Hạng 1 giảm điểm cộng và tăng mức trừ 20%, hạng 2 là 15%, hạng 3
+            là 10% và hạng 4 là 5%. Khi gặp nhau, mỗi người chịu mức của mình.
+            Ví dụ, hạng 1 gặp hạng 4 thì mỗi bên lần lượt chịu 20% và 5%.
+            Chỉ dùng mức cao hơn giữa trách nhiệm và chênh hạng. Bỏ qua nếu
+            đồng hạng hoặc thiếu hạng của một bên.
           </li>
           <li>
             <strong className="text-esports-text">Cập nhật bảng chung.</strong>{" "}
             Chỉ cập nhật BXH một lần vào cuối buổi bằng cách cộng tổng điểm các
-            trận vào điểm đầu buổi. Buổi đầu bắt đầu từ 0,00. Ví dụ, đang có{" "}
+            trận vào điểm gốc đầu buổi. Buổi đầu bắt đầu từ 0,00. Ví dụ, đang có{" "}
             <strong className="text-esports-gain">+0,77</strong> và buổi đó bị
-            trừ <strong className="text-esports-loss">1,50</strong> thì điểm BXH
+            trừ <strong className="text-esports-loss">1,50</strong> thì điểm gốc
             mới là <strong className="text-esports-loss">−0,73</strong>.
+          </li>
+          <li>
+            <strong className="text-esports-text">Điểm BXH theo số trận.</strong>{" "}
+            Từ buổi 22/12, mốc là số trận trung bình làm tròn của những người
+            tham gia ít nhất 80% tổng số trận. Ai dưới mốc bị trừ 10 × (số trận
+            thiếu / mốc)². Nếu không ai đạt 80% thì không phạt.
+            Ví dụ, chơi 4 trên mốc 9 bị trừ 3,09 điểm. Mỗi buổi tính lại
+            từ điểm gốc, không trừ dồn. Dùng hạng sau phạt để chia đội và
+            chấm các trận buổi sau.
           </li>
         </ol>
         <div className="mt-2 flex flex-wrap gap-2.5 border-t border-esports-border pt-4">

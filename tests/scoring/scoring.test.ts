@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { audit, scoreRows } from "@/lib/domain/analysis/scoring";
+import { scorePlayer } from "@/lib/domain/ledger/scoring";
 import { parseReplay } from "@/lib/domain/replay";
 import { bestGraded, gradeFor, type Grade } from "@/lib/domain/scoring/grades";
+import { rankAdjustment } from "@/lib/domain/scoring/rank-adjustment";
 import { matchScore } from "@/lib/domain/scoring/match-score";
 import { performanceScores, type ScoredRole } from "@/lib/domain/scoring/performance";
 import type { SessionStanding } from "@/lib/domain/types";
@@ -65,24 +68,100 @@ describe("performance scores and grades of the real replays", () => {
   });
 });
 
+describe("opening rank gap from December 25", () => {
+  it.each([
+    [0, 0], [1, 0], [2, 0], [3, 15], [4, 15], [5, 25],
+    [6, 25], [7, 35], [8, 35], [9, 40], [15, 40],
+  ])("adjusts only the higher player for a gap of %i", (gap, percent) => {
+    const adjust = (rank: number, other: number, points: number) =>
+      rankAdjustment("2026-12-25", rank, other, points).factor;
+    expect(adjust(5, 5 + gap, 1)).toBe((100 - percent) / 100);
+    expect(adjust(5, 5 + gap, -1)).toBe((100 + percent) / 100);
+    expect(adjust(5 + gap, 5, 1)).toBe(1);
+    expect(adjust(5 + gap, 5, -1)).toBe(1);
+    expect(adjust(5, 5 + gap, 0)).toBe(1);
+  });
+
+  it("uses the higher rate once, including when the rates tie", () => {
+    expect(rankAdjustment("2026-12-25", 1, 5, 1)).toEqual({ factor: 0.8 });
+    expect(rankAdjustment("2026-12-25", 2, 5, -1)).toEqual({ factor: 1.15 });
+    expect(rankAdjustment("2026-12-25", 1, 8, 1)).toEqual({ factor: 0.65, gap: 7 });
+    expect(rankAdjustment("2026-12-25", 1, null, 1)).toEqual({ factor: 1 });
+    expect(rankAdjustment("2026-12-25", null, 10, 1)).toEqual({ factor: 1 });
+  });
+
+  it.each([
+    [1, 0.80, 1.20], [2, 0.85, 1.15], [3, 0.90, 1.10], [4, 0.95, 1.05],
+  ])("uses rank %i's own rate against each other Top 4 member", (rank, gain, loss) => {
+    for (const other of [1, 2, 3, 4]) {
+      if (rank === other) continue;
+      expect(rankAdjustment("2026-12-25", rank, other, 2)).toEqual({ factor: gain });
+      expect(rankAdjustment("2026-12-25", rank, other, -2)).toEqual({ factor: loss });
+      expect(rankAdjustment("2026-12-25", rank, other, 0)).toEqual({ factor: 1 });
+      expect(rankAdjustment("2026-12-24", rank, other, 2, "2026-12-25")).toEqual({ factor: 1 });
+    }
+    expect(rankAdjustment("2026-12-25", rank, rank, 1)).toEqual({ factor: 1 });
+  });
+
+  it("keeps the 5% rate for rank 4 vs 5 or 6, respecting the historical exception", () => {
+    for (const other of [5, 6]) {
+      expect(rankAdjustment("2026-12-25", 4, other, 2).factor).toBe(0.95);
+      expect(rankAdjustment("2026-12-25", 4, other, -2).factor).toBe(1.05);
+      expect(rankAdjustment("2026-12-25", other, 4, 2).factor).toBe(1);
+      expect(rankAdjustment("2026-12-24", 4, other, 2, "2026-12-25").factor).toBe(1);
+    }
+    expect(rankAdjustment("2026-12-25", 4, 7, 2)).toEqual({ factor: 0.85, gap: 3 });
+    expect(rankAdjustment("2026-12-25", 4, 5, 0).factor).toBe(1);
+  });
+
+  it("checks the rank 4 factor on ledger import and shows it in the breakdown", () => {
+    const opening = table(12);
+    const match = { ...recordedMatches()[0], date: "2026-12-25" };
+    const p = {
+      ...match.players[0], id: "p4", name: "p4", opponent: "p5", grade: "A", role: "Top",
+      matchup: 0.04, delta: 1.09,
+      scoreParts: { base: 0.8, result: 0.25, matchup: 0.04, multiplier: 1.05 },
+    };
+    const opponent = { ...p, id: "p5", name: "p5", opponent: "p4", grade: "B", team: "red" as const };
+    match.players = [{ ...p, team: "blue" }, opponent];
+    const { player } = scorePlayer({ match, opening }, match.players[0]);
+    expect(player.scoreParts?.responsibilityMultiplier).toBe(0.95);
+    expect(audit(player).agrees).toBe(true);
+    expect(scoreRows(player)).toContainEqual(["Trách nhiệm Top 1–4", "×0,95"]);
+    expect(() => scorePlayer({ match, opening }, { ...match.players[0], delta: 1.14 }))
+      .toThrow("không khớp");
+  });
+
+  it("gives rank 4 vs 11 a total of +1.98 for S and A wins without changing Dec 24", () => {
+    for (const [grade, oldPoints, points] of [["S", 1.94, 1.26], ["A", 1.10, 0.72]] as const) {
+      expect(score(4, grade, "Top", true, 0, 11).delta).toBe(points);
+      expect(matchScore({
+        date: "2026-12-24", id: "p4", grade, role: "Top", won: true,
+        matchup: 0, opponentRank: 11, opening: table(12),
+      }).delta).toBe(oldPoints);
+    }
+  });
+});
+
 describe("match score: the worked examples of the rules", () => {
   it.each([
     ["rank 1 loses with B", score(1, "B", "Mid", false), -1],
-    ["rank 1 vs rank 4 is unchanged", score(1, "B", "Mid", false, -0.2, 4), -1.2],
+    ["rank 1 vs rank 4 uses 20% over a 15% gap", score(1, "B", "Mid", false, -0.2, 4), -1.44],
     ["rank 1 vs rank 5 gets a larger loss", score(1, "B", "Mid", false, -0.2, 5), -1.44],
     ["rank 1 vs rank 5 gets a smaller gain before rounding", score(1, "S", "Mid", true, 0, 5), 1.55],
-    ["rank 1 gets less even with a positive score on a loss", score(1, "A", "Top", false, 0, 6), 0.46],
+    ["rank 1 gets less even with a positive score on a loss", score(1, "A", "Top", false, 0, 6), 0.43],
     ["a negative score on a win is amplified", score(1, "B", "Top", true, 0, 5), -0.6],
-    ["the Support multiplier applies first", score(1, "A", "Support", true, 0, 12), 0.67],
+    ["the Support multiplier applies first", score(1, "A", "Support", true, 0, 12), 0.5],
     ["the loss cap still applies", score(1, "C", "Rừng", false, -0.5, 7), -2.5],
     ["rank 2 loses 15% more", score(2, "B", "Mid", false, 0, 5), -0.86],
     ["rank 2 gains 15% less", score(2, "S", "Mid", true, 0, 5), 1.65],
-    ["rank 3 loses 10% more", score(3, "B", "Top", false, -0.2, 6), -0.77],
+    ["rank 3 loses 15% more for a three-place gap", score(3, "B", "Top", false, -0.2, 6), -0.81],
     ["rank 3 gains 10% less", score(3, "S", "Top", true, 0, 5), 1.75],
-    ["rank 2 vs rank 4 is unchanged", score(2, "B", "Mid", true, 0, 4), -0.25],
-    ["rank 3 vs rank 4 is unchanged", score(3, "B", "Mid", false, 0, 4), -0.5],
+    ["rank 2 vs rank 4 gains a win but loses 15% more", score(2, "B", "Mid", true, 0, 4), -0.29],
+    ["rank 3 vs rank 4 loses 10% more", score(3, "B", "Mid", false, 0, 4), -0.55],
     ["rank 3 keeps zero", score(3, "B", "Top", true, 0, 5), 0],
-    ["rank 4 vs rank 5 is unchanged", score(4, "B", "Top", false, 0, 5), -0.25],
+    ["rank 4 loses 5% more against rank 5", score(4, "B", "Top", false, 0, 5), -0.26],
+    ["rank 4 gains 5% less against rank 6", score(4, "A", "Top", true, 0, 6), 1.05],
     ["the opponent is unaffected", score(5, "B", "Mid", true, 0.2, 1), 0.47],
     ["rank 2 wins with B", score(2, "B", "Support", true), -0.25],
     ["rank 3 loses with B and a matchup penalty", score(3, "B", "Top", false, -0.2), -0.7],

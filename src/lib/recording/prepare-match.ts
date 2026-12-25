@@ -101,7 +101,9 @@ function scorePeople(
     const other = graded.find((o) => o.team !== person.team && o.role === person.role)!;
     // Rounded to what the ledger keeps, so that reading it back gives the same score.
     const matchupPoints = Number(
-      matchup(opening.get(person.ref), opening.get(other.ref), person.grade, other.grade).toFixed(10),
+      matchup(
+        opening.get(person.ref), opening.get(other.ref), person.grade, other.grade, input.date,
+      ).toFixed(10),
     );
     const score = matchScore({
       ...person, date: input.date, id: person.ref, matchup: matchupPoints, opening,

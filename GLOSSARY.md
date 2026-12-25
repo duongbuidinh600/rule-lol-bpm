@@ -41,7 +41,7 @@ The Markdown block of one Match in `lich-su-bang-xep-hang-lol.md`. A Match recor
 _Avoid_: Match log, record
 
 **Leaderboard**:
-The continuous, non-resetting group ranking ordered by cumulative score across all finalized Sessions.
+The continuous, non-resetting group ranking ordered by final score after the current attendance penalty. Each closing carries the raw cumulative score forward and recalculates the penalty once. The reference is the rounded mean match count of Members who played at least 80% of all finalized Matches.
 _Avoid_: Standings table, rank list
 
 **Official Rank**:

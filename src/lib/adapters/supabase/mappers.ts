@@ -1,3 +1,4 @@
+import { withAttendance } from "@/lib/domain/scoring/attendance";
 import type {
   DailyLineup,
   FundEntry,
@@ -311,7 +312,7 @@ function hydrateMatch(
     ...(row.mvp_ref != null ? { mvp: row.mvp_ref } : {}),
     ...(row.ace_ref != null ? { ace: row.ace_ref } : {}),
     players,
-    standings,
+    standings: withAttendance(standings, { date: row.match_date, scoringRule: row.scoring_rule }),
   };
 }
 

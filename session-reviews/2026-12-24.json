@@ -8,7 +8,7 @@
   "players": {
     "dangcapso1bpm#4648": {
       "title": "Tăng điểm nhiều nhất buổi",
-      "summary": "Buổi 15/12 chơi Support, hôm nay chuyển sang ADC và ghi +4,78, từ hạng 10 lên hạng 4. Miss Fortune đạt A, Ezreal đạt S. Ván Ezreal được cộng thêm ưu tiên cuối bảng.",
+      "summary": "Buổi 15/12 chơi Support, hôm nay chuyển sang ADC và ghi +4,78, từ hạng 11 lên hạng 8 với 0,92 điểm sau khi trừ 3,09 điểm do thiếu trận. Miss Fortune đạt A, Ezreal đạt S. Ván Ezreal được cộng thêm ưu tiên cuối bảng.",
       "review": "Cả buổi chỉ chết 3 lần. Xem lại cách giữ vị trí ở ván Ezreal để lặp lại, và phần farm ở ván Miss Fortune khi thua Vayne 28 CS.",
       "matches": {
         "VN2-1681748586": {
@@ -31,7 +31,7 @@
     },
     "duongdayroyy#1838": {
       "title": "Lên đầu bảng nhờ hai ván Mid ổn định",
-      "summary": "Aurelion Sol đạt A+, Akali đạt S và giành MVP, tổng +4,21. Dương lên hạng 1 với 8,98 điểm.",
+      "summary": "Aurelion Sol đạt A+, Akali đạt S và giành MVP, tổng +2,94. Dương lên hạng 1 với 7,43 điểm.",
       "review": "Xem lại 5 lần chết ở ván Akali. Đó là số lần chết nhiều nhất của đội thắng, nên đáng tách pha nào đổi được mạng hay mục tiêu, pha nào đi quá sâu.",
       "matches": {
         "VN2-1681748586": {
@@ -54,7 +54,7 @@
     },
     "HAShinichi#9193": {
       "title": "Top tạo sức ép trụ ở cả hai ván",
-      "summary": "Illaoi đạt S, Gwen đạt A, tổng +3,04 và lên hạng 2. Mỗi ván đều gây hơn 13.000 sát thương lên trụ.",
+      "summary": "Illaoi đạt S, Gwen đạt A, tổng +1,98 và lên hạng 2 với 6,83 điểm sau phạt. Mỗi ván đều gây hơn 13.000 sát thương lên trụ.",
       "review": "Ván Illaoi nằm xuống 178 giây, nhiều nhất đội Xanh. Xem lại 4 lần chết để biết lần nào đổi được trụ.",
       "matches": {
         "VN2-1681748586": {
@@ -100,7 +100,7 @@
     },
     "Des NoMercy#2908": {
       "title": "Buổi đầu có điểm, hai ván Support đều B",
-      "summary": "Nautilus và Leona mỗi ván +0,20, tổng +0,40 và vào bảng ở hạng 9. Ván Leona nổi bật hơn về mức tham gia giao tranh.",
+      "summary": "Nautilus và Leona mỗi ván +0,20, tổng +0,40. Sau khi trừ 6,05 điểm do mới chơi 2 trận, Đức Anh đứng hạng 12. Ván Leona nổi bật hơn về mức tham gia giao tranh.",
       "review": "Hai ván đều kém Support đối thủ về điểm tầm nhìn. Xem lại thời điểm cắm và phá mắt quanh Rồng, Baron.",
       "matches": {
         "VN2-1681748586": {
@@ -169,7 +169,7 @@
     },
     "DOI LA BE KHO#9268": {
       "title": "Fizz là điểm sáng, Sylas chết quá nhiều",
-      "summary": "Fizz đạt A và ACE nên vẫn +0,25 dù thua. Sylas đạt C, −2,15. Tổng −1,90, từ hạng 1 xuống hạng 5.",
+      "summary": "Fizz đạt A và ACE nên vẫn +0,20 dù thua. Sylas đạt C, −2,50. Tổng −2,30, từ hạng 2 xuống hạng 5.",
       "review": "Xem lại 8 lần chết ở ván Sylas, bắt đầu từ các pha trước khi Akali có lợi thế trang bị.",
       "matches": {
         "VN2-1681748586": {
@@ -192,7 +192,7 @@
     },
     "penaldo#haild": {
       "title": "Ván sau khá hơn hẳn ván đầu",
-      "summary": "Nasus đạt D và chạm mức trừ tối đa −2,50. Xin Zhao đạt B, giành ACE và bị trừ 0,77. Tổng −3,27.",
+      "summary": "Nasus đạt D và chạm mức trừ tối đa −2,50. Xin Zhao đạt B, giành ACE và bị trừ 0,81. Tổng −3,31.",
       "review": "Xem lại 15 phút đầu của ván Nasus: đường đi rừng, và lúc nào nhường mục tiêu là hợp lý. Cả buổi chỉ cắm 6 mắt, cũng nên tăng lên.",
       "matches": {
         "VN2-1681748586": {
@@ -215,7 +215,7 @@
     },
     "Dont Lie Me#vn2": {
       "title": "Farm theo kịp, giữ mạng là vấn đề lớn nhất",
-      "summary": "Vayne đạt B, Jinx đạt D, tổng −3,00. Hai ván chết 16 lần.",
+      "summary": "Vayne đạt B, Jinx đạt D, tổng −3,44. Hai ván chết 16 lần.",
       "review": "Xem lại từng lần chết ở ván Jinx: đứng ở đâu, đồng đội ở đâu, có tầm nhìn không. Farm đã đủ tốt, chỉ cần giảm số lần nằm xuống là sát thương sẽ tăng.",
       "matches": {
         "VN2-1681748586": {

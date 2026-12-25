@@ -155,7 +155,7 @@ function standingOf(member: Member, context: MemberProfileContext) {
   return {
     officialRank,
     estimatedRank: isEstimate ? estimatedRank : null,
-    score: standing?.score ?? null,
+    score: standing?.attendance?.finalScore ?? standing?.score ?? null,
     leaderboardGames: standing?.games ?? 0,
   };
 }

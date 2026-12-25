@@ -12,6 +12,7 @@ export interface LeaderboardRow extends MemberIdentity {
   openingScore: number;
   sessionDelta: number;
   score: number;
+  attendance?: { rawScore: number; reference: number; penalty: number };
   pending: boolean;
 }
 
@@ -41,7 +42,12 @@ function toRow(standing: SessionStanding, members: Member[]): LeaderboardRow {
     games: standing.games ?? 0,
     openingScore,
     sessionDelta: (toCents(score) - toCents(openingScore)) / 100,
-    score,
+    ...(standing.attendance && {
+      attendance: {
+        rawScore: score, reference: standing.attendance.reference, penalty: standing.attendance.penalty,
+      },
+    }),
+    score: standing.attendance?.finalScore ?? score,
     pending: standing.pending,
   };
 }
