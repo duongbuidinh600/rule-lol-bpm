@@ -5,6 +5,7 @@
 import type { Match } from "../types";
 import { field, invalid } from "./markdown";
 import { parseMatchBlock } from "./match-block";
+import { scoringContext } from "./rescore";
 import { scorePlayer } from "./scoring";
 import { addPoints, closeStandings, emptyTally, openSession, type Tally } from "./session";
 
@@ -27,12 +28,12 @@ function parseMatch(
   id: string,
   earlier: Match[],
   previous: Tally,
+  source: string,
 ): ParsedMatch {
   const match = parseMatchBlock(block, id, earlier.length + 1);
   const opened = openSession(previous, match, earlier.at(-1), field(block, "Chốt BXH"));
-  const scored = match.players.map((player) =>
-    scorePlayer({ match, opening: opened.opening }, player),
-  );
+  const context = scoringContext(match, opened.opening, source);
+  const scored = match.players.map((player) => scorePlayer(context, player));
   const played = { ...match, players: scored.map((entry) => entry.player) };
   const tally = addPoints(opened, played);
   return {
@@ -54,7 +55,7 @@ export function parseLedgerMarkdown(source: string): ParsedLedgerResult {
     if (matches.some((match) => match.id === id)) {
       throw new Error(`Mã trận bị lặp trong sổ Markdown: ${id}`);
     }
-    const parsed = parseMatch(block, id, matches, tally);
+    const parsed = parseMatch(block, id, matches, tally, source);
     matches.push(parsed.match);
     warnings.push(...parsed.warnings);
     tally = parsed.tally;

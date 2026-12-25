@@ -187,7 +187,7 @@ describe("the authored files in session-reviews/", () => {
     const files = await readdir("session-reviews");
     for (const file of files) {
       await expect(
-        dryRun(path.join("session-reviews", file)),
+        runReviewImport({ filePath: path.join("session-reviews", file), dryRun: true }),
         file,
       ).resolves.toBeDefined();
     }

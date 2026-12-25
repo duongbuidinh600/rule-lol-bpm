@@ -4,7 +4,7 @@ Mỗi trận có một bản ghi điểm. Bảng xếp hạng đã chốt gần 
 
 ## Bảng hiện hành
 
-[Bảng cuối buổi 22/12/2026](#trận-vn2-1679990803) gồm 12 người chơi đã có điểm. Hai trận dùng BXH cuối buổi 17/12. [Phân tích chi tiết buổi 22/12](https://github.com/duyhai59/rule-lol-bpm/blob/main/site-bxh-lol/dist/assets/phan-tich-2026-12-22.md).
+[Bảng cuối buổi 24/12/2026](#trận-vn2-1681774590) gồm 13 người chơi đã có điểm. [Phân tích buổi 24/12](https://bpm-lol.vercel.app/phan-tich/2026-12-24).
 
 Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đổi tên hay mượn tài khoản.
 
@@ -493,7 +493,7 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 **MVP** — Em Kítttt#vn221
 **ACE** — HAShinichi#9193
 **Nguồn thống kê** — Replay VN2-1679963552
-**Phiên bản luật** — Hệ số vị trí và ưu tiên cuối BXH · 17/12/2026
+**Phiên bản luật** — Chấm lại theo luật Top 1–3 ngày 25/12/2026
 **Chốt BXH** — Chờ chốt cuối buổi
 
 #### Điểm của người tham gia
@@ -501,13 +501,13 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 | Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm cơ sở | Điểm kết quả | Điểm đối đầu | Hệ số vị trí | Điểm trận | Mã hồ sơ | Hiệu suất | Khống chế | Hồi máu | Tạo khiên | Nằm xuống | Sát thương quái | Hạ quái |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | JustLikeThat#4590 | Xanh | Top | Darius | 5/6/2 | Lào gì cũng tôn#5176 | C | -0,75 | -0,25 | -0.4 | 1.05 | -1,40 | JustLikeThat#4590 | 3.52363849 | 111 | 0 | 0 | 166 | 94 | 0 |
-| duongdayroyy#1838 | Xanh | Rừng | Khazix | 0/3/9 | penaldo#haild | C | -1,25 | -0,25 | -0.5 | 1.05 | -2,00 | duongdayroyy#1838 | 51.40560000 | 80 | 0 | 0 | 114 | 24306 | 3 |
+| duongdayroyy#1838 | Xanh | Rừng | Khazix | 0/3/9 | penaldo#haild | C | -1,50 | -0,25 | -0.5 | 1.05 | -2,50 | duongdayroyy#1838 | 51.40560000 | 80 | 0 | 0 | 114 | 24306 | 3 |
 | Tiên kiếm Yone#VN22 | Xanh | Mid | Zed | 1/3/4 | DOI LA BE KHO#9268 | C | -0,75 | -0,25 | 0.4 | 1.05 | -0,36 | Cao Minh (MinhNC) | 3.73093080 | 55 | 0 | 0 | 58 | 59 | 1 |
 | HAShinichi#9193 | Xanh | ADC | Jhin | 10/3/2 | Dont Lie Me#vn2 | A+ | +1,20 | -0,25 | -0.0176 | 1.05 | +0,98 | HAShinichi#9193 | 6.79855396 | 79 | 0 | 0 | 76 | 512 | 1 |
 | MR RYZE#8330 | Xanh | Support | Nautilus | 0/8/12 | Em Kítttt#vn221 | B | +0,00 | -0,25 | -0.4 | 0.80 | -0,65 | MR RYZE#8330 | 53.73240000 | 309 | 0 | 253 | 243 | 0 | 0 |
 | Lào gì cũng tôn#5176 | Đỏ | Top | Jax | 6/4/5 | JustLikeThat#4590 | A | +0,80 | +0,25 | 0.4 | 1.05 | +1,52 | Lào gì cũng tôn#5176 | 5.93512653 | 35 | 0 | 0 | 175 | 1065 | 1 |
 | penaldo#haild | Đỏ | Rừng | Lillia | 4/0/9 | duongdayroyy#1838 | S+ | +1,85 | +0,25 | 0.5 | 1.05 | +2,50 | penaldo#haild | 72.79210000 | 250 | 0 | 0 | 0 | 26973 | 4 |
-| DOI LA BE KHO#9268 | Đỏ | Mid | Viktor | 4/3/4 | Tiên kiếm Yone#VN22 | B | +0,00 | +0,25 | -0.4 | 1.05 | -0,15 | DOI LA BE KHO#9268 | 5.29610463 | 162 | 0 | 0 | 134 | 5318 | 3 |
+| DOI LA BE KHO#9268 | Đỏ | Mid | Viktor | 4/3/4 | Tiên kiếm Yone#VN22 | B | -0,50 | +0,25 | -0.4 | 1.05 | -0,75 | DOI LA BE KHO#9268 | 5.29610463 | 162 | 0 | 0 | 134 | 5318 | 3 |
 | Dont Lie Me#vn2 | Đỏ | ADC | Vayne | 7/6/7 | HAShinichi#9193 | A | +0,80 | +0,25 | 0.0176 | 1.05 | +1,12 | Dont Lie Me#vn2 | 5.86958573 | 56 | 0 | 0 | 148 | 13963 | 3 |
 | Em Kítttt#vn221 | Đỏ | Support | Sona | 2/3/16 | MR RYZE#8330 | S+ | +1,85 | +0,25 | 0.4 | 0.80 | +2,60 | Hùng (Em Kítttt) | 70.08830000 | 40 | 16307 | 6775 | 82 | 2862 | 4 |
 
@@ -563,7 +563,7 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 **MVP** — penaldo#haild
 **ACE** — HAShinichi#9193
 **Nguồn thống kê** — Replay VN2-1679990803
-**Phiên bản luật** — Hệ số vị trí và ưu tiên cuối BXH · 17/12/2026
+**Phiên bản luật** — Chấm lại theo luật Top 1–3 ngày 25/12/2026
 **Chốt BXH** — Đã chốt cuối buổi
 
 #### Điểm của người tham gia
@@ -572,12 +572,12 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Lào gì cũng tôn#5176 | Xanh | Top | Aatrox | 6/7/4 | HAShinichi#9193 | B | +0,00 | +0,25 | 0.2 | 1.05 | +0,47 | Lào gì cũng tôn#5176 | 4.16296201 | 76 | 0 | 0 | 314 | 2489 | 1 |
 | penaldo#haild | Xanh | Rừng | Kayn | 14/5/7 | JustLikeThat#4590 | A+ | +1,20 | +0,25 | 0.4 | 1.05 | +1,94 | penaldo#haild | 67.35260000 | 132 | 0 | 0 | 176 | 27246 | 4 |
-| DOI LA BE KHO#9268 | Xanh | Mid | Ahri | 5/5/10 | duongdayroyy#1838 | B | +0,00 | +0,25 | 0.4 | 1.05 | +0,68 | DOI LA BE KHO#9268 | 5.14512944 | 38 | 0 | 0 | 200 | 5868 | 2 |
+| DOI LA BE KHO#9268 | Xanh | Mid | Ahri | 5/5/10 | duongdayroyy#1838 | B | -0,50 | +0,25 | 0.4 | 1.05 | +0,16 | DOI LA BE KHO#9268 | 5.14512944 | 38 | 0 | 0 | 200 | 5868 | 2 |
 | Dont Lie Me#vn2 | Xanh | ADC | Ezreal | 7/6/10 | MR RYZE#8330 | B | +0,00 | +0,25 | -0.2 | 1.05 | +0,05 | Dont Lie Me#vn2 | 5.51007261 | 58 | 0 | 0 | 213 | 6100 | 1 |
 | Em Kítttt#vn221 | Xanh | Support | Lux | 3/8/17 | Tiên kiếm Yone#VN22 | B | +0,00 | +0,25 | -0.2 | 0.80 | +0,19 | Hùng (Em Kítttt) | 59.06490000 | 121 | 0 | 2597 | 179 | 3778 | 2 |
-| HAShinichi#9193 | Đỏ | Top | Mordekaiser | 7/6/5 | Lào gì cũng tôn#5176 | B | +0,00 | -0,25 | -0.2 | 1.05 | -0,45 | HAShinichi#9193 | 5.10407662 | 5 | 0 | 0 | 186 | 3047 | 1 |
+| HAShinichi#9193 | Đỏ | Top | Mordekaiser | 7/6/5 | Lào gì cũng tôn#5176 | B | -0,25 | -0,25 | -0.2 | 1.05 | -0,77 | HAShinichi#9193 | 5.10407662 | 5 | 0 | 0 | 186 | 3047 | 1 |
 | JustLikeThat#4590 | Đỏ | Rừng | Rengar | 10/5/4 | penaldo#haild | B | +0,00 | -0,25 | -0.4 | 1.05 | -0,65 | JustLikeThat#4590 | 55.68220000 | 72 | 0 | 0 | 243 | 28753 | 4 |
-| duongdayroyy#1838 | Đỏ | Mid | Yone | 7/6/3 | DOI LA BE KHO#9268 | B | +0,00 | -0,25 | -0.4 | 1.05 | -0,65 | duongdayroyy#1838 | 4.44846236 | 61 | 0 | 0 | 191 | 9476 | 3 |
+| duongdayroyy#1838 | Đỏ | Mid | Yone | 7/6/3 | DOI LA BE KHO#9268 | B | -0,75 | -0,25 | -0.4 | 1.05 | -1,40 | duongdayroyy#1838 | 4.44846236 | 61 | 0 | 0 | 191 | 9476 | 3 |
 | MR RYZE#8330 | Đỏ | ADC | MissFortune | 5/7/7 | Dont Lie Me#vn2 | B | +0,00 | -0,25 | 0.2 | 1.05 | -0,05 | MR RYZE#8330 | 4.37469921 | 68 | 0 | 0 | 228 | 10632 | 3 |
 | Tiên kiếm Yone#VN22 | Đỏ | Support | Thresh | 2/11/12 | Em Kítttt#vn221 | C | -0,75 | -0,25 | 0.2 | 0.80 | -0,48 | Cao Minh (MinhNC) | 49.17930000 | 66 | 283 | 945 | 298 | 919 | 1 |
 
@@ -622,10 +622,10 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 
 | Hạng sau | Hạng trước | Người chơi | Số trận đã tính | Điểm BXH trước | Điểm BXH sau |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | DOI LA BE KHO#9268 | 8 | +6,16 | +6,69 |
-| 2 | 1 | duongdayroyy#1838 | 8 | +8,67 | +6,02 |
-| 3 | 7 | penaldo#haild | 8 | +1,06 | +5,50 |
-| 4 | 3 | HAShinichi#9193 | 6 | +4,90 | +5,43 |
+| 1 | 2 | DOI LA BE KHO#9268 | 8 | +6,16 | +5,57 |
+| 2 | 7 | penaldo#haild | 8 | +1,06 | +5,50 |
+| 3 | 3 | HAShinichi#9193 | 6 | +4,90 | +5,11 |
+| 4 | 1 | duongdayroyy#1838 | 8 | +8,67 | +4,77 |
 | 5 | 4 | Dont Lie Me#vn2 | 8 | +3,54 | +4,71 |
 | 6 | 6 | Lào gì cũng tôn#5176 | 8 | +1,19 | +3,18 |
 | 7 | 5 | JustLikeThat#4590 | 8 | +3,30 | +1,25 |
@@ -636,6 +636,183 @@ Dùng Riot ID hoặc mã hồ sơ BPM LoL để giữ đúng danh tính khi đ�
 | 12 | 12 | Cao Minh (MinhNC) | 8 | -7,25 | -8,09 |
 
 **Ghi chú** — Hai trận dùng BXH cuối ngày 17/12. Ngày thi đấu lấy theo ngày nhận replay và thứ tự mã trận. Hồ sơ MinhNC và Hùng được ghép theo Riot ID đã ghi trong lịch sử. Lượt tham gia hạ gục sau phút 15 của Rừng và Support được ước tính từ thống kê trước phút 15.
+
+#### Mốc chấm riêng cho buổi 24/12/2026
+
+Cả hai trận 24/12 dùng hạng và điểm ngày 22/12 trước khi chấm lại để xác định điểm cơ sở, đối đầu và ưu tiên. Cộng điểm buổi vào bảng 22/12 đã sửa ở trên. Từ buổi sau dùng bảng đã chốt ngày 24/12.
+
+| Hạng | Mã hồ sơ | Điểm |
+| ---: | --- | ---: |
+| 1 | DOI LA BE KHO#9268 | +6,69 |
+| 2 | duongdayroyy#1838 | +6,02 |
+| 3 | penaldo#haild | +5,50 |
+| 4 | HAShinichi#9193 | +5,43 |
+| 5 | Dont Lie Me#vn2 | +4,71 |
+| 6 | Lào gì cũng tôn#5176 | +3,18 |
+| 7 | JustLikeThat#4590 | +1,25 |
+| 8 | Hùng (Em Kítttt) | +0,20 |
+| 9 | MR RYZE#8330 | -0,58 |
+| 10 | dangcapso1bpm#4648 | -0,77 |
+| 11 | Hirosi#ltd02 | -0,82 |
+| 12 | Cao Minh (MinhNC) | -8,09 |
+
+### Trận VN2-1681748586
+
+**Mã trận** — VN2-1681748586
+**Thời điểm thi đấu theo giờ Việt Nam** — 24/12/2026
+**Kết quả** — Đội Xanh thắng · Xanh 21–12 Đỏ
+**Đội thắng** — Xanh
+**Mạng đội Xanh** — 21
+**Mạng đội Đỏ** — 12
+**Thời lượng** — 29:55
+**Bản game** — 16.24.846.9498
+**MVP** — JustLikeThat#4590
+**ACE** — DOI LA BE KHO#9268
+**Nguồn thống kê** — Replay VN2-1681748586
+**Phiên bản luật** — Chấm lại theo luật Top 1–3 ngày 25/12/2026
+**Chốt BXH** — Chờ chốt cuối buổi
+
+#### Điểm của người tham gia
+
+| Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm cơ sở | Điểm kết quả | Điểm đối đầu | Hệ số vị trí | Điểm trận | Mã hồ sơ | Hiệu suất | Khống chế | Hồi máu | Tạo khiên | Nằm xuống | Sát thương quái | Hạ quái |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAShinichi#9193 | Xanh | Top | Illaoi | 6/4/6 | Hirosi#ltd02 | S | +1,60 | +0,25 | 0 | 1.05 | +1,94 | HAShinichi#9193 | 6.95041307 | 117 | 0 | 0 | 178 | 8164 | 2 |
+| JustLikeThat#4590 | Xanh | Rừng | Jayce | 8/1/5 | penaldo#haild | S+ | +1,85 | +0,25 | 0.4 | 1.05 | +2,50 | JustLikeThat#4590 | 77.61400000 | 77 | 0 | 0 | 55 | 35571 | 5 |
+| duongdayroyy#1838 | Xanh | Mid | AurelionSol | 4/2/8 | DOI LA BE KHO#9268 | A+ | +1,20 | +0,25 | 0.3072 | 1.05 | +1,85 | duongdayroyy#1838 | 6.30172684 | 158 | 0 | 0 | 52 | 9520 | 2 |
+| dangcapso1bpm#4648 | Xanh | ADC | MissFortune | 3/2/7 | Dont Lie Me#vn2 | A | +1,10 | +0,25 | 0.5 | 1.05 | +1,94 | dangcapso1bpm#4648 | 5.76952424 | 43 | 258 | 0 | 46 | 4482 | 2 |
+| Des NoMercy#2908 | Xanh | Support | Nautilus | 0/3/8 | MR RYZE#8330 | B | +0,00 | +0,25 | 0 | 0.80 | +0,20 | Des NoMercy#2908 | 57.06630000 | 134 | 0 | 820 | 55 | 3763 | 4 |
+| Hirosi#ltd02 | Đỏ | Top | DrMundo | 1/2/1 | HAShinichi#9193 | C | -0,75 | -0,25 | 0 | 1.05 | -0,75 | Hirosi#ltd02 | 3.03723119 | 40 | 0 | 0 | 85 | 0 | 0 |
+| penaldo#haild | Đỏ | Rừng | Nasus | 0/5/3 | JustLikeThat#4590 | D | -1,75 | -0,25 | -0.4 | 1.05 | -2,50 | penaldo#haild | 37.25670000 | 83 | 0 | 0 | 137 | 8408 | 3 |
+| DOI LA BE KHO#9268 | Đỏ | Mid | Fizz | 6/3/2 | duongdayroyy#1838 | A | +0,80 | -0,25 | -0.3072 | 1.05 | +0,25 | DOI LA BE KHO#9268 | 5.69914643 | 59 | 0 | 0 | 132 | 186 | 1 |
+| Dont Lie Me#vn2 | Đỏ | ADC | Vayne | 4/7/2 | dangcapso1bpm#4648 | B | +0,00 | -0,25 | -0.5 | 1.05 | -0,75 | Dont Lie Me#vn2 | 4.39407269 | 12 | 0 | 0 | 200 | 4290 | 2 |
+| MR RYZE#8330 | Đỏ | Support | Alistar | 1/4/5 | Des NoMercy#2908 | C | -0,75 | -0,25 | 0 | 0.80 | -1,00 | MR RYZE#8330 | 51.12740000 | 71 | 4968 | 1537 | 89 | 672 | 2 |
+
+#### Thống kê cuối trận
+
+| Người chơi | Vàng | CS | Sát thương tướng | Điểm tầm nhìn |
+| --- | --- | --- | --- | --- |
+| HAShinichi#9193 | 14293 | 261 | 45547 | 24 |
+| JustLikeThat#4590 | 18007 | 288 | 24852 | 43 |
+| duongdayroyy#1838 | 11859 | 210 | 24891 | 32 |
+| dangcapso1bpm#4648 | 12766 | 224 | 17508 | 21 |
+| Des NoMercy#2908 | 7857 | 42 | 4956 | 78 |
+| Hirosi#ltd02 | 10145 | 255 | 9245 | 25 |
+| penaldo#haild | 8860 | 169 | 6993 | 38 |
+| DOI LA BE KHO#9268 | 12707 | 210 | 19148 | 41 |
+| Dont Lie Me#vn2 | 12156 | 252 | 18842 | 23 |
+| MR RYZE#8330 | 7401 | 30 | 4740 | 93 |
+
+#### Trang bị, phép và ngọc
+
+| Người chơi | Cấp | Trang bị | Vật phẩm vị trí | Phép bổ trợ | Ngọc | Nhánh chính | Nhánh phụ | Mảnh chỉ số |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAShinichi#9193 | 18 | 6662, 3071, 3053, 3211, 3111, 3123, 3363 | 1220 | 21, 4 | 8010, 8009, 9105, 8299, 8446, 8444 | 8000 | 8400 | 5008, 5008, 5001 |
+| JustLikeThat#4590 | 17 | 2520, 3156, 3142, 3158, 3036, 6699, 3364 | 1209 | 11, 4 | 8369, 8321, 8313, 8347, 8143, 8135 | 8300 | 8100 | 5008, 5008, 5001 |
+| duongdayroyy#1838 | 16 | 3157, 3175, 6653, 3116, 3340 | 1206 | 4, 12 | 8992, 8226, 8233, 8236, 8017, 8009 | 8200 | 8000 | 5008, 5008, 5001 |
+| dangcapso1bpm#4648 | 15 | 3072, 3031, 6676, 1055, 1036, 3363 | 3009 | 4, 7 | 8005, 8009, 9103, 8014, 8321, 8345 | 8000 | 8300 | 5005, 5008, 5001 |
+| Des NoMercy#2908 | 12 | 3869, 3075, 3190, 3047, 1011, 3364 | 2055 | 4, 3 | 8439, 8401, 8473, 8242, 8345, 8347 | 8400 | 8300 | 5007, 5001, 5001 |
+| Hirosi#ltd02 | 18 | 3076, 3083, 3211, 1054, 3084, 3009, 3340 | 1221 | 12, 6 | 8437, 8446, 8444, 8451, 8304, 8410 | 8400 | 8300 | 5005, 5001, 5001 |
+| penaldo#haild | 14 | 3009, 2525, 3067, 3078, 1033, 3364 | 1209 | 4, 11 | 8021, 9111, 9105, 8017, 8304, 8410 | 8000 | 8300 | 5007, 5001, 5013 |
+| DOI LA BE KHO#9268 | 16 | 3108, 3100, 3157, 4645, 1056, 3175, 3363 | 1206 | 4, 14 | 8112, 8143, 8140, 8135, 8237, 8210 | 8100 | 8200 | 5008, 5008, 5001 |
+| Dont Lie Me#vn2 | 14 | 3153, 1036, 6672, 3124, 3363 | 3006 | 21, 4 | 8008, 9111, 9104, 8014, 8429, 8451 | 8000 | 8400 | 5005, 5008, 5001 |
+| MR RYZE#8330 | 12 | 3047, 3190, 3869, 3067, 3076, 1033, 3364 | 2055 | 4, 3 | 8439, 8463, 8473, 8242, 8275, 8232 | 8400 | 8200 | 5007, 5001, 5001 |
+
+#### Mục tiêu theo đội
+
+| Đội | Trụ | Rồng | Baron | Sứ giả | Bọ Hư Không | Rồng ngàn tuổi |
+| --- | --- | --- | --- | --- | --- | --- |
+| Xanh | 11 | 2 | 1 | 1 | 3 | 0 |
+| Đỏ | 0 | 2 | 0 | 0 | 0 | 0 |
+
+**Ghi chú** — Chấm theo mốc 22/12 cũ, cộng dồn trên bảng 22/12 đã sửa.
+
+### Trận VN2-1681774590
+
+**Mã trận** — VN2-1681774590
+**Thời điểm thi đấu theo giờ Việt Nam** — 24/12/2026
+**Kết quả** — Đội Đỏ thắng · Xanh 13–31 Đỏ
+**Đội thắng** — Đỏ
+**Mạng đội Xanh** — 13
+**Mạng đội Đỏ** — 31
+**Thời lượng** — 28:53
+**Bản game** — 16.24.846.9498
+**MVP** — duongdayroyy#1838
+**ACE** — penaldo#haild
+**Nguồn thống kê** — Replay VN2-1681774590
+**Phiên bản luật** — Chấm lại theo luật Top 1–3 ngày 25/12/2026
+**Chốt BXH** — Đã chốt cuối buổi
+
+#### Điểm của người tham gia
+
+| Người chơi | Đội | Vị trí | Tướng | K/D/A | Đối thủ cùng vị trí | Hạng chữ | Điểm cơ sở | Điểm kết quả | Điểm đối đầu | Hệ số vị trí | Điểm trận | Mã hồ sơ | Hiệu suất | Khống chế | Hồi máu | Tạo khiên | Nằm xuống | Sát thương quái | Hạ quái |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hirosi#ltd02 | Xanh | Top | Ornn | 1/3/1 | HAShinichi#9193 | C | -0,75 | -0,25 | 0 | 1.05 | -0,75 | Hirosi#ltd02 | 2.80474390 | 121 | 0 | 0 | 126 | 0 | 0 |
+| penaldo#haild | Xanh | Rừng | XinZhao | 4/5/5 | JustLikeThat#4590 | B | -0,25 | -0,25 | -0.2 | 1.05 | -0,77 | penaldo#haild | 58.23130000 | 113 | 0 | 0 | 152 | 25683 | 3 |
+| DOI LA BE KHO#9268 | Xanh | Mid | Sylas | 5/8/4 | duongdayroyy#1838 | C | -1,50 | -0,25 | -0.4 | 1.05 | -2,15 | DOI LA BE KHO#9268 | 3.95473940 | 68 | 0 | 0 | 213 | 858 | 1 |
+| Dont Lie Me#vn2 | Xanh | ADC | Jinx | 3/9/1 | dangcapso1bpm#4648 | D | -1,50 | -0,25 | -0.5 | 1.05 | -2,25 | Dont Lie Me#vn2 | 2.10321636 | 44 | 0 | 0 | 266 | 2190 | 1 |
+| MR RYZE#8330 | Xanh | Support | Lulu | 0/6/8 | Des NoMercy#2908 | B | +0,00 | -0,25 | 0 | 0.80 | -0,25 | MR RYZE#8330 | 52.95460000 | 165 | 172 | 3039 | 165 | 827 | 1 |
+| HAShinichi#9193 | Đỏ | Top | Gwen | 4/2/5 | Hirosi#ltd02 | A | +0,80 | +0,25 | 0 | 1.05 | +1,10 | HAShinichi#9193 | 5.77875432 | 34 | 0 | 0 | 98 | 7829 | 1 |
+| JustLikeThat#4590 | Đỏ | Rừng | Kayn | 9/3/6 | penaldo#haild | B | +0,00 | +0,25 | 0.2 | 1.05 | +0,47 | JustLikeThat#4590 | 63.27180000 | 41 | 0 | 0 | 129 | 12940 | 3 |
+| duongdayroyy#1838 | Đỏ | Mid | Akali | 13/5/7 | DOI LA BE KHO#9268 | S | +1,60 | +0,25 | 0.4 | 1.05 | +2,36 | duongdayroyy#1838 | 7.69066733 | 23 | 0 | 0 | 187 | 3590 | 1 |
+| dangcapso1bpm#4648 | Đỏ | ADC | Ezreal | 4/1/8 | Dont Lie Me#vn2 | S | +1,60 | +0,25 | 0.5 | 1.05 | +2,84 | dangcapso1bpm#4648 | 6.92557726 | 23 | 428 | 0 | 39 | 13144 | 4 |
+| Des NoMercy#2908 | Đỏ | Support | Leona | 1/2/15 | MR RYZE#8330 | B | +0,00 | +0,25 | 0 | 0.80 | +0,20 | Des NoMercy#2908 | 59.31510000 | 76 | 193 | 692 | 66 | 2115 | 3 |
+
+#### Thống kê cuối trận
+
+| Người chơi | Vàng | CS | Sát thương tướng | Điểm tầm nhìn |
+| --- | --- | --- | --- | --- |
+| Hirosi#ltd02 | 8829 | 189 | 19610 | 34 |
+| penaldo#haild | 11932 | 165 | 20176 | 34 |
+| DOI LA BE KHO#9268 | 10736 | 163 | 21050 | 18 |
+| Dont Lie Me#vn2 | 11751 | 232 | 11836 | 16 |
+| MR RYZE#8330 | 7221 | 18 | 9577 | 80 |
+| HAShinichi#9193 | 12199 | 241 | 24446 | 30 |
+| JustLikeThat#4590 | 14480 | 226 | 19412 | 38 |
+| duongdayroyy#1838 | 14540 | 213 | 35490 | 25 |
+| dangcapso1bpm#4648 | 13923 | 245 | 27768 | 32 |
+| Des NoMercy#2908 | 8981 | 41 | 8126 | 66 |
+
+#### Trang bị, phép và ngọc
+
+| Người chơi | Cấp | Trang bị | Vật phẩm vị trí | Phép bổ trợ | Ngọc | Nhánh chính | Nhánh phụ | Mảnh chỉ số |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hirosi#ltd02 | 16 | 6664, 1120, 3047, 3075, 1011, 1031, 3340 | 1221 | 12, 4 | 8437, 8446, 8473, 8451, 8304, 8345 | 8400 | 8300 | 5005, 5001, 5001 |
+| penaldo#haild | 14 | 3748, 3078, 3071, 3111, 1029, 3364 | 1209 | 4, 11 | 8010, 9111, 9104, 8014, 8304, 8347 | 8000 | 8300 | 5005, 5008, 5001 |
+| DOI LA BE KHO#9268 | 15 | 2031, 3152, 2421, 3173, 4645, 1058, 3363 | 1206 | 4, 14 | 8112, 8143, 8140, 8105, 8237, 8210 | 8100 | 8200 | 5008, 5008, 5001 |
+| Dont Lie Me#vn2 | 13 | 2523, 6673, 2055, 1018, 3085, 1037, 3363 | 3006 | 21, 4 | 8008, 8009, 9103, 8014, 8233, 8236 | 8000 | 8200 | 5005, 5008, 5001 |
+| MR RYZE#8330 | 13 | 3504, 3222, 3870, 3158, 3067, 3364 | 2055 | 4, 3 | 8214, 8226, 8210, 8237, 8473, 8453 | 8200 | 8400 | 5007, 5008, 5001 |
+| HAShinichi#9193 | 18 | 4633, 3115, 1058, 3158, 3145, 1056, 3364 | 1220 | 14, 4 | 8010, 8009, 9104, 8299, 8345, 8304 | 8000 | 8300 | 5005, 5008, 5001 |
+| JustLikeThat#4590 | 16 | 6695, 6699, 3111, 3036, 3134, 3364 | 1209 | 11, 4 | 8128, 8143, 8140, 8135, 8347, 8304 | 8100 | 8300 | 5008, 5008, 5001 |
+| duongdayroyy#1838 | 17 | 1058, 3157, 3146, 4645, 3175, 3364 | 1206 | 4, 14 | 8112, 8143, 8140, 8106, 8451, 8444 | 8100 | 8400 | 5008, 5008, 5001 |
+| dangcapso1bpm#4648 | 15 | 2031, 3042, 3161, 3078, 3363 | 3158 | 4, 7 | 8008, 8009, 9103, 8017, 8321, 8316 | 8000 | 8300 | 5005, 5008, 5001 |
+| Des NoMercy#2908 | 14 | 3869, 3075, 3190, 3067, 3047, 3364 | 2055 | 4, 14 | 8439, 8463, 8473, 8242, 8345, 8347 | 8400 | 8300 | 5007, 5001, 5001 |
+
+#### Mục tiêu theo đội
+
+| Đội | Trụ | Rồng | Baron | Sứ giả | Bọ Hư Không | Rồng ngàn tuổi |
+| --- | --- | --- | --- | --- | --- | --- |
+| Xanh | 2 | 1 | 0 | 1 | 3 | 0 |
+| Đỏ | 11 | 3 | 1 | 0 | 0 | 0 |
+
+#### Bảng xếp hạng sau trận
+
+| Hạng sau | Hạng trước | Người chơi | Số trận đã tính | Điểm BXH trước | Điểm BXH sau |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4 | duongdayroyy#1838 | 10 | +4,77 | +8,98 |
+| 2 | 3 | HAShinichi#9193 | 8 | +5,11 | +8,15 |
+| 3 | 7 | JustLikeThat#4590 | 10 | +1,25 | +4,22 |
+| 4 | 10 | dangcapso1bpm#4648 | 4 | -0,77 | +4,01 |
+| 5 | 1 | DOI LA BE KHO#9268 | 10 | +5,57 | +3,67 |
+| 6 | 6 | Lào gì cũng tôn#5176 | 8 | +3,18 | +3,18 |
+| 7 | 2 | penaldo#haild | 10 | +5,50 | +2,23 |
+| 8 | 5 | Dont Lie Me#vn2 | 10 | +4,71 | +1,71 |
+| 9 | — | Des NoMercy#2908 | 2 | +0,00 | +0,40 |
+| 10 | 8 | Hùng (Em Kítttt) | 6 | +0,20 | +0,20 |
+| 11 | 9 | MR RYZE#8330 | 8 | -0,58 | -1,83 |
+| 12 | 11 | Hirosi#ltd02 | 6 | -0,82 | -2,32 |
+| 13 | 12 | Cao Minh (MinhNC) | 8 | -8,09 | -8,09 |
+
+**Ghi chú** — Chấm theo mốc 22/12 cũ, cộng dồn trên bảng 22/12 đã sửa.
 
 ### Mẫu bản ghi sau một trận
 

@@ -1,0 +1,240 @@
+{
+  "date": "2026-12-24",
+  "overview": [
+    "Cùng một nhóm năm người thắng cả hai ván dù đổi bên. Ván 1681748586, đội Xanh thắng 21–12, hơn 13.513 vàng và phá 11 trụ mà không mất trụ nào. Tổng sát thương lên tướng của đội Xanh gần gấp đôi đội Đỏ: 117.754 so với 58.968. Cách biệt lớn nhất nằm ở Rừng và Top.",
+    "Ván 1681774590, nhóm đó sang bên Đỏ và thắng 31–13, hơn 13.654 vàng, phá 11 trụ và mất 2. Đội Xanh lấy được Sứ Giả và cả ba Bọ Hư Không, nhưng đội Đỏ có 3 Rồng, 1 Baron. Lần này cách biệt rõ nhất ở Mid và ADC: Akali hơn Sylas 14.440 sát thương, Ezreal hơn Jinx 15.932.",
+    "Đội thua không kém nhiều về tầm nhìn: ván đầu còn cao hơn, 220 so với 198, ván sau là 182 so với 191. Khác biệt nằm ở vàng, sát thương và số lần nằm xuống. Hai ván cùng đội hình cho thấy kèo chia hôm nay nghiêng về một bên, nhưng chưa đủ để kết luận do cách chia đội hay do phong độ."
+  ],
+  "players": {
+    "dangcapso1bpm#4648": {
+      "title": "Tăng điểm nhiều nhất buổi",
+      "summary": "Buổi 15/12 chơi Support, hôm nay chuyển sang ADC và ghi +4,78, từ hạng 10 lên hạng 4. Miss Fortune đạt A, Ezreal đạt S. Ván Ezreal được cộng thêm ưu tiên cuối bảng.",
+      "review": "Cả buổi chỉ chết 3 lần. Xem lại cách giữ vị trí ở ván Ezreal để lặp lại, và phần farm ở ván Miss Fortune khi thua Vayne 28 CS.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Miss Fortune chắc chắn, chưa vượt về sát thương",
+          "text": "Kém Vayne 28 CS và 1.334 sát thương, nhưng hơn 610 vàng. Khác biệt chính là giữ mạng: chết 2 lần so với 7, tham gia 10/21 mạng.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Huyết Kiếm, Vô Cực Kiếm và Súng Hải Tặc đã hoàn chỉnh. Còn một ô trống, Kiếm Doran và Kiếm Dài chưa thay."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Ezreal gây sát thương gấp hơn hai lần Jinx",
+          "text": "4/1/8 với 27.768 sát thương lên tướng, so với 11.836 của Jinx dù CS chỉ hơn 13. Chỉ nằm xuống 39 giây, ít nhất trận. Đóng góp thêm 13.144 sát thương lên quái sử thi và 12.502 lên trụ.",
+          "build": {
+            "status": "Còn vàng chưa dùng",
+            "text": "Muramana, Ngọn Giáo Shojin và Tam Hợp Kiếm đã hoàn chỉnh. Còn hai ô trống, vàng kiếm được nhiều hơn vàng đã tiêu 2.565."
+          }
+        }
+      }
+    },
+    "duongdayroyy#1838": {
+      "title": "Lên đầu bảng nhờ hai ván Mid ổn định",
+      "summary": "Aurelion Sol đạt A+, Akali đạt S và giành MVP, tổng +4,21. Dương lên hạng 1 với 8,98 điểm.",
+      "review": "Xem lại 5 lần chết ở ván Akali. Đó là số lần chết nhiều nhất của đội thắng, nên đáng tách pha nào đổi được mạng hay mục tiêu, pha nào đi quá sâu.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Aurelion Sol ít vàng hơn nhưng gây nhiều sát thương hơn",
+          "text": "Hai Mid cùng 210 CS. Fizz hơn 848 vàng, còn Aurelion Sol hơn 5.743 sát thương lên tướng và tham gia 12/21 mạng. 158 giây khống chế là cao nhất trận.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Mặt Nạ Đọa Đày Liandry, Trượng Pha Lê Rylai và Đồng Hồ Cát Zhonya đều đã hoàn chỉnh. Còn trống hai ô khi trận kết thúc."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Akali MVP với 13/5/7",
+          "text": "Tham gia 20/31 mạng, gây 35.490 sát thương lên tướng và 13.789 lên trụ. Akali hơn Sylas 50 CS và 3.804 vàng. Có 4 lần tham gia hạ gục trước phút 15, nhiều nhất trận.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Zhonya, Kiếm Súng Hextech và Ngọn Lửa Hắc Hóa đã hoàn chỉnh, Gậy Quá Khổ đang chờ ghép. Số vàng kiếm được nhiều hơn số đã tiêu 2.140, nên còn dư địa cho một lần về nhà trước pha cuối."
+          }
+        }
+      }
+    },
+    "HAShinichi#9193": {
+      "title": "Top tạo sức ép trụ ở cả hai ván",
+      "summary": "Illaoi đạt S, Gwen đạt A, tổng +3,04 và lên hạng 2. Mỗi ván đều gây hơn 13.000 sát thương lên trụ.",
+      "review": "Ván Illaoi nằm xuống 178 giây, nhiều nhất đội Xanh. Xem lại 4 lần chết để biết lần nào đổi được trụ.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Illaoi gây 39% sát thương của cả đội",
+          "text": "45.547 sát thương lên tướng là cao nhất trận, bỏ xa người thứ hai với 24.891. CS chỉ hơn Mundo 6 nhưng vàng hơn 4.148, nhờ mạng, hỗ trợ và 13.470 sát thương lên trụ.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Gươm Đồ Tể gây Vết Thương Sâu, đúng lúc đối thủ có Mundo và Nasus hồi máu nhiều. Giày Thủy Ngân và Áo Choàng Ám Ảnh cho kháng phép trước đội có gần một nửa sát thương là phép."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Gwen thắng đường và phá trụ mạnh nhất trận",
+          "text": "Gwen hơn Ornn 52 CS, 3.370 vàng và gây 15.328 sát thương lên trụ, cao nhất trận. Chỉ tham gia 9/31 mạng, nên đóng góp chính là sức ép đường.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Quyền Trượng Ác Thần và Nanh Nashor đã hoàn chỉnh. Gậy Quá Khổ và Máy Chuyển Pha Hextech đang chờ ghép, trong khi vàng kiếm được nhiều hơn vàng đã tiêu 2.449."
+          }
+        }
+      }
+    },
+    "JustLikeThat#4590": {
+      "title": "Jayce đi rừng áp đảo, Kayn vẫn hiệu quả",
+      "summary": "Jayce đạt S+ và MVP với mức tối đa +2,50. Kayn đạt B, thêm +0,47. Tổng +2,97 và lên hạng 3.",
+      "review": "Xem lại cách kiểm soát quái lớn ở ván Kayn. Đội có 3 Rồng và 1 Baron, nhưng sát thương lên quái sử thi của Kayn chỉ bằng khoảng một nửa Xin Zhao.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Jayce hơn Rừng đối thủ 9.147 vàng",
+          "text": "8/1/5, 18.007 vàng và hơn Nasus 119 CS. 35.571 sát thương lên quái sử thi là cao nhất trận. Không có lần tham gia hạ gục nào trước phút 15, nên lợi thế đến từ farm và mục tiêu trước, giao tranh sau.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Nỏ Thần Dominik xuyên giáp và gây thêm sát thương lên tướng nhiều máu, đúng đối tượng là Mundo có Warmog và Trái Tim Khổng Thần. Chùy Gai Malmortius cho kháng phép trước Fizz."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Kayn tham gia 15/31 mạng",
+          "text": "Kayn đạt 9/3/6, hơn Xin Zhao 2.548 vàng và 61 CS, lấy cả 3 Rồng của đội. Sát thương lên tướng thấp hơn 764, lên quái sử thi là 12.940 so với 25.683.",
+          "build": {
+            "status": "Còn vàng chưa dùng",
+            "text": "Còn một ô trống và Dao Hung Tàn chưa ghép. Vàng kiếm được nhiều hơn vàng đã tiêu 2.930, mức lớn nhất trận."
+          }
+        }
+      }
+    },
+    "Des NoMercy#2908": {
+      "title": "Buổi đầu có điểm, hai ván Support đều B",
+      "summary": "Nautilus và Leona mỗi ván +0,20, tổng +0,40 và vào bảng ở hạng 9. Ván Leona nổi bật hơn về mức tham gia giao tranh.",
+      "review": "Hai ván đều kém Support đối thủ về điểm tầm nhìn. Xem lại thời điểm cắm và phá mắt quanh Rồng, Baron.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Nautilus khống chế nhiều, tham gia mạng còn ít",
+          "text": "134 giây khống chế so với 71 của Alistar. Tham gia 8/21 mạng, thấp nhất đội Xanh. Điểm tầm nhìn 78 so với 93.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Đội Đỏ gây sát thương vật lý và phép gần bằng nhau. Dây Chuyền Iron Solari cho cả giáp lẫn kháng phép, kèm lá chắn cho đồng đội."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Leona có 15 hỗ trợ",
+          "text": "Tham gia 16/31 mạng, chỉ sau Akali trong đội Đỏ, và chết 2 lần. Hơn Lulu 1.760 vàng. Điểm tầm nhìn 66 so với 80 của Lulu.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Giáp Gai và Iron Solari đã hoàn chỉnh. Giáp Gai gây Vết Thương Sâu khi bị tướng địch đánh thường, có ích trước Xin Zhao hồi máu nhiều nhất trận."
+          }
+        }
+      }
+    },
+    "MR RYZE#8330": {
+      "title": "Tầm nhìn tốt nhất cả hai ván",
+      "summary": "Alistar đạt C, Lulu đạt B, tổng −1,25. Điểm tầm nhìn cao nhất trận ở cả hai ván.",
+      "review": "Xem lại 10 lần chết trong hai ván, để biết có lần nào do đi cắm mắt một mình không. Tầm nhìn đã tốt, cần đổi được thành mục tiêu cho đội.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Alistar có 93 điểm tầm nhìn",
+          "text": "Cắm 39 mắt, hồi 4.968 máu và tạo 1.537 lá chắn cho đồng đội. Tham gia 6/12 mạng. Thời gian khống chế 71 giây, kém Nautilus 63 giây.",
+          "build": {
+            "status": "Mới có một món lớn",
+            "text": "Chỉ Iron Solari đã hoàn chỉnh, còn lại là Hỏa Ngọc, Áo Choàng Gai và Áo Vải. Vàng kiếm được nhiều hơn vàng đã tiêu 1.266."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Lulu khống chế nhiều nhất trận",
+          "text": "165 giây khống chế và 3.039 lá chắn cho đồng đội. Tham gia 8/13 mạng, nhưng chết 6 lần.",
+          "build": {
+            "status": "Hợp với đội hình",
+            "text": "Lư Hương Sôi Sục tăng tốc độ đánh cho đồng đội được hồi máu hoặc tạo lá chắn, hợp với Jinx. Chuông Bảo Hộ Mikael gỡ được phần lớn khống chế, có ích trước Leona."
+          }
+        }
+      }
+    },
+    "Hirosi#ltd02": {
+      "title": "Chịu đòn được, tham gia giao tranh quá ít",
+      "summary": "Mundo và Ornn đều C, mỗi ván −0,75, tổng −1,50. Ưu tiên cuối bảng đã giảm bớt mức trừ.",
+      "review": "Hai ván chỉ tham gia 4/25 mạng của đội dù đều mang Dịch Chuyển. Xem lại các giao tranh vắng mặt để biết lần nào có thể dịch chuyển tới.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Mundo giữ được CS nhưng ít tác động",
+          "text": "CS chỉ kém Illaoi 6 và nhận 45.298 sát thương, nhiều nhất trận. Gây 9.245 sát thương lên tướng, không có sát thương lên trụ hay mục tiêu.",
+          "build": {
+            "status": "Nhiều máu, thiếu giáp",
+            "text": "Warmog và Trái Tim Khổng Thần cho nhiều máu, nhưng giáp từ trang bị chỉ đến từ Áo Choàng Gai. Đội Xanh gây khoảng 71% sát thương vật lý, nên ghép Giáp Gai sớm sẽ có lợi hơn."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Ornn đóng góp sát thương khá, thua đường",
+          "text": "19.610 sát thương lên tướng, gấp đôi ván Mundo, và 121 giây khống chế. Kém Gwen 52 CS và 3.370 vàng, tham gia 2/13 mạng.",
+          "build": {
+            "status": "Nên thêm kháng phép",
+            "text": "Đội Đỏ gây khoảng 58% sát thương phép, trong khi kháng phép gần như chỉ đến từ Áo Choàng Hắc Quang. Giáp Lưới đang chờ ghép lại là món cho giáp."
+          }
+        }
+      }
+    },
+    "DOI LA BE KHO#9268": {
+      "title": "Fizz là điểm sáng, Sylas chết quá nhiều",
+      "summary": "Fizz đạt A và ACE nên vẫn +0,25 dù thua. Sylas đạt C, −2,15. Tổng −1,90, từ hạng 1 xuống hạng 5.",
+      "review": "Xem lại 8 lần chết ở ván Sylas, bắt đầu từ các pha trước khi Akali có lợi thế trang bị.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Fizz giành ACE, góp mặt 8/12 mạng",
+          "text": "6/3/2 với 19.148 sát thương, cao nhất đội Đỏ. Bằng CS và hơn Aurelion Sol 848 vàng, nhưng kém 5.743 sát thương lên tướng.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Kiếm Tai Ương, Zhonya và Ngọn Lửa Hắc Hóa đã hoàn chỉnh, nhiều món lớn nhất trong đội Đỏ cùng với Vayne."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Sylas tụt lại sau 8 lần chết",
+          "text": "Kém Akali 50 CS, 3.804 vàng và 14.440 sát thương. Vẫn tham gia 9/13 mạng của đội, nên vấn đề nằm ở giữ mạng hơn là vắng mặt.",
+          "build": {
+            "status": "Mới có hai món lớn",
+            "text": "Đai Tên Lửa Hextech và Ngọn Lửa Hắc Hóa đã hoàn chỉnh. Giáp Tay Vỡ Nát chưa ghép thành Zhonya, món mà Akali bên kia đã có."
+          }
+        }
+      }
+    },
+    "penaldo#haild": {
+      "title": "Ván sau khá hơn hẳn ván đầu",
+      "summary": "Nasus đạt D và chạm mức trừ tối đa −2,50. Xin Zhao đạt B, giành ACE và bị trừ 0,77. Tổng −3,27.",
+      "review": "Xem lại 15 phút đầu của ván Nasus: đường đi rừng, và lúc nào nhường mục tiêu là hợp lý. Cả buổi chỉ cắm 6 mắt, cũng nên tăng lên.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Nasus đi rừng thua xa về tài nguyên",
+          "text": "Kém Jayce 119 CS và 9.147 vàng, cách biệt lớn nhất trong cả hai ván. Kết thúc 0/5/3, tham gia 3/12 mạng.",
+          "build": {
+            "status": "Thiếu giáp",
+            "text": "Đội Xanh gây khoảng 71% sát thương vật lý, nhưng không món nào trong bộ đồ cuối trận cho giáp. Áo Vải còn là món kháng phép. Nên lên giáp sớm hơn khi gặp Illaoi, Jayce và Miss Fortune."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Xin Zhao giành ACE và kiểm soát mục tiêu sớm",
+          "text": "Lấy Sứ Giả và cả ba Bọ Hư Không, gây 25.683 sát thương lên quái sử thi, gần gấp đôi Kayn. Tham gia 9/13 mạng, ngang Sylas và cao nhất đội Xanh. Đội chỉ lấy được 1 Rồng so với 3.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Rìu Đại Mãng Xà, Tam Hợp Kiếm và Rìu Đen đã hoàn chỉnh, nhiều nhất đội Xanh cùng với Jinx. Kháng phép chỉ đến từ Giày Thủy Ngân, trong khi đội Đỏ gây khoảng 58% sát thương phép."
+          }
+        }
+      }
+    },
+    "Dont Lie Me#vn2": {
+      "title": "Farm theo kịp, giữ mạng là vấn đề lớn nhất",
+      "summary": "Vayne đạt B, Jinx đạt D, tổng −3,00. Hai ván chết 16 lần.",
+      "review": "Xem lại từng lần chết ở ván Jinx: đứng ở đâu, đồng đội ở đâu, có tầm nhìn không. Farm đã đủ tốt, chỉ cần giảm số lần nằm xuống là sát thương sẽ tăng.",
+      "matches": {
+        "VN2-1681748586": {
+          "title": "Vayne hơn CS và sát thương, nhưng chết 7 lần",
+          "text": "Hơn Miss Fortune 28 CS và 1.334 sát thương, có 3 lần tham gia hạ gục trước phút 15, nhiều nhất trận. Tuy vậy vẫn kém 610 vàng, chết 7 lần và nằm xuống 200 giây.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Gươm Suy Vong, Móc Diệt Thủy Quái và Cuồng Đao Guinsoo đã hoàn chỉnh. Chưa có món nào giúp sống sót khi bị áp sát, đáng cân nhắc khi đang chết nhiều."
+          }
+        },
+        "VN2-1681774590": {
+          "title": "Jinx nằm xuống hơn 4 phút",
+          "text": "3/9/1, chết nhiều nhất trận và nằm xuống 266 giây. CS chỉ kém Ezreal 13, nhưng sát thương lên tướng là 11.836 so với 27.768.",
+          "build": {
+            "status": "Đã đối chiếu trang bị",
+            "text": "Quang Kính Hextech C44, Nỏ Tử Thủ và Cuồng Cung Runaan đã hoàn chỉnh. Nỏ Tử Thủ là lựa chọn phòng thủ đúng hướng, nhưng 9 lần chết cho thấy vị trí đứng cần sửa trước trang bị."
+          }
+        }
+      }
+    }
+  }
+}
