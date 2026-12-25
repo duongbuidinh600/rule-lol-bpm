@@ -96,7 +96,7 @@ describe("MemoryStore adapter", () => {
     );
     expect(first.revision).toBe(1);
     expect(first.mode).toBe("slots");
-    expect(first.blueSlots).toEqual([1, 3, 5, 8, 10]);
+    expect(first.blueSlots).toEqual([1, 3, 6, 8, 10]);
     expect(first.blue).toEqual(["Player 1", "Player 3", "Player 5", "Player 8", "Player 10"]);
 
     // Stale revision 0 fails with 409 Conflict

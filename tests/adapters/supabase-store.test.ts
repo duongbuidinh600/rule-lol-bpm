@@ -449,3 +449,41 @@ describe("SupabaseStore mappers, error translation, and runtime wiring", () => {
     expect(getStore()).toBeInstanceOf(SupabaseStore);
   });
 });
+
+describe("Dec 25 slot preset across Supabase schema versions", () => {
+  it.each([true, false])("round trips the new preset (previous schema: %s)", async (previous) => {
+    const date = "2026-12-25";
+    const blue = ["m1", "m3", "m6", "m8", "m10"];
+    const red = ["m2", "m4", "m5", "m7", "m9"];
+    const preset = [1, 3, 6, 8, 10];
+    const attempts: unknown[] = [];
+    const row = {
+      match_date: date, blue_member_ids: blue, red_member_ids: red,
+      mode: "slots", blue_slots: previous ? null : preset, revision: 2,
+    };
+    const answer: typeof fetch = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (url.pathname.endsWith("/players")) return Response.json([]);
+      if (url.pathname.endsWith("/daily_lineups")) return Response.json([row]);
+      const args = JSON.parse(String(init?.body));
+      attempts.push(args.p_blue_slots);
+      expect(args).toMatchObject({
+        p_blue_member_ids: blue, p_red_member_ids: red, p_mode: "slots", p_expected_revision: 1,
+      });
+      if (previous && args.p_blue_slots !== null) {
+        return Response.json({
+          code: "23514", message: "violates check constraint daily_lineups_mode_blue_slots_check",
+        }, { status: 400 });
+      }
+      return Response.json([row]);
+    };
+    const store = new SupabaseStore(createClient("http://supabase.test", "test-key", {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: answer },
+    }));
+    const saved = await store.upsertDailyLineup({ date, blue, red, revision: 1 }, "admin", date);
+    expect(attempts).toEqual(previous ? [preset, null] : [preset]);
+    expect(saved).toMatchObject({ mode: "slots", blueSlots: preset, memberIds: [...blue, ...red] });
+    expect(await store.getDailyLineup(date)).toEqual(saved);
+  });
+});

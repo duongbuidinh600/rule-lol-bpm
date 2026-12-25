@@ -237,10 +237,10 @@ Admin chọn 10 người tham gia, xếp theo thứ hạng rồi đánh số su�
 
 | Đội | Suất trong 10 người đã chọn |
 |---|---|
-| Xanh | 1 · 3 · 5 · 8 · 10 |
-| Đỏ | 2 · 4 · 6 · 7 · 9 |
+| Xanh | 1 · 3 · 6 · 8 · 10 |
+| Đỏ | 2 · 4 · 5 · 7 · 9 |
 
-Từ ngày 16/12/2026, nhóm thử phương án A cho các lần chia mới. Đội hình đã chốt giữ nguyên cho đến khi admin chủ động chia lại.
+Từ ngày **25/12/2026**, áp dụng bảng trên cho các lần chia mới. Suất 1 đi cùng suất 10, suất 2 đi cùng suất 9. Đội hình đã chốt giữ nguyên cho đến khi admin chủ động chia lại.
 
 - Admin có thể gán hạng dự kiến cho người chưa có hạng chính thức. Hạng dự kiến chỉ dùng để chia đội.
 - Khi trùng hạng, hạng chính thức đứng trước hạng dự kiến. Cùng hạng chính thức thì giữ thứ tự trên BXH. Cùng hạng dự kiến thì xếp theo tên. Người chưa có cả hai loại hạng đứng cuối theo tên.

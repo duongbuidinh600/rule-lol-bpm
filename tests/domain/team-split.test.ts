@@ -83,7 +83,7 @@ describe("rankMembers, computeReferenceSplit, clipboard, and matchAttendeeInputs
     expect(ranked.map((r) => r.name)).toEqual(["Zed", "An", "Bảo", "Đức"]);
   });
 
-  it("computes Reference Split for default [1,3,5,8,10] and legacy [1,4,6,7,10] plus HTML & Markdown clipboard tables", () => {
+  it("computes Reference Split for default [1,3,6,8,10] and legacy [1,4,6,7,10] plus HTML & Markdown clipboard tables", () => {
     const ten = Array.from({ length: 10 }, (_, idx) => ({
       id: `p-${idx + 1}`,
       memberId: `p-${idx + 1}`,
@@ -96,10 +96,10 @@ describe("rankMembers, computeReferenceSplit, clipboard, and matchAttendeeInputs
     }));
 
     const split = computeReferenceSplit(ten, DEFAULT_BLUE_SLOTS);
-    expect(split.blue.map((p) => p.slot)).toEqual([1, 3, 5, 8, 10]);
-    expect(split.red.map((p) => p.slot)).toEqual([2, 4, 6, 7, 9]);
-    expect(split.blue.map((p) => p.id)).toEqual(["p-1", "p-3", "p-5", "p-8", "p-10"]);
-    expect(split.red.map((p) => p.id)).toEqual(["p-2", "p-4", "p-6", "p-7", "p-9"]);
+    expect(split.blue.map((p) => p.slot)).toEqual([1, 3, 6, 8, 10]);
+    expect(split.red.map((p) => p.slot)).toEqual([2, 4, 5, 7, 9]);
+    expect(split.blue.map((p) => p.id)).toEqual(["p-1", "p-3", "p-6", "p-8", "p-10"]);
+    expect(split.red.map((p) => p.id)).toEqual(["p-2", "p-4", "p-5", "p-7", "p-9"]);
 
     // Clipboard HTML has no slot numbers and escapes special chars
     expect(split.clipboard.html).toContain("Đội Xanh");

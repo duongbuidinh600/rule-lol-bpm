@@ -71,11 +71,11 @@ _Avoid_: Checksum, stats hash
 ### Team Splitting & Fund
 
 **Slot**:
-A rank-ordered position from `1` to `10` assigned among the ten chosen Members for a match day (`Blue`: `1·3·5·8·10`, `Red`: `2·4·6·7·9`; legacy `1·4·6·7·10` preserved for historical display).
+A rank-ordered position from `1` to `10` assigned among the ten chosen Members for a match day (`Blue`: `1·3·6·8·10`, `Red`: `2·4·5·7·9`, with `1·3·5·8·10` and `1·4·6·7·10` preserved for historical display).
 _Avoid_: Seed, pick
 
 **Reference Split**:
-The deterministic 5v5 assignment produced by the Slot rule (`1·3·5·8·10` vs `2·4·6·7·9`), returned alongside Member Profiles in MCP as a baseline for agent analysis.
+The deterministic 5v5 assignment produced by the Slot rule (`1·3·6·8·10` vs `2·4·5·7·9`), returned alongside Member Profiles in MCP as a baseline for agent analysis.
 _Avoid_: Hard split, auto team
 
 **Team Proposal**:

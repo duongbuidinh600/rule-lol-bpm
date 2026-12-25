@@ -4,6 +4,9 @@ import {
   computeReferenceSplit,
   DEFAULT_BLUE_SLOTS,
   isValidBlueSlotPreset,
+  LEGACY_BLUE_SLOTS,
+  PREVIOUS_BLUE_SLOTS,
+  remainingSlots,
   rankMembers,
 } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
@@ -30,7 +33,7 @@ import { DETAILED_CHAMPIONS } from "@/lib/mcp/profile-view";
 import { answerFromStore, errorResult, jsonResult } from "@/lib/mcp/results";
 
 const BLUE_SLOTS_MESSAGE =
-  "blueSlots must be exactly [1,3,5,8,10] (the current rule) or [1,4,6,7,10] (the old rule); omit it for the current rule";
+  `blueSlots must be exactly [${DEFAULT_BLUE_SLOTS}] (default), [${PREVIOUS_BLUE_SLOTS}] or [${LEGACY_BLUE_SLOTS}] (historical). Omit it for the current rule.`;
 
 const inputSchema = z.object({
   // Any count up to 20 is accepted, so a wrong count gets candidates, not a schema error.
@@ -42,9 +45,7 @@ const inputSchema = z.object({
     .array(z.number().int())
     .refine(isValidBlueSlotPreset, BLUE_SLOTS_MESSAGE)
     .optional()
-    .describe(
-      "Slots that go to Blue in the Reference Split: [1,3,5,8,10] (default) or [1,4,6,7,10] (old rule, only if the user asks for it).",
-    ),
+    .describe(BLUE_SLOTS_MESSAGE),
   recentMatches: recentMatchesSchema,
 });
 
@@ -137,7 +138,7 @@ export function registerPrepareTeamSplit(server: McpServer): void {
       title: "Prepare Team Split",
       description:
         "Call this to make two balanced 5v5 teams from the 10 Members playing today. One call returns: memberProfiles for all ten (the primary basis for your own analysis); " +
-        "referenceSplit, a fixed baseline where Slots 1,3,5,8,10 form Blue (Đội Xanh) and 2,4,6,7,9 form Red (Đội Đỏ), with a Markdown table ready to copy; " +
+        `referenceSplit, a baseline where Slots ${DEFAULT_BLUE_SLOTS} form Blue (Đội Xanh) and ${remainingSlots(DEFAULT_BLUE_SLOTS)} form Red (Đội Đỏ), with a Markdown table ready to copy. ` +
         "todayLineup, the split an Admin already confirmed for today, or null; and guidance on how to answer. " +
         `${SLOT_TERM} ${RANK_TERMS} ${PROFILE_TERMS} ` +
         `Here championStats holds only the ${DETAILED_CHAMPIONS} most played champions and otherChampions names the rest. ` +

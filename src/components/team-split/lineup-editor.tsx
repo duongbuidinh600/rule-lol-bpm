@@ -103,7 +103,7 @@ function ArrangeStep({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {teams.mode === "slots" ? (
-          <Badge variant="secondary">Theo suất 1·3·5·8·10</Badge>
+          <Badge variant="secondary">Theo suất {teams.blueSlots?.join("·")}</Badge>
         ) : (
           <>
             <Badge>Tùy chỉnh (đã đổi người)</Badge>

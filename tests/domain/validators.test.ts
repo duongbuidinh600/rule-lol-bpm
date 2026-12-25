@@ -197,7 +197,7 @@ describe("Mutation validators (Member edit, Daily Lineup, Team Fund, VND)", () =
         blue,
         red,
         mode: "slots",
-        blueSlots: [1, 3, 5, 8, 10],
+        blueSlots: [1, 3, 6, 8, 10],
       },
     });
 
@@ -273,7 +273,7 @@ describe("Mutation validators (Member edit, Daily Lineup, Team Fund, VND)", () =
           blue,
           red,
           mode: "custom",
-          blueSlots: [1, 3, 5, 8, 10],
+          blueSlots: [1, 3, 6, 8, 10],
         },
         roster,
         "2026-12-17",

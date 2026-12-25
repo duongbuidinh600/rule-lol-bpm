@@ -49,9 +49,9 @@ function sides(value: LineupDraft) {
 
 const slotSplit = {
   mode: "slots",
-  blueSlots: [1, 3, 5, 8, 10],
-  blue: ["p1", "p3", "p5", "p8", "p10"],
-  red: ["p2", "p4", "p6", "p7", "p9"],
+  blueSlots: [1, 3, 6, 8, 10],
+  blue: ["p1", "p3", "p6", "p8", "p10"],
+  red: ["p2", "p4", "p5", "p7", "p9"],
 };
 
 describe("splitTeams and swapMembers", () => {
@@ -71,8 +71,8 @@ describe("splitTeams and swapMembers", () => {
     expect(sides(swapped)).toEqual({
       mode: "custom",
       blueSlots: null,
-      blue: ["p3", "p5", "p8", "p9", "p10"],
-      red: ["p1", "p2", "p4", "p6", "p7"],
+      blue: ["p3", "p6", "p8", "p9", "p10"],
+      red: ["p1", "p2", "p4", "p5", "p7"],
     });
   });
 
@@ -118,7 +118,7 @@ describe("confirmationRequest", () => {
       date: "2026-12-22",
       revision: 4,
       mode: "slots",
-      blueSlots: [1, 3, 5, 8, 10],
+      blueSlots: [1, 3, 6, 8, 10],
       blue: slotSplit.blue,
       red: slotSplit.red,
     });
@@ -130,7 +130,7 @@ describe("confirmationRequest", () => {
     expect(confirmationRequest(ranked, swapped)).toMatchObject({
       mode: "custom",
       blueSlots: null,
-      blue: ["p2", "p3", "p5", "p8", "p10"],
+      blue: ["p2", "p3", "p6", "p8", "p10"],
     });
   });
 

@@ -1,3 +1,4 @@
+import { BLUE_SLOTS_DEC25 } from "@/lib/domain/team-split";
 import { withAttendance } from "@/lib/domain/scoring/attendance";
 import type {
   DailyLineup,
@@ -91,7 +92,10 @@ export function hydrateDailyLineup(
     red: redIds.map((id) => memberNamesById.get(id) ?? id),
     memberIds: [...blueIds, ...redIds],
     mode: row.mode === "custom" ? "custom" : "slots",
-    blueSlots: row.blue_slots ? row.blue_slots.map(Number) : null,
+    // Keep the implicit preset tied to its original version even if the default changes.
+    blueSlots: row.blue_slots?.map(Number) ?? (
+      row.mode === "slots" && row.match_date >= "2026-12-25" ? [...BLUE_SLOTS_DEC25] : null
+    ),
     revision: Number(row.revision),
     updatedAt: row.updated_at,
   };

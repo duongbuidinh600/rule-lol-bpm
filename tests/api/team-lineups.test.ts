@@ -75,7 +75,7 @@ function confirmation(overrides: Record<string, unknown> = {}) {
     blue: ids.slice(0, 5),
     red: ids.slice(5, 10),
     mode: "slots",
-    blueSlots: [1, 3, 5, 8, 10],
+    blueSlots: [1, 3, 6, 8, 10],
     ...overrides,
   };
 }
@@ -184,7 +184,7 @@ describe("PUT /api/team-lineups", () => {
       red: body.red.map(nameOf),
       memberIds: [...body.blue, ...body.red],
       mode: "slots",
-      blueSlots: [1, 3, 5, 8, 10],
+      blueSlots: [1, 3, 6, 8, 10],
       revision: 1,
     };
     expect(response.status).toBe(200);
@@ -197,9 +197,10 @@ describe("PUT /api/team-lineups", () => {
   });
 
   it.each([
+    ["the previous preset", { blueSlots: [1, 3, 5, 8, 10] }, "slots", [1, 3, 5, 8, 10]],
     ["the legacy preset", { blueSlots: [1, 4, 6, 7, 10] }, "slots", [1, 4, 6, 7, 10]],
-    ["no preset", { blueSlots: undefined }, "slots", [1, 3, 5, 8, 10]],
-    ["no mode", { mode: undefined }, "slots", [1, 3, 5, 8, 10]],
+    ["no preset", { blueSlots: undefined }, "slots", [1, 3, 6, 8, 10]],
+    ["no mode", { mode: undefined }, "slots", [1, 3, 6, 8, 10]],
     ["custom with null slots", { mode: "custom", blueSlots: null }, "custom", null],
     ["custom without slots", { mode: "custom", blueSlots: undefined }, "custom", null],
   ])("accepts %s", async (_case, overrides, mode, blueSlots) => {

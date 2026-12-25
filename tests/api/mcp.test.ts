@@ -417,18 +417,18 @@ describe("/api/mcp over Streamable HTTP", () => {
     expect(namesOf(referenceSplit.blue)).toEqual([
       "Dương",
       "HAShinichi",
-      "Sơn",
+      "Lâm",
       "Chức",
       "MinhNC",
     ]);
     expect(namesOf(referenceSplit.red)).toEqual([
       "Sỹ Huy",
       "Huy Hưng",
-      "Lâm",
+      "Sơn",
       "Hải",
       "Đạt",
     ]);
-    expect(referenceSplit.blueSlots).toEqual([1, 3, 5, 8, 10]);
+    expect(referenceSplit.blueSlots).toEqual([1, 3, 6, 8, 10]);
     expect(referenceSplit.order[7]).toEqual({
       id: idOf("Chức"),
       name: "Chức",
@@ -442,7 +442,7 @@ describe("/api/mcp over Streamable HTTP", () => {
         "| ---------- | -------- |",
         "| Dương      | Sỹ Huy   |",
         "| HAShinichi | Huy Hưng |",
-        "| Sơn        | Lâm      |",
+        "| Lâm        | Sơn      |",
         "| Chức       | Hải      |",
         "| MinhNC     | Đạt      |",
       ].join("\n"),
@@ -588,7 +588,7 @@ describe("/api/mcp over Streamable HTTP", () => {
     [
       "other Slots",
       { players: ATTENDEES, blueSlots: [1, 2, 3, 4, 5] },
-      "[1,3,5,8,10]",
+      "[1,3,6,8,10]",
     ],
     ["21 entries", { players: Array(21).fill("duongbd") }, "10 Members"],
   ])(

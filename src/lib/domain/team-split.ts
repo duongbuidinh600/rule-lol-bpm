@@ -16,7 +16,9 @@ import type {
 import { findActiveMember } from "./member-identity";
 import { normalizeKey } from "./validators";
 
-export const DEFAULT_BLUE_SLOTS = [1, 3, 5, 8, 10] as const;
+export const BLUE_SLOTS_DEC25 = [1, 3, 6, 8, 10] as const;
+export const DEFAULT_BLUE_SLOTS = BLUE_SLOTS_DEC25;
+export const PREVIOUS_BLUE_SLOTS = [1, 3, 5, 8, 10] as const;
 export const LEGACY_BLUE_SLOTS = [1, 4, 6, 7, 10] as const;
 
 const ALL_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
@@ -71,9 +73,9 @@ export function remainingSlots(blueSlots: readonly number[]): number[] {
 export function isValidBlueSlotPreset(blueSlots: readonly number[]): boolean {
   if (blueSlots.length !== 5) return false;
   if (!blueSlots.every((n) => Number.isSafeInteger(n))) return false;
-  const matchesDefault = DEFAULT_BLUE_SLOTS.every((v, i) => blueSlots[i] === v);
-  const matchesLegacy = LEGACY_BLUE_SLOTS.every((v, i) => blueSlots[i] === v);
-  return matchesDefault || matchesLegacy;
+  return [DEFAULT_BLUE_SLOTS, PREVIOUS_BLUE_SLOTS, LEGACY_BLUE_SLOTS].some(
+    preset => preset.every((value, i) => blueSlots[i] === value),
+  );
 }
 
 type MemberStanding = Pick<

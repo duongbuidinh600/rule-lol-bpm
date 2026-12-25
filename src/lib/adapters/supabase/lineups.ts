@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { BLUE_SLOTS_DEC25 } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
 import type { DailyLineup } from "@/lib/domain/types";
 import { parseLineupFields } from "@/lib/domain/validators";
@@ -56,7 +57,7 @@ export async function upsertDailyLineup(
   const today = todayDate ?? todayInVietnam();
   const fields = checked(parseLineupFields(input, today));
 
-  const { data, error } = await client.rpc("upsert_daily_lineup", {
+  const args = {
     p_match_date: today,
     p_expected_revision: fields.revision,
     p_blue_member_ids: fields.blue,
@@ -64,7 +65,18 @@ export async function upsertDailyLineup(
     p_mode: fields.mode,
     p_blue_slots: fields.blueSlots,
     p_admin_user_id: toNullableUuid(adminUserId),
-  });
+  };
+  let { data, error } = await client.rpc("upsert_daily_lineup", args);
+  // Pre-0005 databases support an implicit preset for slot-based lineups.
+  // Only retry a rejected Dec 25 preset, preserving revision and both sides.
+  if (
+    error?.code === "23514" &&
+    error.message.includes("daily_lineups_mode_blue_slots_check") &&
+    today >= "2026-12-25" && fields.mode === "slots" &&
+    fields.blueSlots?.join() === BLUE_SLOTS_DEC25.join()
+  ) {
+    ({ data, error } = await client.rpc("upsert_daily_lineup", { ...args, p_blue_slots: null }));
+  }
 
   if (error) {
     if (isPostgrestConflict(error)) {
