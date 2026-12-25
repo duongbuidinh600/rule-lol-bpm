@@ -1,4 +1,5 @@
 import type {
+  BalanceSnapshot,
   ItemSource,
   MatchBans,
   MatchObjectives,
@@ -45,6 +46,7 @@ export interface UnassignedAccountRow {
 }
 
 export interface DailyLineupRow {
+  balance?: BalanceSnapshot | null;
   match_date: string;
   blue_member_ids: string[];
   red_member_ids: string[];

@@ -49,6 +49,7 @@ import type {
 import type { SeedableStore } from "@/lib/ports/seed";
 
 interface StoredLineup {
+  balance?: DailyLineup["balance"];
   date: string;
   blueMemberIds: string[];
   redMemberIds: string[];
@@ -167,6 +168,7 @@ export class MemoryStore implements SeedableStore {
   private resolveLineup(stored: StoredLineup): DailyLineup {
     const namesById = new Map(this.roster.members.map((m) => [m.id, m.name]));
     return {
+      ...(stored.balance && { balance: structuredClone(stored.balance) }),
       date: stored.date,
       blue: stored.blueMemberIds.map((id) => namesById.get(id) ?? id),
       red: stored.redMemberIds.map((id) => namesById.get(id) ?? id),
@@ -204,6 +206,7 @@ export class MemoryStore implements SeedableStore {
     }
 
     const next: StoredLineup = {
+      balance: structuredClone(input.balance),
       date: today,
       blueMemberIds: [...validated.data.blue],
       redMemberIds: [...validated.data.red],
@@ -509,6 +512,7 @@ export class MemoryStore implements SeedableStore {
       date,
       {
         date,
+        balance: structuredClone(lineup.balance),
         blueMemberIds: lineup.memberIds.slice(0, 5),
         redMemberIds: lineup.memberIds.slice(5, 10),
         mode: lineup.mode,

@@ -202,6 +202,11 @@ export function computeReferenceSplit(
   if (!isValidBlueSlotPreset(blueSlots)) {
     throw new Error("Suất chia đội không hợp lệ.");
   }
+  return assembleSplit(rankedTen, blueSlots);
+}
+
+/** Both preset and score-based splits share the same display and copy format. */
+export function assembleSplit(rankedTen: RankedMember[], blueSlots: readonly number[]): ReferenceSplit {
   const redSlots = remainingSlots(blueSlots);
   const order: ReferenceSplitSlot[] = rankedTen.map((member, index) => ({
     id: member.id,

@@ -304,3 +304,60 @@ describe("PUT /api/team-lineups", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/chia-team");
   });
 });
+
+describe("Thursday score split", () => {
+  const date = "2026-12-31";
+  const ids = () => activeIds().slice(0,10);
+
+  beforeEach(async () => {
+    vi.setSystemTime(new Date("2026-12-30T17:01:00Z"));
+    ({ tokens } = await auth.signIn(ADMIN.email, ADMIN.password));
+    await store.upsertDailyLineup(
+      { date: "2026-12-29", revision: 0, blue: ids().slice(0,5), red: ids().slice(5) },
+      ADMIN.userId, "2026-12-29",
+    );
+  });
+
+  it("rejects a Thursday split when an official score is missing",async () => {
+    const response=await confirm(confirmation({date}));
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain("điểm BXH chính thức");
+    expect(await publishedLineup(date)).toBeNull();
+  });
+
+  it("recomputes the split from standings and freezes the scores for guests",async () => {
+    // All ten official scores are zero after attendance. Tuesday breaks the tie.
+    const standings = ids().map((id,i)=>({
+      id, name:nameOf(id), rank:i+1, rankBefore:null, initial:null, scoreBefore:0,
+      score:10-i, attendance:{reference:10, penalty:10-i, finalScore:0},
+      games:5, pending:false,
+    }));
+    const latest = vi.spyOn(store,"getLatestStandings").mockResolvedValue({
+      date:"2026-12-29",matchId:"prev",standings,
+    });
+    const context=await (await read()).json();
+    expect(context.tuesdayIds).toEqual(ids());
+    const blue=[0,1,2,5,6].map(i=>ids()[i]);
+    const red=[3,4,7,8,9].map(i=>ids()[i]);
+    const body=confirmation({date,mode:"custom",blueSlots:null,blue,red,scores:Array(10).fill(0)});
+
+    for (const bad of [
+      confirmation({date}),
+      {...body,blue:red,red:blue},
+      {...body,blue:ids().slice(0,5),red:ids().slice(5)},
+      {...body,scores:Array(10).fill(10)},
+    ]) expect((await confirm(bad)).status).toBe(400);
+    expect(await publishedLineup(date)).toBeNull();
+    const response=await confirm({...body,balance:{gap:1000}});
+    expect(response.status).toBe(200);
+    const saved=await response.json();
+    expect(saved.tuesdayIds).toEqual(ids());
+    expect(saved.lineup.balance).toMatchObject({
+      gap:0,blueTotal:0,redTotal:0,tiedSplits:126,repeatedPairs:8,
+    });
+    expect(saved.lineup.balance.players).toHaveLength(10);
+    expect((await confirm(body)).status).toBe(409);
+    latest.mockResolvedValue(null);
+    expect((await publishedLineup(date)).balance).toEqual(saved.lineup.balance);
+  });
+});

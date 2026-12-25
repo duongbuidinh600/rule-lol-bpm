@@ -41,6 +41,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-22T03:00:00Z"));
   setStoreOverride(new MemoryStore({ roster, matches: history, reviews }));
 });
 
@@ -454,6 +456,18 @@ describe("/api/mcp over Streamable HTTP", () => {
     expect(guidance.primaryBasis).toBe("memberProfiles");
     expect(guidance.referenceOnly).toBe("referenceSplit");
     expect(guidance.steps.join(" ")).toContain("solo-queue");
+  });
+
+  it("uses Thursday score balance and rejects Estimated Ranks", async () => {
+    vi.setSystemTime(new Date("2026-12-23T17:00:00Z"));
+    const missing = await callTool("prepare_team_split", { players: ATTENDEES });
+    expect(missing.isError).toBe(true);
+    expect(missing.text).toContain("Chức");
+    const { data } = await callTool("prepare_team_split", {
+      players: [...BLUE, ...RED],
+    });
+    expect(data.referenceSplit.balance.players).toHaveLength(10);
+    expect(data.guidance.primaryBasis).toBe("referenceSplit.balance");
   });
 
   it("prepare_team_split accepts the legacy Slots and reports today's lineup", async () => {

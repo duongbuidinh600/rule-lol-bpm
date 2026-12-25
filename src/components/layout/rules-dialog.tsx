@@ -92,8 +92,7 @@ export function RulesDialog() {
             tham gia ít nhất 80% tổng số trận. Ai dưới mốc bị trừ 10 × (số trận
             thiếu / mốc)². Nếu không ai đạt 80% thì không phạt.
             Ví dụ, chơi 4 trên mốc 9 bị trừ 3,09 điểm. Mỗi buổi tính lại
-            từ điểm gốc, không trừ dồn. Dùng hạng sau phạt để chia đội và
-            chấm các trận buổi sau.
+            từ điểm gốc, không trừ dồn. Dùng hạng sau phạt để chấm buổi sau và chia đội thứ 3. Thứ 5 chia theo tổng điểm BXH sau phạt.
           </li>
         </ol>
         <div className="mt-2 flex flex-wrap gap-2.5 border-t border-esports-border pt-4">

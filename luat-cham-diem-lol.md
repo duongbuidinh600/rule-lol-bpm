@@ -233,19 +233,29 @@ Ví dụ, mốc 22/12 là 8 trận. DũngPV chơi 2 trận, có −0,77 điểm 
 
 ## 6. Chia đội
 
-Admin chọn 10 người tham gia, xếp theo thứ hạng rồi đánh số suất từ 1 đến 10 trong nhóm đã chọn. Điểm BXH dùng để xác định thứ hạng. Anh em tự chọn vị trí.
+Admin chọn 10 người tham gia. Hệ thống áp dụng luật theo ngày thi đấu ở Việt Nam. Anh em tự chọn vị trí.
+
+### Thứ 3 và các ngày ngoài thứ 5
+
+Xếp theo hạng rồi đánh số suất 1–10 trong nhóm đã chọn. Từ **25/12/2026**, áp dụng các suất sau.
 
 | Đội | Suất trong 10 người đã chọn |
 |---|---|
 | Xanh | 1 · 3 · 6 · 8 · 10 |
 | Đỏ | 2 · 4 · 5 · 7 · 9 |
 
-Từ ngày **25/12/2026**, áp dụng bảng trên cho các lần chia mới. Suất 1 đi cùng suất 10, suất 2 đi cùng suất 9. Đội hình đã chốt giữ nguyên cho đến khi admin chủ động chia lại.
-
-- Admin có thể gán hạng dự kiến cho người chưa có hạng chính thức. Hạng dự kiến chỉ dùng để chia đội.
+- Admin có thể gán hạng dự kiến cho người chưa có hạng chính thức. Hạng dự kiến chỉ dùng để chia theo suất.
 - Khi trùng hạng, hạng chính thức đứng trước hạng dự kiến. Cùng hạng chính thức thì giữ thứ tự trên BXH. Cùng hạng dự kiến thì xếp theo tên. Người chưa có cả hai loại hạng đứng cuối theo tên.
-- Chỉ admin được chia, chỉnh sửa và chốt đội hình theo ngày. Khi chỉnh sửa, chọn sẵn 10 người đã chốt. Nếu thay người và chia lại, tính lại suất cho cả nhóm.
-- Mọi người có thể xem đội hình đã chốt, luật chia đội và thứ tự 10 người mà không cần đăng nhập.
+
+### Thứ 5 · Cân bằng tổng điểm BXH
+
+- Cả 10 người phải có **điểm BXH chính thức sau phạt thiếu trận**. Chấp nhận điểm 0 và điểm âm. Không thay điểm thiếu bằng 0 hoặc dùng hạng dự kiến.
+- Xét **126 cách chia 5–5** sau khi loại các phương án chỉ đảo màu đội. Chọn cách có **|tổng điểm Xanh − tổng điểm Đỏ| nhỏ nhất**. Không ép cặp, giới hạn số người Top 4 hay phân vai.
+- Khi bằng mức chênh, ưu tiên phương án có ít cặp đồng đội trùng với đội hình đã chốt thứ 3 cùng tuần nhất. Mỗi cặp tính một lần dù đổi màu đội. Nếu vẫn hòa hoặc chưa chốt đội hình thứ 3, lấy phương án đầu tiên theo thứ tự suất tăng dần của đội Xanh, quy ước suất 1 ở đội Xanh.
+- Admin chọn danh sách và chốt kết quả tự động. Không thể đổi người giữa hai đội bằng tay. Khi thay người tham gia, hệ thống tính lại cả hai đội.
+- Lúc chốt, lưu hạng và điểm của từng người, tổng mỗi đội và mức chênh. Mọi người xem được bảng điểm cùng đội hình mà không cần đăng nhập. Điểm chia đội giữ nguyên khi BXH cập nhật.
+
+Cả hai cách đều cho phép mọi người xem luật và đội hình đã chốt. Khi chọn lại người tham gia, hệ thống điền sẵn 10 người và chỉ thay đội hình công khai sau khi admin chốt lại.
 
 ## 7. Trường hợp chưa chốt
 

@@ -199,7 +199,18 @@ export interface SessionReview {
   players: Record<string, SessionPlayerReview>;
 }
 
+/** Frozen at confirmation, in the same order as memberIds (Blue, then Red). */
+export interface BalanceSnapshot {
+  players: { slot: number; rank: number; score: number }[];
+  blueTotal: number;
+  redTotal: number;
+  gap: number;
+  tiedSplits: number;
+  repeatedPairs: number | null;
+}
+
 export interface DailyLineup {
+  balance?: BalanceSnapshot;
   date?: string;
   blue: string[];
   red: string[];

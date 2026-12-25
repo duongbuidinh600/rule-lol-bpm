@@ -5,6 +5,7 @@ const ENDPOINT = "/api/team-lineups";
 
 /** Today's Daily Lineup as the server reports it, never taken from a cache. */
 export interface TodayLineup {
+  tuesdayIds?: string[];
   today: string;
   lineup: DailyLineup | null;
 }
@@ -29,7 +30,11 @@ export async function fetchTodayLineup(): Promise<TodayLineup> {
   if (!response.ok || !data.today) {
     throw new Error(data.error || OFFLINE_MESSAGE);
   }
-  return { today: data.today, lineup: data.lineup ?? null };
+  return {
+    today: data.today,
+    lineup: data.lineup ?? null,
+    tuesdayIds: data.tuesdayIds,
+  };
 }
 
 export async function confirmLineup(body: unknown): Promise<ConfirmResult> {
@@ -43,7 +48,11 @@ export async function confirmLineup(body: unknown): Promise<ConfirmResult> {
     });
     const data = (await response.json()) as LineupResponse;
     const snapshot = data.today
-      ? { today: data.today, lineup: data.lineup ?? null }
+      ? {
+          today: data.today,
+          lineup: data.lineup ?? null,
+          tuesdayIds: data.tuesdayIds,
+        }
       : null;
     if (response.ok && snapshot) return { ok: true, snapshot };
     return {

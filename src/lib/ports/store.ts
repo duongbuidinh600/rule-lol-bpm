@@ -18,6 +18,7 @@ export interface UpdateMemberProfileInput {
 }
 
 export interface UpsertDailyLineupInput {
+  balance?: DailyLineup["balance"];
   date: string;
   revision: number;
   blue: string[];

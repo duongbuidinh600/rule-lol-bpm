@@ -5,6 +5,10 @@ Site viết bằng Next.js, dữ liệu trên Supabase, chạy trên Vercel.
 
 Tài liệu này dành cho Admin: người chạy site và nhập trận đấu.
 
+## Nâng cấp chia đội thứ 5
+
+Trước khi triển khai bản này trên database hiện có, áp dụng các migration còn thiếu theo thứ tự đến [0006_thursday_balance.sql](supabase/migrations/0006_thursday_balance.sql). File 0006 thêm cột lưu bảng điểm và hàm `confirm_score_split` để chốt đội hình cùng bảng điểm trong một giao dịch. Đội hình cũ vẫn giữ nguyên. Xem [luật chia đội](luat-cham-diem-lol.md#6-chia-đội).
+
 ## Website cũ
 
 Code của website cũ (`site-bxh-lol/`, Docker, Jenkins, Kubernetes) đã được gỡ khỏi nhánh `main`. Bản cuối nằm ở tag Git `legacy-static`.

@@ -25,7 +25,7 @@ export function registerGetDailyLineup(server: McpServer): void {
         "Get the Daily Lineup: the one 5v5 split an Admin confirmed for a date. " +
         "Returns today (the current date in Vietnam), the date asked for, and lineup, which is null when nothing was confirmed for that date. " +
         "blue and red hold Member names; memberIds lists the Blue five followed by the Red five. " +
-        'mode "slots" means the split follows the Slot rule, with blueSlots naming the Slots that went to Blue (Đội Xanh, the other five go to Red, Đội Đỏ); mode "custom" means an Admin swapped players by hand and blueSlots is null. ' +
+        'mode "slots" means the split follows the Slot rule, with blueSlots naming the Slots that went to Blue (Đội Xanh, the other five go to Red, Đội Đỏ); mode "custom" has no preset. With balance it is an automatic Thursday split with scores in memberIds order. Without balance it is a manual split. ' +
         SLOT_TERM,
       inputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },

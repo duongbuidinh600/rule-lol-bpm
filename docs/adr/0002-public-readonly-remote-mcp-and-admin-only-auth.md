@@ -14,5 +14,6 @@ All public reads and the Remote MCP server (stateless Streamable HTTP via `mcp-h
 ## Consequences
 
 - Any AI agent (Claude, Cursor, Antigravity, group bots) connects to one URL with zero credential setup, receives rich internal Member Profiles plus a Reference Split, and never depends on external Riot solo-queue rank.
-- Admins can still apply an agent-recommended split on `/chia-team` by swapping Members between Blue and Red before confirming (`mode: "custom"`), keeping the confirmed Daily Lineup authoritative without distorting Slot labels.
+- Thursday exception: the server verifies the minimum score gap among all 126 partitions, breaking ties by fewest teammate pairs repeated from Tuesday. Admins select ten Members with official scores and confirm the result. The Daily Lineup includes a frozen score table.
+- On other days, Admins can still apply an agent-recommended split on `/chia-team` by swapping Members between Blue and Red before confirming (`mode: "custom"`), keeping the confirmed Daily Lineup authoritative without distorting Slot labels.
 - Admin writes remain strictly gated behind Supabase Auth + server-side validation + atomic Postgres RPCs (`revision` optimistic locking).

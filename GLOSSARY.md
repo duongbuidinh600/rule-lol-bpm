@@ -75,15 +75,15 @@ A rank-ordered position from `1` to `10` assigned among the ten chosen Members f
 _Avoid_: Seed, pick
 
 **Reference Split**:
-The deterministic 5v5 assignment produced by the Slot rule (`1·3·6·8·10` vs `2·4·5·7·9`), returned alongside Member Profiles in MCP as a baseline for agent analysis.
+The deterministic 5v5 assignment produced on Thursdays by score balance, otherwise by the Slot rule (`1·3·6·8·10` vs `2·4·5·7·9`), returned alongside Member Profiles in MCP as a baseline for agent analysis.
 _Avoid_: Hard split, auto team
 
 **Team Proposal**:
-A non-persisted 5v5 split computed for ten chosen Members—either via the web Slot rule or via an AI agent's analysis of Member Profiles—before an Admin confirms a Daily Lineup.
+A non-persisted 5v5 split computed for ten chosen Members—by the Thursday score rule or, on other days, the Slot rule or analysis of Member Profiles—before an Admin confirms a Daily Lineup.
 _Avoid_: Draft lineup, preview team
 
 **Daily Lineup**:
-The single admin-confirmed 5v5 split persisted for a specific Session date (`Asia/Ho_Chi_Minh`) and publicly visible to the group, recorded as either `slots` mode (Slot rule) or `custom` mode (admin-swapped, such as applying an agent's proposal).
+The single admin-confirmed 5v5 split persisted for a specific Session date (`Asia/Ho_Chi_Minh`) and publicly visible to the group, recorded as either `slots` mode (Slot rule) or `custom` mode (a Thursday score split with a frozen `balance` snapshot, or a manual swap on other days).
 _Avoid_: Published team, saved roster
 
 **Team Fund**:

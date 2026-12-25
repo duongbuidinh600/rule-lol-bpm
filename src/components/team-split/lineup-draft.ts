@@ -1,3 +1,4 @@
+import { computeBalancedSplit, isThursday } from "@/lib/domain/score-split";
 import {
   computeReferenceSplit,
   DEFAULT_BLUE_SLOTS,
@@ -30,6 +31,7 @@ export interface LineupDraft {
 }
 
 export interface TeamSplit {
+  balance?: DailyLineup["balance"];
   mode: LineupMode;
   blueSlots: number[] | null;
   /** Both teams are in rank order. */
@@ -46,8 +48,16 @@ function slotSplit(ranked: RankedMember[], selectedIds: string[]) {
 
 export function splitTeams(
   ranked: RankedMember[],
-  { selectedIds, blueIds }: LineupDraft,
+  { selectedIds, blueIds, seen }: LineupDraft,
+  tuesdayIds?: string[],
 ): TeamSplit | null {
+  if (isThursday(seen.date)) {
+    const picked = ranked.filter((m) => selectedIds.includes(m.id));
+    const split = computeBalancedSplit(picked, tuesdayIds);
+    if (!split) return null;
+    const { blue, red, balance } = split;
+    return { mode: "custom", blueSlots: null, blue, red, balance };
+  }
   const split = slotSplit(ranked, selectedIds);
   if (!split) return null;
   if (!blueIds) {
@@ -69,6 +79,7 @@ export function swapMembers(
   firstId: string,
   secondId: string,
 ): LineupDraft {
+  if (isThursday(draft.seen.date)) return draft;
   const teams = splitTeams(ranked, draft);
   const split = slotSplit(ranked, draft.selectedIds);
   if (!teams || !split) return draft;
@@ -96,12 +107,14 @@ export function toggleMember(draft: LineupDraft, id: string): LineupDraft {
 export function confirmationRequest(
   ranked: RankedMember[],
   draft: LineupDraft,
+  tuesdayIds?: string[],
 ) {
-  const teams = splitTeams(ranked, draft);
+  const teams = splitTeams(ranked, draft, tuesdayIds);
   if (!teams) return null;
   return {
     date: draft.seen.date,
     revision: draft.seen.revision,
+    ...(teams.balance && { scores: teams.balance.players.map((p) => p.score) }),
     mode: teams.mode,
     blueSlots: teams.blueSlots,
     blue: teams.blue.map((player) => player.id),
@@ -138,7 +151,10 @@ export function startDraft(
       open: true,
       step: "pick",
       selectedIds: lineup?.memberIds ?? [],
-      blueIds: lineup?.mode === "custom" ? lineup.memberIds.slice(0, 5) : null,
+      blueIds:
+        lineup?.mode === "custom" && !isThursday(today)
+          ? lineup.memberIds.slice(0, 5)
+          : null,
       seen: { date: today, revision: lineup?.revision ?? 0 },
     },
     activeIds,

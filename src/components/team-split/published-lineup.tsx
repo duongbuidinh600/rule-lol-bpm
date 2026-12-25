@@ -3,12 +3,7 @@
 import { ChevronDown, Swords } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Collapsible,
   CollapsibleContent,
@@ -22,6 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isThursday } from "@/lib/domain/score-split";
+import { ScoreLineup } from "./score-lineup";
 import { DEFAULT_BLUE_SLOTS } from "@/lib/domain/team-split";
 import type { RankedMember } from "@/lib/domain/types";
 import { CopyLineupButton } from "./copy-lineup-button";
@@ -111,6 +108,18 @@ function LineupBody({
     );
   }
 
+  if (lineup.balance) {
+    return (
+      <div className="space-y-4">
+        <ScoreLineup
+          blue={lineup.blue}
+          red={lineup.red}
+          balance={lineup.balance}
+        />
+        <CopyLineupButton key={lineup.revision} lineup={lineup} />
+      </div>
+    );
+  }
   const order = publishedOrder(lineup);
   return (
     <div className="space-y-4">
@@ -149,6 +158,7 @@ export function PublishedLineup({
   ...body
 }: PublishedLineupProps) {
   const lineup = body.snapshot?.lineup;
+  const scoreOnly = body.snapshot && isThursday(body.snapshot.today);
   const blueSlots =
     lineup?.mode === "slots" && lineup.blueSlots
       ? lineup.blueSlots
@@ -161,10 +171,14 @@ export function PublishedLineup({
           <Swords className="size-5 text-esports-blue" />
           <CardTitle>Đội hình thi đấu</CardTitle>
           {lineup && <Badge variant="gain">Đã chốt</Badge>}
-          {lineup?.mode === "custom" && <Badge>Tùy chỉnh</Badge>}
+          {lineup?.balance ? (
+            <Badge variant="gold">Theo điểm BXH</Badge>
+          ) : (
+            lineup?.mode === "custom" && <Badge>Tùy chỉnh</Badge>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <SlotRulesDialog blueSlots={blueSlots} />
+          <SlotRulesDialog blueSlots={blueSlots} scoreOnly={!!scoreOnly} />
           {canEdit && (
             <Button
               type="button"
@@ -172,7 +186,11 @@ export function PublishedLineup({
               onClick={onEdit}
               disabled={!body.snapshot}
             >
-              {lineup ? "Chỉnh đội hình" : "Chia đội hôm nay"}
+              {lineup
+                ? scoreOnly
+                  ? "Chọn lại người"
+                  : "Chỉnh đội hình"
+                : "Chia đội hôm nay"}
             </Button>
           )}
         </div>

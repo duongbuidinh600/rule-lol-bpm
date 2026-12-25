@@ -7,12 +7,9 @@ import { toast } from "sonner";
 import { useAdminAuth } from "@/components/auth/admin-auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isThursday } from "@/lib/domain/score-split";
+import { ScoreLineup } from "./score-lineup";
 import { formatVietnamDate } from "@/lib/domain/time";
 import type { RankedMember } from "@/lib/domain/types";
 import {
@@ -43,6 +40,7 @@ interface LineupEditorProps {
 function useConfirm({
   ranked,
   draft,
+  snapshot,
   onChange,
   onSnapshot,
   onReload,
@@ -53,7 +51,7 @@ function useConfirm({
   const [error, setError] = React.useState<string | null>(null);
 
   const confirm = async () => {
-    const request = confirmationRequest(ranked, draft);
+    const request = confirmationRequest(ranked, draft, snapshot.tuesdayIds);
     if (!request || saving) return;
     setSaving(true);
     setError(null);
@@ -101,25 +99,37 @@ function ArrangeStep({
 }) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {teams.mode === "slots" ? (
-          <Badge variant="secondary">Theo suất {teams.blueSlots?.join("·")}</Badge>
-        ) : (
-          <>
-            <Badge>Tùy chỉnh (đã đổi người)</Badge>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onReset}
-              disabled={saving}
-            >
-              Về chia theo suất
-            </Button>
-          </>
-        )}
-      </div>
-      <SwapBoard teams={teams} disabled={saving} onSwap={onSwap} />
+      {teams.balance ? (
+        <ScoreLineup
+          balance={teams.balance}
+          blue={teams.blue.map((m) => m.name)}
+          red={teams.red.map((m) => m.name)}
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            {teams.mode === "slots" ? (
+              <Badge variant="secondary">
+                Theo suất {teams.blueSlots?.join("·")}
+              </Badge>
+            ) : (
+              <>
+                <Badge>Tùy chỉnh (đã đổi người)</Badge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onReset}
+                  disabled={saving}
+                >
+                  Về chia theo suất
+                </Button>
+              </>
+            )}
+          </div>
+          <SwapBoard teams={teams} disabled={saving} onSwap={onSwap} />
+        </>
+      )}
       <div className="flex flex-col-reverse gap-2 border-t border-esports-border pt-4 sm:flex-row sm:justify-end">
         <Button
           type="button"
@@ -148,7 +158,10 @@ export function LineupEditor(props: LineupEditorProps) {
   };
   // While saving, a new revision is most likely this page's own.
   const stale = saving ? null : staleReason(draft.seen, current);
-  const teams = draft.step === "arrange" ? splitTeams(ranked, draft) : null;
+  const teams =
+    draft.step === "arrange"
+      ? splitTeams(ranked, draft, snapshot.tuesdayIds)
+      : null;
 
   const resume = () => {
     clearError();
@@ -156,6 +169,7 @@ export function LineupEditor(props: LineupEditorProps) {
       ...draft,
       seen: current,
       step: stale === "new-day" ? "pick" : draft.step,
+      blueIds: stale === "new-day" ? null : draft.blueIds,
     });
   };
 
@@ -206,6 +220,7 @@ export function LineupEditor(props: LineupEditorProps) {
             />
           ) : (
             <MemberPicker
+              scoreOnly={isThursday(snapshot.today)}
               ranked={ranked}
               selectedIds={draft.selectedIds}
               lastMatchIds={lastMatchIds}

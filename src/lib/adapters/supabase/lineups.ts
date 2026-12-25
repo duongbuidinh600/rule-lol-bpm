@@ -33,9 +33,7 @@ export async function getDailyLineup(
 ): Promise<DailyLineup | null> {
   const { data, error } = await client
     .from("daily_lineups")
-    .select(
-      "match_date, blue_member_ids, red_member_ids, mode, blue_slots, revision, updated_at, updated_by",
-    )
+    .select("*")
     .eq("match_date", date)
     .maybeSingle();
 
@@ -66,7 +64,16 @@ export async function upsertDailyLineup(
     p_blue_slots: fields.blueSlots,
     p_admin_user_id: toNullableUuid(adminUserId),
   };
-  let { data, error } = await client.rpc("upsert_daily_lineup", args);
+  let { data, error } = input.balance
+    ? await client.rpc("confirm_score_split", {
+        p_match_date: today,
+        p_expected_revision: fields.revision,
+        p_blue_member_ids: fields.blue,
+        p_red_member_ids: fields.red,
+        p_balance: input.balance,
+        p_admin_user_id: args.p_admin_user_id,
+      })
+    : await client.rpc("upsert_daily_lineup", args);
   // Pre-0005 databases support an implicit preset for slot-based lineups.
   // Only retry a rejected Dec 25 preset, preserving revision and both sides.
   if (

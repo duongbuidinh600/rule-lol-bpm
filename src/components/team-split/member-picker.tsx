@@ -1,5 +1,7 @@
 "use client";
 
+import { hasOfficialScore } from "@/lib/domain/score-split";
+import { formatPoints } from "@/lib/domain/format";
 import { Button } from "@/components/ui/button";
 import type { RankedMember } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
@@ -7,6 +9,7 @@ import { TEAM_PICK_SIZE } from "./lineup-draft";
 import { rankLabel } from "./rank-label";
 
 interface MemberPickerProps {
+  scoreOnly: boolean;
   ranked: RankedMember[];
   selectedIds: string[];
   lastMatchIds: string[] | null;
@@ -16,6 +19,7 @@ interface MemberPickerProps {
 }
 
 export function MemberPicker({
+  scoreOnly,
   ranked,
   selectedIds,
   lastMatchIds,
@@ -24,6 +28,9 @@ export function MemberPicker({
   onSplit,
 }: MemberPickerProps) {
   const full = selectedIds.length >= TEAM_PICK_SIZE;
+  const eligible = new Set(ranked.filter(hasOfficialScore).map((m) => m.id));
+  const available = (id: string) => !scoreOnly || eligible.has(id);
+  const validSelection = selectedIds.every(available);
 
   if (ranked.length === 0) {
     return (
@@ -33,12 +40,23 @@ export function MemberPicker({
 
   return (
     <div className="space-y-3">
+      {scoreOnly && (
+        <p className="text-sm text-esports-muted">
+          Thứ 5 chia theo tổng điểm BXH. Chọn 10 người đã có điểm chính thức.
+          {!validSelection && (
+            <strong className="text-esports-gold">
+              {" "}
+              Hãy bỏ chọn người chưa có điểm.
+            </strong>
+          )}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {lastMatchIds && (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onReplace(lastMatchIds)}
+            onClick={() => onReplace(lastMatchIds.filter(available))}
           >
             Chọn từ trận trước
           </Button>
@@ -58,6 +76,7 @@ export function MemberPicker({
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {ranked.map((member) => {
             const checked = selectedIds.includes(member.id);
+            const disabled = !checked && (full || !available(member.id));
             return (
               <label
                 key={member.id}
@@ -66,14 +85,14 @@ export function MemberPicker({
                   checked
                     ? "border-esports-violet bg-esports-violet/10"
                     : "border-esports-border bg-esports-surface",
-                  !checked && full && "cursor-not-allowed opacity-50",
+                  disabled && "cursor-not-allowed opacity-50",
                 )}
               >
                 <input
                   type="checkbox"
                   className="size-4 shrink-0 accent-esports-violet"
                   checked={checked}
-                  disabled={!checked && full}
+                  disabled={disabled}
                   onChange={() => onToggle(member.id)}
                 />
                 <span className="min-w-0 flex-1 break-words text-sm font-semibold">
@@ -85,7 +104,17 @@ export function MemberPicker({
                   )}
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-esports-muted">
-                  {rankLabel(member)}
+                  {scoreOnly ? (
+                    available(member.id) ? (
+                      <span className="font-bold text-esports-gold">
+                        {formatPoints(member.score)}
+                      </span>
+                    ) : (
+                      "Chưa có điểm"
+                    )
+                  ) : (
+                    rankLabel(member)
+                  )}
                 </span>
               </label>
             );
@@ -100,7 +129,7 @@ export function MemberPicker({
         <Button
           type="button"
           onClick={onSplit}
-          disabled={selectedIds.length !== TEAM_PICK_SIZE}
+          disabled={selectedIds.length !== TEAM_PICK_SIZE || !validSelection}
         >
           Chia đội
         </Button>

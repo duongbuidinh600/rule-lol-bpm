@@ -88,6 +88,7 @@ export function hydrateDailyLineup(
   const redIds = row.red_member_ids ?? [];
   return {
     date: row.match_date,
+    ...(row.balance && { balance: row.balance }),
     blue: blueIds.map((id) => memberNamesById.get(id) ?? id),
     red: redIds.map((id) => memberNamesById.get(id) ?? id),
     memberIds: [...blueIds, ...redIds],
