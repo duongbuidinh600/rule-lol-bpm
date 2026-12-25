@@ -106,7 +106,8 @@ export interface Store {
   getLastMatch(): Promise<Match | null>;
   getMatchById(id: string): Promise<Match | null>;
   listMatchesByDate(date: string): Promise<Match[]>;
-  getLatestStandings(): Promise<LatestStandingsSnapshot | null>;
+  /** Last finalized Leaderboard, optionally strictly before a Vietnam date. */
+  getLatestStandings(beforeDate?: string): Promise<LatestStandingsSnapshot | null>;
 
   listSessionReviews(): Promise<Record<string, SessionReview>>;
   getSessionReview(date: string): Promise<SessionReview | null>;

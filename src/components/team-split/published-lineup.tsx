@@ -125,8 +125,9 @@ function LineupBody({
     <div className="space-y-4">
       {!order && (
         <p className="rounded-lg border border-esports-violet/40 bg-esports-violet/10 px-3 py-2 text-sm">
-          Đội hình này đã được quản trị viên đổi người giữa hai đội, nên không
-          ghi số suất.
+          {isThursday(snapshot.today)
+            ? "Chưa đối chiếu được bảng điểm đầu buổi. Đội hình đã chốt vẫn giữ nguyên."
+            : "Đội hình này đã được quản trị viên đổi người giữa hai đội, nên không ghi số suất."}
         </p>
       )}
       <LineupTable lineup={lineup} />
@@ -174,7 +175,7 @@ export function PublishedLineup({
           {lineup?.balance ? (
             <Badge variant="gold">Theo điểm BXH</Badge>
           ) : (
-            lineup?.mode === "custom" && <Badge>Tùy chỉnh</Badge>
+            !scoreOnly && lineup?.mode === "custom" && <Badge>Tùy chỉnh</Badge>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -88,7 +88,7 @@ async function answerTeamSplit(
   const today = todayInVietnam();
   const scoreOnly = isThursday(today);
   const [data, todayLineup, tuesday] = await Promise.all([
-    loadProfileData(store),
+    loadProfileData(store, scoreOnly ? today : undefined),
     store.getDailyLineup(today),
     scoreOnly ? store.getDailyLineup(precedingTuesday(today)) : null,
   ]);

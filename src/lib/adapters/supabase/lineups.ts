@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { BLUE_SLOTS_DEC25 } from "@/lib/domain/team-split";
+import {
+  computeBalancedSplit,
+  isThursday,
+  precedingTuesday,
+} from "@/lib/domain/score-split";
+import { BLUE_SLOTS_DEC25, rankMembers } from "@/lib/domain/team-split";
 import { todayInVietnam } from "@/lib/domain/time";
 import type { DailyLineup } from "@/lib/domain/types";
 import { parseLineupFields } from "@/lib/domain/validators";
@@ -8,6 +13,8 @@ import { isPostgrestConflict, mapPostgrestError } from "./errors";
 import { hydrateDailyLineup, toNullableUuid } from "./mappers";
 import type { DailyLineupRow } from "./rows";
 import { checked } from "./query";
+import { getLatestStandings } from "./matches";
+import { getRoster } from "./roster";
 
 async function loadMemberNamesByIds(
   client: SupabaseClient,
@@ -43,7 +50,35 @@ export async function getDailyLineup(
   const row = data as DailyLineupRow;
   const allIds = [...row.blue_member_ids, ...row.red_member_ids];
   const namesById = await loadMemberNamesByIds(client, allIds);
-  return hydrateDailyLineup(row, namesById);
+  const lineup = hydrateDailyLineup(row, namesById);
+  // 31 Dec is the first Thursday with automatic splits. On older databases
+  // only the two sides are persisted. Verify the original split before showing
+  // any reconstructed points. Never assign different sides on read.
+  if (
+    !lineup.balance &&
+    lineup.mode === "custom" &&
+    date >= "2026-12-31" &&
+    isThursday(date)
+  ) {
+    const [opening, roster, tuesday] = await Promise.all([
+      getLatestStandings(client, date),
+      getRoster(client),
+      getDailyLineup(client, precedingTuesday(date)),
+    ]);
+    const picked = rankMembers(opening?.standings ?? [], roster.members).filter(
+      (member) => allIds.includes(member.id),
+    );
+    const split = computeBalancedSplit(picked, tuesday?.memberIds);
+    if (
+      split &&
+      [...split.blue, ...split.red].every(
+        (member, i) => member.id === allIds[i],
+      )
+    ) {
+      lineup.balance = split.balance;
+    }
+  }
+  return lineup;
 }
 
 export async function upsertDailyLineup(
@@ -74,15 +109,31 @@ export async function upsertDailyLineup(
         p_admin_user_id: args.p_admin_user_id,
       })
     : await client.rpc("upsert_daily_lineup", args);
+  // Retry only a missing RPC during the 0006 rollout. A conflict, validation
+  // failure, timeout or permission error must never trigger a second write.
+  if (
+    input.balance &&
+    today >= "2026-12-31" &&
+    isThursday(today) &&
+    fields.mode === "custom" &&
+    error?.code === "PGRST202" &&
+    error.message.includes("confirm_score_split")
+  ) {
+    ({ data, error } = await client.rpc("upsert_daily_lineup", args));
+  }
   // Pre-0005 databases support an implicit preset for slot-based lineups.
   // Only retry a rejected Dec 25 preset, preserving revision and both sides.
   if (
     error?.code === "23514" &&
     error.message.includes("daily_lineups_mode_blue_slots_check") &&
-    today >= "2026-12-25" && fields.mode === "slots" &&
+    today >= "2026-12-25" &&
+    fields.mode === "slots" &&
     fields.blueSlots?.join() === BLUE_SLOTS_DEC25.join()
   ) {
-    ({ data, error } = await client.rpc("upsert_daily_lineup", { ...args, p_blue_slots: null }));
+    ({ data, error } = await client.rpc("upsert_daily_lineup", {
+      ...args,
+      p_blue_slots: null,
+    }));
   }
 
   if (error) {
@@ -94,12 +145,16 @@ export async function upsertDailyLineup(
   }
 
   const row = (Array.isArray(data) ? data[0] : data) as
-    DailyLineupRow | undefined;
+    | DailyLineupRow
+    | undefined;
   if (!row) {
     throw new Error("upsert_daily_lineup returned no row.");
   }
 
   const allIds = [...row.blue_member_ids, ...row.red_member_ids];
   const namesById = await loadMemberNamesByIds(client, allIds);
-  return hydrateDailyLineup(row, namesById);
+  return hydrateDailyLineup(
+    { ...row, balance: row.balance ?? input.balance },
+    namesById,
+  );
 }

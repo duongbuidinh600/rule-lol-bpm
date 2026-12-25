@@ -122,11 +122,14 @@ export async function listMatchesByDate(
 
 export async function getLatestStandings(
   client: SupabaseClient,
+  beforeDate?: string,
 ): Promise<LatestStandingsSnapshot | null> {
-  const { data: latestMatch, error: matchErr } = await client
+  const query = client
     .from("matches")
     .select("id, match_date, scoring_rule")
-    .eq("session_standings", true)
+    .eq("session_standings", true);
+  if (beforeDate) query.lt("match_date", beforeDate);
+  const { data: latestMatch, error: matchErr } = await query
     .order("seq", { ascending: false })
     .limit(1)
     .maybeSingle();

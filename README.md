@@ -7,7 +7,7 @@ Tài liệu này dành cho Admin: người chạy site và nhập trận đấu.
 
 ## Nâng cấp chia đội thứ 5
 
-Trước khi triển khai bản này trên database hiện có, áp dụng các migration còn thiếu theo thứ tự đến [0006_thursday_balance.sql](supabase/migrations/0006_thursday_balance.sql). File 0006 thêm cột lưu bảng điểm và hàm `confirm_score_split` để chốt đội hình cùng bảng điểm trong một giao dịch. Đội hình cũ vẫn giữ nguyên. Xem [luật chia đội](luat-cham-diem-lol.md#6-chia-đội).
+Trước khi triển khai bản này trên database hiện có, áp dụng các migration còn thiếu theo thứ tự đến [0006_thursday_balance.sql](supabase/migrations/0006_thursday_balance.sql). File 0006 thêm cột lưu bảng điểm và hàm `confirm_score_split` để chốt đội hình cùng bảng điểm trong một giao dịch. Đội hình cũ vẫn giữ nguyên. Nếu Supabase chưa có hàm mới khi triển khai, web dùng hàm cũ để lưu hai đội và đối chiếu lại với BXH đã chốt trước ngày thi đấu. Cách này phụ thuộc vào lịch sử điểm và danh sách thành viên, nên cần chạy 0006 để lưu cố định điểm lúc chốt. Xem [luật chia đội](luat-cham-diem-lol.md#6-chia-đội).
 
 ## Website cũ
 

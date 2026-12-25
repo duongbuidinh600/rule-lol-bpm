@@ -39,10 +39,10 @@ const readReviews = keptForAMinute((store) => store.listSessionReviews());
  * Everything besides the roster that a Member Profile is built from. The standings are
  * read every time: teams split by old ranks would be wrong.
  */
-export async function loadProfileData(store: Store): Promise<ProfileData> {
+export async function loadProfileData(store: Store, beforeDate?: string): Promise<ProfileData> {
   const [matches, latest, reviews] = await Promise.all([
     readMatches(store),
-    store.getLatestStandings(),
+    store.getLatestStandings(beforeDate),
     readReviews(store),
   ]);
   return { matches, standings: latest?.standings ?? [], reviews };

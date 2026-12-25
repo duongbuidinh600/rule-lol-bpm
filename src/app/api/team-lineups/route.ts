@@ -76,7 +76,7 @@ export async function PUT(req: Request) {
 
     // The browser nominates attendees. Only the server can assign their sides.
     const [latest, context] = await Promise.all([
-      store.getLatestStandings(),
+      store.getLatestStandings(today),
       splitContext(today),
     ]);
     const { blue, red, mode } = input.data;

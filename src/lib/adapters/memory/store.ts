@@ -320,10 +320,10 @@ export class MemoryStore implements SeedableStore {
     );
   }
 
-  async getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
+  async getLatestStandings(beforeDate?: string): Promise<LatestStandingsSnapshot | null> {
     const latest = this.orderedMatches()
       .reverse()
-      .find((m) => m.standings.length > 0);
+      .find((m) => m.standings.length > 0 && (!beforeDate || m.date < beforeDate));
     if (!latest) return null;
     return {
       date: latest.date,

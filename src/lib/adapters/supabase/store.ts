@@ -109,8 +109,8 @@ export class SupabaseStore implements SeedableStore {
     return listMatchesByDate(this.client, date);
   }
 
-  getLatestStandings(): Promise<LatestStandingsSnapshot | null> {
-    return getLatestStandings(this.client);
+  getLatestStandings(beforeDate?: string): Promise<LatestStandingsSnapshot | null> {
+    return getLatestStandings(this.client, beforeDate);
   }
 
   listSessionReviews(): Promise<Record<string, SessionReview>> {
