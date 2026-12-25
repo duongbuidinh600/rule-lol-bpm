@@ -17,7 +17,7 @@ function calculateScore(parts: MatchScoreParts): number {
   const subtotal =
     (parts.base as number) + (parts.result as number) + (parts.matchup as number);
   const adjusted = subtotal * (subtotal > 0 ? (parts.multiplier as number) : 1);
-  const prioritized = adjusted + (parts.priority ?? 0);
+  const prioritized = adjusted * (parts.topThreeMultiplier ?? 1) + (parts.priority ?? 0);
   const bounded = Math.max(
     -SCORE_LIMIT,
     parts.noUpperCap ? prioritized : Math.min(SCORE_LIMIT, prioritized),
@@ -67,6 +67,9 @@ export function scoreRows(person: MatchPlayer): Array<[string, string]> {
     ["Điểm đối đầu", points(p.matchup)],
     ["Hệ số vị trí", valid(p.multiplier) ? `×${fmt(p.multiplier, 2)}` : "Chưa lưu"],
   ];
+  if (p.topThreeMultiplier != null) {
+    rows.push(["Top 1–3 gặp hạng 5 trở xuống", `×${fmt(p.topThreeMultiplier, 2)}`]);
+  }
   if (p.priority) {
     rows.push(["Ưu tiên cuối BXH", signed(p.priority)]);
   }
@@ -86,7 +89,10 @@ export function scoreExplanation(person: MatchPlayer): string {
     return "Chưa có đủ thành phần tính điểm gốc để kiểm chứng mức cộng/trừ. Chưa lưu không có nghĩa là 0; báo cáo giữ nguyên điểm đã chốt.";
   }
   const limit = fmt(SCORE_LIMIT, 2);
-  const formula = `Cộng điểm cơ sở, thắng/thua và đối đầu. Nhân hệ số vị trí khi tổng dương${check.parts.priority ? ", rồi điều chỉnh theo ưu tiên cuối BXH" : ""}. Giới hạn ${check.parts.noUpperCap ? `điểm trừ ở −${limit}` : `từ −${limit} đến +${limit}`} và làm tròn hai chữ số.`;
+  const topThree = check.parts.topThreeMultiplier
+    ? ` Gặp đối thủ ngoài Top 4 nên nhân tiếp với ${fmt(check.parts.topThreeMultiplier, 2)}.`
+    : "";
+  const formula = `Cộng điểm cơ sở, thắng/thua và đối đầu. Nhân hệ số vị trí khi tổng dương${check.parts.priority ? ", rồi điều chỉnh theo ưu tiên cuối BXH" : ""}.${topThree} Giới hạn ${check.parts.noUpperCap ? `điểm trừ ở −${limit}` : `từ −${limit} đến +${limit}`} và làm tròn hai chữ số.`;
   const unverified =
     check.performance === null
       ? " Chưa lưu điểm hiệu suất để kiểm chứng hạng chữ."

@@ -1,6 +1,8 @@
 /* The points of one participant in one Match: section 4 of luat-cham-diem-lol.md. */
 import { ROLE_MULTIPLIERS } from "../ledger/scoring";
 import { SCORE_LIMIT } from "../points";
+import { basePoints } from "./base-points";
+import { topThreeMultiplier } from "./top-three";
 import { priorityBreakdown, priorityPosition, priorityScore } from "../priority";
 import type { SessionStanding } from "../types";
 import type { Grade } from "./grades";
@@ -9,24 +11,9 @@ import { RecordingRefusal } from "./refusal";
 
 const RESULT_POINTS = 0.25;
 
-// Columns: ranks 1-3, balanced, ranks 8-10.
-const BASE_POINTS: Record<Grade, readonly [number, number, number]> = {
-  "S+": [1.85, 1.85, 2.1],
-  S: [1.6, 1.6, 1.85],
-  "A+": [1.2, 1.2, 1.5],
-  A: [0.8, 0.8, 1.1],
-  B: [0, 0, 0],
-  C: [-1.25, -0.75, -0.75],
-  D: [-2, -1.5, -1.5],
-};
-
-function basePoints(rank: number | null, grade: Grade): number {
-  const [top, balanced, low] = BASE_POINTS[grade];
-  if (rank !== null && rank <= 3) return top;
-  return rank !== null && rank >= 8 && rank <= 10 ? low : balanced;
-}
-
 export interface MatchScoreInput {
+  date: string;
+  opponentRank: number | null;
   /** Participant reference in the opening standings. */
   id: string;
   role: ScoredRole;
@@ -68,9 +55,10 @@ export function matchScore(input: MatchScoreInput): MatchScore {
     const delta = priorityScore(position, rank!, grade, parts) || 0;
     return { base, result, multiplier, delta };
   }
-  const base = basePoints(rank, grade);
+  const base = basePoints(rank, grade, input.date);
   const sum = base + result + matchup;
-  const points = sum > 0 ? sum * multiplier : sum;
+  const adjusted = sum > 0 ? sum * multiplier : sum;
+  const points = adjusted * topThreeMultiplier(input.date, rank, input.opponentRank, adjusted);
   const delta = roundPoints(Math.min(SCORE_LIMIT, Math.max(-SCORE_LIMIT, points)));
   return { base, result, multiplier, delta };
 }

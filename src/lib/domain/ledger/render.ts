@@ -3,6 +3,7 @@ import type { ReplayPerson } from "../replay";
 import type { MatchScore } from "../scoring/match-score";
 import type { SessionStanding, TeamObjectives, TeamSide } from "../types";
 import { formatVietnamDate } from "../time";
+import { TOP_THREE_RULE_FROM } from "../scoring/base-points";
 import { FINAL_STANDINGS, PENDING_STANDINGS } from "./match-block";
 
 /** The rules that the scores of `scoring/` follow. */
@@ -139,7 +140,9 @@ export function renderEntry(entry: LedgerEntry): string {
     ["MVP", entry.mvp],
     ["ACE", entry.ace],
     ["Nguồn thống kê", `Replay ${entry.id}`],
-    ["Phiên bản luật", SCORING_RULE],
+    ["Phiên bản luật", entry.date >= TOP_THREE_RULE_FROM
+      ? `Trách nhiệm Top 1–3 và hệ số khi gặp đối thủ ngoài Top 4 · ${formatVietnamDate(TOP_THREE_RULE_FROM)}`
+      : SCORING_RULE],
     ["Chốt BXH", PENDING_STANDINGS],
   ];
   return [

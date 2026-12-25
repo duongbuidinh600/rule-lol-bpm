@@ -126,6 +126,32 @@ describe("access", () => {
   });
 });
 
+it("applies the top-three B base from 25/12 using the opening ranks for both matches", async () => {
+  vi.setSystemTime(new Date("2026-12-25T10:00:00Z"));
+  const date = "2026-12-25";
+  await record(FIRST, { date });
+  await record(SECOND, { date });
+  const matches = (await store.listMatches()).filter((match) => match.date === date);
+  const base = (id: string, name: string) =>
+    matches.find((m) => m.id === id)?.players.find((p) => p.id === name)?.scoreParts?.base;
+  expect(base(FIRST, "DOI LA BE KHO#9268")).toBe(-0.5);
+  expect(base(SECOND, "DOI LA BE KHO#9268")).toBe(-0.5);
+  expect(base(FIRST, "duongdayroyy#1838")).toBe(-1.5);
+  expect(base(SECOND, "duongdayroyy#1838")).toBe(-0.75);
+  expect(base(SECOND, "HAShinichi#9193")).toBe(-0.25);
+  expect(base(SECOND, "Dont Lie Me#vn2")).toBe(0);
+  const score = (id: string, name: string) => {
+    const p = matches.find((m) => m.id === id)?.players.find((p) => p.id === name);
+    return [p?.scoreParts?.topThreeMultiplier, p?.delta];
+  };
+  expect(score(FIRST, "duongdayroyy#1838")).toEqual([1.2, -2.5]);
+  expect(score(SECOND, "duongdayroyy#1838")).toEqual([undefined, -1.4]);
+  expect(score(FIRST, "DOI LA BE KHO#9268")).toEqual([1.15, -0.75]);
+  expect(score(SECOND, "DOI LA BE KHO#9268")).toEqual([undefined, 0.16]);
+  expect(score(FIRST, "HAShinichi#9193")).toEqual([undefined, 0.98]);
+  expect(score(SECOND, "HAShinichi#9193")).toEqual([1.1, -0.77]);
+});
+
 describe("recording the real Session of 22/12/2026", () => {
   const essentials = (match: Match) => ({
     fingerprint: sourceFingerprint(match),

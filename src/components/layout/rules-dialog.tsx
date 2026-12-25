@@ -38,8 +38,10 @@ export function RulesDialog() {
             người nhận hạng chữ từ D đến S+ dựa trên màn trình diễn.
           </li>
           <li>
-            <strong className="text-esports-text">Tính điểm trận.</strong> Hạng
-            1–3 bị trừ nhiều hơn khi đánh C hoặc D. Hạng 8–10 được thưởng thêm
+            <strong className="text-esports-text">Tính điểm trận.</strong> Từ
+            25/12/2026, nếu đạt B, C hoặc D, hạng 1 đầu buổi bị trừ thêm 0,75
+            điểm cơ sở, hạng 2 trừ thêm 0,50 và hạng 3 trừ thêm 0,25, kể cả
+            khi thắng. Hạng 8–10 được thưởng thêm
             khi đạt A trở lên. Thắng cộng 0,25, thua trừ 0,25.
           </li>
           <li>
@@ -59,7 +61,14 @@ export function RulesDialog() {
             cộng tối đa 0,20. Từ 5 hạng, người hạng cao không được cộng đối đầu
             và có thể bị trừ tối đa 0,50 (5–7 hạng) hoặc 0,60 (từ 8 hạng). Người
             còn lại nhận điểm ngược dấu. Nếu một người chưa có hạng, cả hai nhận
-            0.
+            0 điểm đối đầu.
+          </li>
+          <li>
+            <strong className="text-esports-text">Top 1–3 gặp đối thủ ngoài Top 4.</strong>{" "}
+            Từ 25/12/2026, khi đối thủ cùng vị trí xếp hạng 5 trở xuống trên BXH
+            đầu buổi, điểm cộng giảm và mức trừ tăng 20% cho hạng 1, 15% cho
+            hạng 2 và 10% cho hạng 3. Tính sau hệ số vị trí, trước khi giới hạn
+            điểm trận ở ±2,50.
           </li>
           <li>
             <strong className="text-esports-text">Cập nhật bảng chung.</strong>{" "}

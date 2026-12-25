@@ -33,6 +33,7 @@ export interface RuneRef extends EquipmentRef {
 }
 
 export interface MatchScoreParts {
+  topThreeMultiplier?: number;
   performance?: number | null;
   base: number | null;
   result: number | null;

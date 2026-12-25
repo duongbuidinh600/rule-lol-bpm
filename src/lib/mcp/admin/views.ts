@@ -22,6 +22,7 @@ export function matchView(match: Match) {
       result: p.scoreParts?.result,
       matchup: p.scoreParts?.matchup,
       multiplier: p.scoreParts?.multiplier,
+      topThreeMultiplier: p.scoreParts?.topThreeMultiplier,
       priority: p.scoreParts?.priority ?? 0,
       delta: p.delta,
     })),

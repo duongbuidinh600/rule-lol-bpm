@@ -1,5 +1,8 @@
 /* Enforces the scoring rules that were in force on the date of a Match. */
 import { matchup } from "../matchup";
+import { basePoints, TOP_THREE_RULE_FROM } from "../scoring/base-points";
+import { topThreeMultiplier } from "../scoring/top-three";
+import { audit } from "../analysis/scoring";
 import { priorityBreakdown, priorityPosition, priorityScore } from "../priority";
 import type { Match, MatchPlayer, SessionStanding } from "../types";
 
@@ -39,7 +42,7 @@ function assertRoleMultiplier({ match }: ScoringContext, p: MatchPlayer): void {
   }
 }
 
-function assertMatchup({ match, opening }: ScoringContext, p: MatchPlayer): void {
+function checkedOpponentRank({ match, opening }: ScoringContext, p: MatchPlayer): number | null {
   const other = match.players.find(
     (q) => q.team !== p.team && q.role === p.role && q.name === p.opponent,
   );
@@ -49,12 +52,14 @@ function assertMatchup({ match, opening }: ScoringContext, p: MatchPlayer): void
   if (p.matchup == null || Math.abs(p.matchup - expected) > 1e-8) {
     throw new Error(`${match.id} · ${p.name} cần điểm đối đầu ${expected}`);
   }
+  return other ? opening.get(other.id)?.rank ?? null : null;
 }
 
 /** The participant with the priority parts of the score filled in. */
 function applyPriority(
   { match, opening }: ScoringContext,
   p: MatchPlayer,
+  opponentRank: number | null,
 ): ScoredPlayer {
   const position = priorityPosition(opening, p.id);
   if (!p.scoreParts) {
@@ -66,7 +71,25 @@ function applyPriority(
     const warning = `${match.id} · ${p.name} đồng hạng cuối bảng, cần đối chiếu ưu tiên thủ công.`;
     return { player, warning };
   }
-  if (!position) return { player };
+  if (!position) {
+    const rank = opening.get(p.id)?.rank ?? null;
+    const subtotal = (parts.base ?? 0) + (parts.result ?? 0) + (parts.matchup ?? 0);
+    const factor = topThreeMultiplier(match.date, rank, opponentRank, subtotal);
+    if (factor !== 1) parts.topThreeMultiplier = factor;
+    if (
+      match.date >= TOP_THREE_RULE_FROM && rank != null && rank <= 3 &&
+      (p.grade === "B" || p.grade === "C" || p.grade === "D")
+    ) {
+      const expected = basePoints(rank, p.grade, match.date);
+      if (parts.base !== expected) {
+        throw new Error(`${match.id} · ${p.name} cần điểm cơ sở ${expected}`);
+      }
+    }
+    if (match.date >= TOP_THREE_RULE_FROM && rank != null && rank <= 3 && !audit(player).agrees) {
+      throw new Error(`${match.id} · Điểm trận của ${p.name} không khớp với các thành phần`);
+    }
+    return { player };
+  }
 
   const rank = opening.get(p.id)!.rank!;
   const delta = priorityScore(position, rank, p.grade, parts);
@@ -90,6 +113,6 @@ export function scorePlayer(
   const { date } = context.match;
   if (date < MATCHUP_RULE_FROM) return { player };
   if (date >= PRIORITY_RULE_FROM) assertRoleMultiplier(context, player);
-  assertMatchup(context, player);
-  return date >= PRIORITY_RULE_FROM ? applyPriority(context, player) : { player };
+  const opponentRank = checkedOpponentRank(context, player);
+  return date >= PRIORITY_RULE_FROM ? applyPriority(context, player, opponentRank) : { player };
 }

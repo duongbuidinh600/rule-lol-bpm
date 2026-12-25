@@ -22,9 +22,10 @@ const table = (size: number, tied: Record<number, number> = {}) =>
 
 function score(
   rank: number | null, grade: Grade, role: ScoredRole, won: boolean, matchup = 0,
+  opponentRank: number | null = null,
 ) {
   return matchScore({
-    id: rank ? `p${rank}` : "new", grade, role, won, matchup, opening: table(12),
+    date: "2026-12-25", id: rank ? `p${rank}` : "new", grade, role, won, matchup, opponentRank, opening: table(12),
   });
 }
 
@@ -66,6 +67,26 @@ describe("performance scores and grades of the real replays", () => {
 
 describe("match score: the worked examples of the rules", () => {
   it.each([
+    ["rank 1 loses with B", score(1, "B", "Mid", false), -1],
+    ["rank 1 vs rank 4 is unchanged", score(1, "B", "Mid", false, -0.2, 4), -1.2],
+    ["rank 1 vs rank 5 gets a larger loss", score(1, "B", "Mid", false, -0.2, 5), -1.44],
+    ["rank 1 vs rank 5 gets a smaller gain before rounding", score(1, "S", "Mid", true, 0, 5), 1.55],
+    ["rank 1 gets less even with a positive score on a loss", score(1, "A", "Top", false, 0, 6), 0.46],
+    ["a negative score on a win is amplified", score(1, "B", "Top", true, 0, 5), -0.6],
+    ["the Support multiplier applies first", score(1, "A", "Support", true, 0, 12), 0.67],
+    ["the loss cap still applies", score(1, "C", "Rừng", false, -0.5, 7), -2.5],
+    ["rank 2 loses 15% more", score(2, "B", "Mid", false, 0, 5), -0.86],
+    ["rank 2 gains 15% less", score(2, "S", "Mid", true, 0, 5), 1.65],
+    ["rank 3 loses 10% more", score(3, "B", "Top", false, -0.2, 6), -0.77],
+    ["rank 3 gains 10% less", score(3, "S", "Top", true, 0, 5), 1.75],
+    ["rank 2 vs rank 4 is unchanged", score(2, "B", "Mid", true, 0, 4), -0.25],
+    ["rank 3 vs rank 4 is unchanged", score(3, "B", "Mid", false, 0, 4), -0.5],
+    ["rank 3 keeps zero", score(3, "B", "Top", true, 0, 5), 0],
+    ["rank 4 vs rank 5 is unchanged", score(4, "B", "Top", false, 0, 5), -0.25],
+    ["the opponent is unaffected", score(5, "B", "Mid", true, 0.2, 1), 0.47],
+    ["rank 2 wins with B", score(2, "B", "Support", true), -0.25],
+    ["rank 3 loses with B and a matchup penalty", score(3, "B", "Top", false, -0.2), -0.7],
+    ["rank 4 keeps the balanced B base", score(4, "B", "Top", false), -0.25],
     ["rank 2 loses with C", score(2, "C", "Top", false), -1.5],
     ["rank 6 loses with C", score(6, "C", "Top", false), -1],
     ["rank 9 wins with A+ as ADC", score(9, "A+", "ADC", true), 1.84],
@@ -82,11 +103,27 @@ describe("match score: the worked examples of the rules", () => {
     expect(result.delta).toBe(expected);
   });
 
+  it.each([
+    [1, -0.75, -1.5, -2.25],
+    [2, -0.5, -1.25, -2],
+    [3, -0.25, -1, -1.75],
+    [4, 0, -0.75, -1.5],
+  ])("sets B/C/D base points by opening rank %i without reducing A", (rank, b, c, d) => {
+    const grades: Grade[] = ["B", "C", "D", "A"];
+    const bases = (date: string) => grades.map((grade) => matchScore({
+      date, id: `p${rank}`, grade, role: "Mid", won: false, matchup: 0, opponentRank: null, opening: table(12),
+    }).base);
+    expect(bases("2026-12-25")).toEqual([b, c, d, 0.8]);
+    expect(bases("2026-12-24")).toEqual(
+      rank <= 3 ? [0, -1.25, -2, 0.8] : [0, -0.75, -1.5, 0.8],
+    );
+  });
+
   it("refuses to guess the priority of people tied in the bottom three", () => {
     expect(() =>
       matchScore({
-        id: "p11", grade: "A", role: "Top", won: true, matchup: 0,
-        opening: table(12, { 12: 11 }),
+        date: "2026-12-25", id: "p11", grade: "A", role: "Top", won: true, matchup: 0,
+        opponentRank: 1, opening: table(12, { 12: 11 }),
       }),
     ).toThrow(/tied/);
   });

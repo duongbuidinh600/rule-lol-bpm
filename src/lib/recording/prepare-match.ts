@@ -103,7 +103,10 @@ function scorePeople(
     const matchupPoints = Number(
       matchup(opening.get(person.ref), opening.get(other.ref), person.grade, other.grade).toFixed(10),
     );
-    const score = matchScore({ ...person, id: person.ref, matchup: matchupPoints, opening });
+    const score = matchScore({
+      ...person, date: input.date, id: person.ref, matchup: matchupPoints, opening,
+      opponentRank: opening.get(other.ref)?.rank ?? null,
+    });
     return { ...person, ...score, matchup: matchupPoints };
   });
 }

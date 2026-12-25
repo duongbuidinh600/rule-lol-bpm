@@ -1,6 +1,6 @@
 # BPM LoL — Luật chấm điểm, xếp hạng và chia đội
 
-**Cập nhật ngày 17/12/2026** · Custom 5v5 Summoner’s Rift
+**Cập nhật ngày 25/12/2026** · Custom 5v5 Summoner’s Rift
 
 Nhóm dùng một bảng xếp hạng (BXH) xuyên suốt, không đặt lại theo tuần hay tháng. **Chấm từng trận, chỉ cập nhật điểm và thứ hạng khi kết thúc buổi.** Cả hai trận ngày 15/12 dùng BXH cuối ngày 10/12 để tính đối đầu. [Sổ điểm ngày 15/12](lich-su-bang-xep-hang-lol.md#trận-vn2-1673146530) đã cập nhật theo mốc này, chưa áp dụng ưu tiên cuối bảng cho buổi đó.
 
@@ -84,17 +84,19 @@ Các ngưỡng Support và Rừng là ngưỡng thử từ 24 lượt lịch s�
 
 ### Điểm cơ sở theo thứ hạng đầu buổi
 
-Hạng **1–3** chịu mức trừ thêm khi đánh C hoặc D. Hạng **8–10** nhận thưởng thêm khi đánh từ A trở lên. Hạng **4–7**, từ **11 trở xuống** và người chưa có thứ hạng dùng mức cân bằng.
+Từ **25/12/2026**, khi đạt B, C hoặc D, người đứng **hạng 1** đầu buổi bị trừ thêm **0,75**, **hạng 2** trừ thêm **0,50** và **hạng 3** trừ thêm **0,25** so với mức cân bằng. Áp dụng cả khi thắng. Bảng dưới đã tính khoản trừ này.
 
-| Hạng chữ | Hạng 1–3 | Mức cân bằng | Hạng 8–10 |
-|:---:|---:|---:|---:|
-| S+ | +1,85 | +1,85 | +2,10 |
-| S | +1,60 | +1,60 | +1,85 |
-| A+ | +1,20 | +1,20 | +1,50 |
-| A | +0,80 | +0,80 | +1,10 |
-| B | 0,00 | 0,00 | 0,00 |
-| C | −1,25 | −0,75 | −0,75 |
-| D | −2,00 | −1,50 | −1,50 |
+Trước ngày đó, cả ba hạng dùng điểm cơ sở B là 0,00, C là −1,25 và D là −2,00. Hạng **8–10** nhận thưởng thêm khi đánh từ A trở lên. Hạng **4–7**, từ **11 trở xuống** và người chưa có thứ hạng dùng mức cân bằng.
+
+| Hạng chữ | Hạng 1 | Hạng 2 | Hạng 3 | Mức cân bằng | Hạng 8–10 |
+|:---:|---:|---:|---:|---:|---:|
+| S+ | +1,85 | +1,85 | +1,85 | +1,85 | +2,10 |
+| S | +1,60 | +1,60 | +1,60 | +1,60 | +1,85 |
+| A+ | +1,20 | +1,20 | +1,20 | +1,20 | +1,50 |
+| A | +0,80 | +0,80 | +0,80 | +0,80 | +1,10 |
+| B | −0,75 | −0,50 | −0,25 | 0,00 | 0,00 |
+| C | −1,50 | −1,25 | −1,00 | −0,75 | −0,75 |
+| D | −2,25 | −2,00 | −1,75 | −1,50 | −1,50 |
 
 ### Điều chỉnh theo đối thủ cùng vị trí
 
@@ -121,7 +123,14 @@ Ví dụ hạng 1 gặp hạng 10, nếu đạt S so với C thì người hạn
 
 1. Tính tổng bằng **điểm cơ sở + điểm kết quả + điểm đối đầu**. Thắng cộng **0,25**, thua trừ **0,25**.
 2. Nếu tổng dương, nhân với **1,05** cho Top, Rừng, Mid và ADC hoặc **0,80** cho Support. Nếu tổng bằng 0 hoặc âm, giữ nguyên ở bước này.
-3. Gọi kết quả sau bước 2 là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
+3. Từ **25/12/2026**, khi **Top 1–3 gặp đối thủ cùng vị trí xếp hạng 5 trở xuống**, giảm điểm cộng và tăng mức trừ theo bảng dưới. Dùng hạng chính thức đầu buổi của cả hai. Bỏ qua bước này nếu chưa xác định được cặp đối đầu hoặc thứ hạng. Điểm 0 và điểm của đối thủ giữ nguyên.
+4. Gọi kết quả sau các bước trên là `X`. Giữ nguyên độ chính xác và áp dụng ưu tiên dưới đây trước khi giới hạn và làm tròn điểm trận.
+
+| Hạng đầu buổi | Mức điều chỉnh | Điểm dương | Điểm âm |
+|---|---:|---:|---:|
+| 1 | 20% | ×0,80 | ×1,20 |
+| 2 | 15% | ×0,85 | ×1,15 |
+| 3 | 10% | ×0,90 | ×1,10 |
 
 ### Ưu tiên 3 người cuối BXH
 
@@ -152,8 +161,13 @@ Với người hưởng ưu tiên, không giới hạn điểm cộng ở bất 
 
 **Ví dụ tính điểm**
 
+- Top 1 đi Rừng gặp hạng 7, đạt C và thua, điểm đối đầu −0,50. Tổng `−1,50 − 0,25 − 0,50 = −2,25`. Nhân 1,20 được −2,70, chạm mức trừ tối đa nên ghi **−2,50**.
+- Top 1 đi Mid gặp hạng 5, đạt S và thắng, điểm đối đầu 0. Điểm trận là `(1,60 + 0,25) × 1,05 × 0,80 ≈ +1,55`.
 - Với cùng tổng +2,00 trước hệ số và không có ưu tiên cuối bảng, Top, Rừng, Mid và ADC nhận **+2,10**, còn Support nhận **+1,60**. Nếu tổng là −1,00, cả năm vị trí đều nhận **−1,00**.
-- Hạng 2 đánh C và thua, đối đầu bằng 0, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
+- Hạng 2 đạt B, gặp đối thủ trong Top 4 và có điểm đối đầu bằng 0. Nếu thắng, nhận `−0,50 + 0,25 = −0,25`. Nếu thua, nhận `−0,50 − 0,25 = −0,75`.
+- Hạng 2 gặp hạng 12, đạt B và thắng, điểm đối đầu −0,40. Tổng `−0,50 + 0,25 − 0,40 = −0,65`. Nhân 1,15 rồi làm tròn được **−0,75**.
+- Hạng 3 gặp hạng 6, đạt B và thua, điểm đối đầu −0,20. Nhận `(−0,25 − 0,25 − 0,20) × 1,10 = −0,77`.
+- Hạng 2 đánh C và thua khi chưa xác định được đối thủ, nhận `−1,25 − 0,25 = −1,50`. Hạng 6 trong cùng tình huống nhận `−0,75 − 0,25 = −1,00`.
 - Hạng 9 ngoài nhóm 3 người cuối, đánh A+ ở ADC và thắng, đối đầu bằng 0, nhận `(1,50 + 0,25) × 1,05 ≈ +1,84`.
 - Hạng 10 trong BXH 12 người đánh Rừng đạt A, thắng, đối đầu bằng 0. Theo nhóm 8–10 được `(1,10 + 0,25) × 1,05 = 1,4175`. Theo ưu tiên thứ 3 từ cuối được `(0,80 + 0,25) × 1,05 × 1,10 = 1,21275`. Chọn mức cao hơn và ghi **+1,42**.
 - Nếu cả ba cùng đạt C với `X = −1,00`, lần lượt ghi **−0,85**, **−0,75** và **−0,60**.
