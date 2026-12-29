@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-29",
+  "basis": "Nhận xét dựa trên thống kê cuối trận trong replay của hai trận ngày 29/12, chưa xem diễn biến từng pha. Công dụng trang bị đối chiếu theo bản 16.24.",
+  "overview": [
+    "Cùng một nhóm năm người thắng cả hai ván dù đổi bên. Ván 1686296218, đội Xanh thắng 36–16 sau hơn 24 phút, hơn 14.213 vàng và phá 10 trụ mà không mất trụ nào. Cả năm đường đều hơn vàng, nhiều nhất là Top với 3.596.",
+    "Ván 1686321592, nhóm đó sang bên Đỏ và thắng 43–15 sau hơn 33 phút, hơn 10.448 vàng, phá 12 trụ và mất 4. Cách biệt lớn nhất ở Mid và ADC: Zed hơn Cassiopeia 22.217 sát thương lên tướng, Varus hơn Xayah 18.559 sát thương và 7.328 vàng.",
+    "Khác biệt rõ nhất của cả buổi là mục tiêu lớn. Cộng hai ván, đội thắng lấy 9 Rồng, 1 Baron, 1 Sứ Giả và 6 Bọ Hư Không, còn đội thua không lấy được mục tiêu nào trong số đó. Tầm nhìn không giải thích hết: ván đầu đội thua kém 88 so với 124, nhưng ván sau lại hơn 164 so với 155. Đây là buổi thứ tư liên tiếp có cùng một nhóm năm người thắng cả hai ván. Sáu buổi còn ít để kết luận, nhưng cách chia đội đáng được theo dõi thêm."
+  ],
+  "players": {
+    "Cao Minh (MinhNC)": {
+      "title": "Buổi tốt nhất từ trước tới nay",
+      "summary": "Yasuo đạt A, Zed đạt S và giành MVP, tổng +6,11, mức tăng một buổi cao nhất trong sổ. Tám trận trước chưa ván nào vượt hạng B. Cả hai ván đều được cộng ưu tiên cuối bảng. Từ cuối bảng, hạng 13, lên hạng 10 với −2,06 điểm.",
+      "review": "Xem lại 7 lần chết ở ván Zed, nhiều nhất đội Đỏ và mất 254 giây nằm xuống. Lợi thế đã có từ sớm, nên đáng xem lần nào chết khi đội đang dẫn trước.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Yasuo thắng đường rõ rệt",
+          "text": "10/4/3, hơn Fizz 31 CS, 2.248 vàng và 7.325 sát thương lên tướng. Có 9 lần tham gia hạ gục trước phút 15, ngang Irelia và nhiều nhất trận.",
+          "build": {
+            "status": "Còn thiếu kháng phép",
+            "text": "Gươm Suy Vong, Vô Cực Kiếm và Giày Hắc Kim đã hoàn chỉnh. Chưa có món nào cho kháng phép, trong khi đội Đỏ gây khoảng 67% sát thương phép."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Zed MVP với sát thương cao nhất trận",
+          "text": "14/7/8, tham gia 22/43 mạng. 40.382 sát thương lên tướng, gấp hơn hai lần Cassiopeia dù CS chỉ hơn 43. Tiếp tục có 9 lần tham gia hạ gục trước phút 15, nhiều nhất trận.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Lưỡi Hái Công Phá, Kiếm Điện Phong, Nguyên Tố Luân và Nỏ Thần Dominik đã hoàn chỉnh. Nỏ Thần Dominik xuyên giáp, có ích khi Braum đã lên Giáp Gai và Iron Solari."
+          }
+        }
+      }
+    },
+    "Dont Lie Me#vn2": {
+      "title": "Hai ván S, chỉ chết 3 lần",
+      "summary": "Caitlyn và Varus đều đạt S, mỗi ván +1,46, tổng +2,92. Caitlyn giành MVP. Cả buổi chết 3 lần, so với 16 lần ở buổi 24/12. Lên hạng 4 từ hạng 7, với 4,11 điểm.",
+      "review": "Xem lại vị trí đứng trong giao tranh ở cả hai ván để lặp lại, vì đây là khác biệt lớn nhất so với buổi trước. Ván Caitlyn còn 1.893 vàng chưa dùng, có thể về nhà sớm hơn.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Caitlyn giành MVP",
+          "text": "7/1/6 với 21.376 sát thương lên tướng và 13.991 lên trụ, đều cao nhất trận. Hơn Ezreal 48 CS và 3.064 vàng. Có quãng sống liền hơn 21 phút.",
+          "build": {
+            "status": "Còn vàng chưa dùng",
+            "text": "Quang Kính Hextech C44 và Vô Cực Kiếm đã hoàn chỉnh. Bó Tên Ánh Sáng và Cung Xanh đang chờ ghép, còn một ô trống."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Varus bỏ xa về farm",
+          "text": "385 CS và 20.114 vàng, cao nhất trận, hơn Xayah 97 CS và 7.328 vàng. 37.545 sát thương lên tướng, gần gấp đôi Xayah, cùng 18.704 lên trụ. 168 giây khống chế cũng cao nhất trận.",
+          "build": {
+            "status": "Đủ sáu món lớn",
+            "text": "Cuồng Đao Guinsoo, Gươm Suy Vong, Đao Tím, Dao Điện Statikk và Cung Chạng Vạng đều tăng sát thương cho đòn đánh. Jak'Sho cho cả giáp lẫn kháng phép."
+          }
+        }
+      }
+    },
+    "Lào gì cũng tôn#5176": {
+      "title": "Hai ván A ở đường trên",
+      "summary": "Irelia và Dr. Mundo đều đạt A, mỗi ván +1,05, tổng +2,10. Lên hạng 2 từ hạng 4, với 5,20 điểm.",
+      "review": "Xem lại 7 lần chết ở ván Irelia, nhiều nhất đội Xanh và mất 268 giây nằm xuống. Nhiều mạng nhất trận nhưng cũng trả lại nhiều.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Irelia nhiều mạng nhất trận",
+          "text": "12/7/2. Kém Aatrox 9 CS nhưng hơn 3.596 vàng và 12.671 sát thương lên tướng. Có 9 lần tham gia hạ gục trước phút 15, ngang Yasuo và nhiều nhất trận, thêm 10.902 sát thương lên trụ.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Móc Diệt Thủy Quái, Gươm Suy Vong và Vũ Điệu Tử Thần đã hoàn chỉnh. Giày Thủy Ngân cho kháng phép và kháng hiệu ứng, đúng hướng khi đội Đỏ gây khoảng 67% sát thương phép."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Mundo thua farm nhưng thắng giao tranh",
+          "text": "Kém Illaoi 77 CS và 1.322 vàng, nhưng hơn 11.921 sát thương lên tướng và tham gia 13/43 mạng. Nhận 63.948 sát thương và hồi 25.813 máu, đều cao nhất trận.",
+          "build": {
+            "status": "Nhiều máu, ít giáp",
+            "text": "Bốn món lớn đều cho máu, còn giáp từ trang bị chỉ đến từ Giày Thép Gai. Đội Xanh gây khoảng 72% sát thương vật lý, nên ô còn trống hợp với một món giáp như Giáp Gai."
+          }
+        }
+      }
+    },
+    "Hùng (Em Kítttt)": {
+      "title": "Lux gây sát thương như một đường chính",
+      "summary": "Lux đạt A, +1,08. Janna đạt B, +0,20. Tổng +1,28. Lên hạng 6 từ hạng 9, với 0,74 điểm sau khi trừ 0,74 do thiếu trận.",
+      "review": "Ván Janna kết thúc với 2.923 vàng chưa dùng, nhiều nhất trận, và hai ô trống. Xem lại các lần về nhà để đổi vàng thành trang bị cho đồng đội sớm hơn.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Lux có 19.509 sát thương",
+          "text": "Gấp hơn hai lần Morgana và chỉ kém Caitlyn 1.867. Tham gia 14/36 mạng, ngang Irelia và nhiều nhất đội Xanh. 52 điểm tầm nhìn là cao nhất trận.",
+          "build": {
+            "status": "Còn vàng chưa dùng",
+            "text": "Vọng Âm Luden đã hoàn chỉnh. Máy Chuyển Pha Hextech và Linh Hồn Lạc Lõng đang chờ ghép, vàng kiếm được nhiều hơn vàng đã tiêu 1.728."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Janna không chết lần nào",
+          "text": "0/0/10, người duy nhất không chết trong trận. Tạo 5.474 lá chắn cho đồng đội, nhiều nhất trận. Tham gia 10/43 mạng, thấp nhất đội Đỏ. Điểm tầm nhìn 60 so với 71 của Braum.",
+          "build": {
+            "status": "Hợp với đội hình",
+            "text": "Lư Hương Sôi Sục tăng tốc độ đánh cho đồng đội được hồi máu hoặc tạo lá chắn, hợp với Varus. Bùa Nguyệt Thạch cũng đã hoàn chỉnh."
+          }
+        }
+      }
+    },
+    "duongdayroyy#1838": {
+      "title": "Nắm trọn quái lớn, ván Nunu nổi bật hơn",
+      "summary": "Sion đạt B nên bị trừ 0,88 dù thắng, vì luật từ 25/12 trừ thêm người đứng hạng 1 khi đạt B. Nunu đạt A+, +1,14. Tổng +0,26. Giữ hạng 1 với 7,69 điểm.",
+      "review": "Xem lại các giao tranh ở ván Sion: tham gia 11/36 mạng và gây 9.854 sát thương lên tướng, đều thấp nhất đội Xanh. Mục tiêu lớn đã rất tốt, phần còn thiếu là góp mặt cùng đội.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Sion lấy gần hết mục tiêu lớn",
+          "text": "Lấy 3 Rồng, Baron, Sứ Giả và cả ba Bọ Hư Không, gây 59.342 sát thương lên quái sử thi. Hơn Karthus 91 CS và 3.255 vàng, chỉ chết 1 lần.",
+          "build": {
+            "status": "Nên ưu tiên kháng phép",
+            "text": "Mặt Nạ Vực Thẳm khiến địch xung quanh chịu thêm 12% sát thương phép, hợp với Lux. Khiên Thái Dương và Áo Choàng Diệt Vong lại cho giáp, trong khi đội Đỏ gây khoảng 67% sát thương phép."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Nunu tham gia 26/43 mạng",
+          "text": "13/3/13, góp mặt nhiều nhất trận. Lấy 3 Rồng và cả ba Bọ Hư Không, trong khi đội Xanh không gây sát thương nào lên quái sử thi. Kém Graves 3.935 sát thương lên tướng nhưng hơn 1.396 vàng.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Giáp Liệt Sĩ và Giáp Gai cho giáp trước đội gây khoảng 72% sát thương vật lý. Giáp Tâm Linh tăng 25% hồi máu nhận được, hợp với Nunu đã hồi 23.976 máu."
+          }
+        }
+      }
+    },
+    "Des NoMercy#2908": {
+      "title": "Chuyển sang ADC, giữ mạng tốt",
+      "summary": "Ezreal đạt B và giành ACE, chỉ mất 0,10. Xayah đạt C, −0,75. Tổng −0,85. Cả hai ván đều chết ít nhất đội. Đứng hạng 13 với −4,50 điểm, trong đó 4,05 là phạt do mới chơi 4 trận.",
+      "review": "Hai ván không gây sát thương nào lên trụ. Xem lại những lúc đường dưới được đẩy lên để biết lần nào có thể lấy thêm trụ.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Ezreal giành ACE",
+          "text": "3/3/7, tham gia 10/16 mạng. Kém Caitlyn 48 CS, 3.064 vàng và 9.018 sát thương lên tướng. Điểm tầm nhìn 9 là thấp nhất trận.",
+          "build": {
+            "status": "Còn vàng chưa dùng",
+            "text": "Tam Hợp Kiếm và Muramana đã hoàn chỉnh, Mũi Khoan đang chờ ghép. Còn hai ô trống và 1.021 vàng chưa dùng."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Xayah an toàn nhưng ít góp mặt",
+          "text": "Chết 3 lần, tham gia 3/15 mạng. Kém Varus 97 CS, 7.328 vàng và 18.559 sát thương lên tướng.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Lời Nhắc Tử Vong gây Vết Thương Sâu, đúng lúc Mundo và Nunu hồi rất nhiều máu. Lưỡi Hái Linh Hồn và Đao Chớp Navori cũng đã hoàn chỉnh."
+          }
+        }
+      }
+    },
+    "penaldo#haild": {
+      "title": "Sát thương tốt, chưa chạm được mục tiêu lớn",
+      "summary": "Karthus đạt C, −0,80. Graves đạt C, −1,00. Tổng −1,80. Cả hai ván đều gây nhiều sát thương lên tướng nhất đội. Xuống hạng 7 từ hạng 6, còn 0,39 điểm.",
+      "review": "Hai ván đều không gây sát thương nào lên quái sử thi, còn đối thủ lấy cả 9 Rồng. Xem lại từng lần Rồng xuất hiện: đang ở đâu, đồng đội nào tới được, và có gì để đổi lại không.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Karthus góp mặt 12/16 mạng nhưng chết 13 lần",
+          "text": "19.012 sát thương lên tướng, gần gấp đôi Sion. Số lần chết nhiều nhất trận, nằm xuống 371 giây, hơn một phần tư thời lượng. Kém Sion 91 CS và 3.255 vàng.",
+          "build": {
+            "status": "Thiếu giáp",
+            "text": "Liandry và Hỏa Khuẩn đã hoàn chỉnh, nhưng chưa có món nào cho giáp trong khi đội Xanh gây khoảng 67% sát thương vật lý. Đồng Hồ Cát Zhonya đáng cân nhắc sớm hơn."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Graves hơn sát thương, kém góp mặt",
+          "text": "28.692 sát thương lên tướng, hơn Nunu 3.935, và hơn 9 CS. Nhưng tham gia 9 mạng so với 26, chết 8 lần và nằm xuống 322 giây.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Nỏ Thần Dominik xuyên giáp và gây thêm sát thương lên tướng nhiều máu, đúng đối tượng là Mundo. Vàng kiếm được nhiều hơn vàng đã tiêu 1.549."
+          }
+        }
+      }
+    },
+    "NoNαмe#6868": {
+      "title": "Buổi đầu có điểm, tầm nhìn là điểm sáng",
+      "summary": "Morgana đạt D, −1,75. Braum đạt C, −1,00 và giành ACE. Tổng −2,75. Vào bảng ở hạng 14 với −9,44 điểm, trong đó 6,69 là phạt do mới chơi 2 trận.",
+      "review": "Cắm 17 Mắt Kiểm Soát, nhiều nhất cả hai ván. Xem lại vị trí cắm quanh Rồng, vì đội không lấy được Rồng nào dù ván sau có điểm tầm nhìn cao hơn đối thủ.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Morgana chưa cản được giao tranh",
+          "text": "0/5/7, tham gia 7/16 mạng. Kém Lux 11.440 sát thương lên tướng và 41 giây khống chế, điểm tầm nhìn 33 so với 52.",
+          "build": {
+            "status": "Nên có món cho đồng đội",
+            "text": "Chỉ Liandry đã hoàn chỉnh, là món gây sát thương. Karthus và Fizz chết tổng cộng 22 lần, nên một món bảo vệ đồng đội như Iron Solari đáng cân nhắc hơn."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Braum giành ACE",
+          "text": "71 điểm tầm nhìn và 31 mắt đã cắm, đều cao nhất trận. 138 giây khống chế, cao nhất đội Xanh. Tham gia 7/15 mạng, chết 6 lần.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Giáp Gai gây Vết Thương Sâu khi bị tướng địch đánh thường, có ích trước Varus và Mundo. Iron Solari cho cả giáp lẫn kháng phép, kèm lá chắn cho đồng đội."
+          }
+        }
+      }
+    },
+    "HAShinichi#9193": {
+      "title": "Farm được nhưng tách khỏi giao tranh",
+      "summary": "Aatrox và Illaoi đều đạt C, mỗi ván −2,19, tổng −4,38. Mức trừ nặng hơn vì đứng hạng 2 đầu buổi. Xuống hạng 5 từ hạng 2, còn 2,49 điểm.",
+      "review": "Hai ván tham gia 9/31 mạng của đội. Xem lại các lần đẩy lẻ ở ván Illaoi để biết lần nào đổi được trụ, lần nào đội phải tranh Rồng thiếu người.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Aatrox thua Irelia dù hơn CS",
+          "text": "Hơn 9 CS nhưng kém 3.596 vàng. 7.894 sát thương lên tướng là thấp nhất trận, tham gia 6/16 mạng.",
+          "build": {
+            "status": "Mới có một món lớn",
+            "text": "Chỉ Nguyệt Đao đã hoàn chỉnh, Búa Chiến Caulfield và Mũi Khoan đang chờ ghép. Giày Thép Gai đúng hướng khi đội Xanh gây khoảng 67% sát thương vật lý."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Illaoi phá trụ mạnh nhất trận",
+          "text": "335 CS, hơn Mundo 77, và 19.578 sát thương lên trụ. Góp mặt ở cả 4 trụ đội phá được. Tuy vậy chỉ tham gia 3/15 mạng và nằm xuống 266 giây.",
+          "build": {
+            "status": "Hợp với đội hình địch",
+            "text": "Gươm Đồ Tể gây Vết Thương Sâu, đúng lúc Mundo và Nunu hồi tổng cộng hơn 49.000 máu. Móng Vuốt Sterak, Rìu Đen và Giáp Tâm Linh đã hoàn chỉnh."
+          }
+        }
+      }
+    },
+    "DOI LA BE KHO#9268": {
+      "title": "Hai ván Mid chết 30 lần",
+      "summary": "Fizz đạt C, −2,16. Cassiopeia đạt D và chạm mức trừ tối đa −2,50. Tổng −4,66, mức giảm nhiều nhất buổi. Xuống hạng 9 từ hạng 5, còn −2,00 điểm.",
+      "review": "Xem lại ván Cassiopeia theo từng lần chết, bắt đầu từ 15 phút đầu. Quãng sống dài nhất chỉ 135 giây, nên giữ mạng cần được ưu tiên trước sát thương.",
+      "matches": {
+        "VN2-1686296218": {
+          "title": "Fizz tụt lại trước Yasuo",
+          "text": "Kém 31 CS, 2.248 vàng và 7.325 sát thương lên tướng. Tham gia 8/16 mạng, nhưng chết 9 lần và nằm xuống 236 giây.",
+          "build": {
+            "status": "Thiếu giáp",
+            "text": "Ngọn Lửa Hắc Hóa và Kiếm Tai Ương đã hoàn chỉnh, chưa có món nào cho giáp trước Yasuo và Irelia. Ván Fizz đạt A ngày 24/12 có Đồng Hồ Cát Zhonya."
+          }
+        },
+        "VN2-1686321592": {
+          "title": "Cassiopeia chết 21 lần",
+          "text": "4/21/5, gần một nửa số mạng của đội Đỏ. Nằm xuống 631 giây, gần một phần ba thời lượng. Dù vậy vẫn tham gia 9/15 mạng, ngang Graves và cao nhất đội Xanh.",
+          "build": {
+            "status": "Thiếu giáp trước Zed",
+            "text": "Trượng Trường Sinh, Quyền Trượng Đại Thiên Sứ và Liandry đã hoàn chỉnh, nhưng không món nào cho giáp. Zhonya cho 50 giáp và 2,5 giây ngưng đọng, nên lên sớm khi gặp Zed."
+          }
+        }
+      }
+    }
+  }
+}
