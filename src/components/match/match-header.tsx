@@ -15,27 +15,14 @@ const TABS: Array<{ tab: MatchTab; label: string }> = [
 
 function Side({ match, side }: { match: Match; side: TeamSide }) {
   const won = match.winner === side;
-  const color = side === "blue" ? "text-esports-blue" : "text-esports-red";
 
   return (
-    <div
-      className={cn(
-        "flex flex-1 items-center gap-3",
-        side === "blue" ? "justify-end" : "flex-row-reverse justify-end",
-      )}
-    >
-      <div className={side === "blue" ? "text-right" : "text-left"}>
-        <p className={cn("text-sm font-semibold", color)}>
-          {side === "blue" ? "Đội Xanh" : "Đội Đỏ"}
-        </p>
-        <p className="text-xs text-esports-muted">{won ? "Thắng" : match.winner ? "Thua" : ""}</p>
-      </div>
-      <p
-        className={cn(
-          "text-4xl font-bold tabular-nums sm:text-5xl",
-          won ? color : "text-esports-muted",
-        )}
-      >
+    <div className="min-w-0 text-center">
+      <p className={cn("font-display text-lg font-bold uppercase sm:text-2xl", side === "blue" ? "text-esports-blue" : "text-esports-red")}>
+        {side === "blue" ? "Đội Xanh" : "Đội Đỏ"}
+        {won ? " · Thắng" : match.winner ? <span className="sr-only"> thua</span> : null}
+      </p>
+      <p className={cn("font-display text-6xl font-bold leading-none tabular-nums sm:text-7xl", !won && "text-esports-muted")}>
         {match.kills[side] ?? MISSING_VALUE}
       </p>
     </div>
@@ -78,33 +65,26 @@ export function MatchHeader({
     <div className="space-y-3">
       <Link
         href={`/lich-su?date=${encodeURIComponent(match.date)}`}
-        className="inline-flex items-center gap-1.5 rounded-sm text-sm text-esports-muted hover:text-esports-text"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-esports-muted hover:text-esports-text"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Lịch sử trận
       </Link>
 
-      <div className="rounded-xl border border-esports-border bg-esports-panel p-4">
-        <div className="text-center">
-          <h1 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
-            Trận {number} · {formatVietnamDate(match.date)}
-          </h1>
-          <p className="mt-0.5 text-xs tabular-nums text-esports-muted">
-            {formatDuration(match.duration)}
-            {match.version && ` · Bản ${match.version}`} · {match.id}
-          </p>
-        </div>
+      {/* The two halves meet on a slant. */}
+      <div className="rounded-2xl bg-[linear-gradient(105deg,color-mix(in_srgb,var(--color-esports-blue)_18%,var(--color-esports-bg))_50%,color-mix(in_srgb,var(--color-esports-red)_24%,var(--color-esports-bg))_50%)] p-4">
+        <h1 className="text-center text-sm font-semibold tabular-nums text-esports-text">
+          Trận {number} · {formatVietnamDate(match.date)} · {formatDuration(match.duration)}
+        </h1>
 
-        <div className="mt-3 flex items-center justify-center gap-3 sm:gap-6">
+        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <Side match={match} side="blue" />
-          <span aria-hidden="true" className="text-2xl text-esports-muted">
-            –
-          </span>
+          <span aria-hidden="true" className="font-display text-2xl font-bold text-esports-muted">VS</span>
           <Side match={match} side="red" />
         </div>
 
         {hasBans && (
-          <div className="mt-4 border-t border-esports-border pt-3">
+          <div className="mt-3 border-t border-esports-text/10 pt-3">
             <p className="mb-1.5 text-center text-xs font-semibold uppercase tracking-wider text-esports-muted">
               Cấm tướng
             </p>
@@ -114,22 +94,20 @@ export function MatchHeader({
             </div>
           </div>
         )}
+        <p className="mt-2 text-center text-xs text-esports-muted">
+          {match.version && `Bản ${match.version} · `}{match.id}
+        </p>
       </div>
 
-      <nav
-        aria-label="Nội dung chi tiết trận"
-        className="grid grid-cols-2 gap-1 rounded-lg border border-esports-border bg-esports-surface p-1 sm:inline-grid"
-      >
+      <nav aria-label="Nội dung chi tiết trận" className="flex gap-2">
         {TABS.map(({ tab: value, label }) => (
           <Link
             key={value}
             href={`/tran/${encodeURIComponent(match.id)}/${value}`}
             aria-current={value === tab ? "page" : undefined}
             className={cn(
-              "rounded-md px-6 py-1.5 text-center text-sm font-medium transition-colors",
-              value === tab
-                ? "bg-esports-panel text-esports-text shadow-sm"
-                : "text-esports-muted hover:text-esports-text",
+              "flex min-h-11 items-center rounded-full px-5 text-sm font-semibold",
+              value === tab ? "bg-esports-accent text-esports-bg" : "bg-esports-panel text-esports-muted hover:text-esports-text",
             )}
           >
             {label}

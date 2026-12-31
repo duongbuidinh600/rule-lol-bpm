@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { MatchHeader } from "@/components/match/match-header";
 import { SessionStandings } from "@/components/match/session-standings";
-import { StatsTeam } from "@/components/match/stats-team";
-import { teamGroups } from "@/lib/domain/match-view";
+import { DuelCards } from "@/components/match/duel-cards";
 import { loadMatch } from "../load-match";
 
 export const revalidate = 60;
@@ -23,9 +22,7 @@ export default async function MatchStatisticsPage({ params }: Props) {
   return (
     <div className="space-y-4">
       <MatchHeader match={match} number={number} tab="thong-ke" />
-      {teamGroups(match).map((team) => (
-        <StatsTeam key={team.side} match={match} team={team} tags={tags} />
-      ))}
+      <DuelCards match={match} tags={tags} />
       {!match.players.some((player) => player.scoreParts) && (
         <p className="text-sm text-esports-muted">
           Trận này chưa lưu thành phần tính điểm, nên chỉ có điểm đã chốt.
