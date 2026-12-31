@@ -82,10 +82,21 @@ Thứ tự từ trên xuống:
 
 Bỏ popup. Thay bằng một dòng ghi chú nhỏ ở cuối bảng xếp hạng, giữ nguyên cả hai câu.
 
-### Các trang khác
+### Các trang khác (bố cục mới, theo mockup ngày 31/12/2026)
 
-Cùng màu, chữ, kiểu thẻ và hàng như trên. Giữ nguyên nội dung và thao tác; chỉ chỉnh bố cục khi
-cần để không tràn ngang ở 320px và nút bấm cao tối thiểu 44px.
+| Trang | Bố cục |
+| --- | --- |
+| Lịch sử trận | Chọn buổi (cột ngày ở PC, dải ngày ở điện thoại), hai thẻ trận, biểu đồ cộng/trừ cả buổi |
+| Trận · Tổng quan | Đầu trang tỉ số hai nửa, từng cặp cùng vị trí đối diện nhau, thanh so sánh hai đội |
+| Trận · Thống kê | Thẻ đối đầu theo vị trí: hạng chữ, điểm, điểm đối đầu |
+| Phân tích | Danh sách người chơi (cột ở PC, dải ngang ở điện thoại) và báo cáo của người đang chọn |
+| Chia team | Hai đội đối diện, tổng điểm và chênh lệch, mỗi người một thẻ |
+| Người chơi | Lưới thẻ theo hạng, người chưa xếp hạng ở dưới |
+| Luật tính điểm | Các bước dạng thẻ với con số nổi bật |
+
+Mockup chỉ vẽ phần chính. Mọi thông tin và thao tác đang có (chỉ số chi tiết, phép bổ trợ, ngọc,
+trang bị, giải thích điểm, BXH cuối buổi, toàn văn luật, chức năng quản trị) phải còn,
+mở ra bằng cách chạm hoặc nằm phía dưới. Không tràn ngang ở 320px, nút bấm cao tối thiểu 44px.
 
 ## Ràng buộc
 
