@@ -1,20 +1,25 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+}
+
 @theme {
-  --color-esports-bg: #111317;
-  --color-esports-panel: #191c21;
-  --color-esports-surface: #22252b;
-  --color-esports-border: #30343c;
-  --color-esports-text: #f1f2f4;
-  --color-esports-muted: #b1b6bf;
-  --color-esports-violet: #baa5f3;
-  --color-esports-violet-strong: #9f84ef;
+  --color-esports-bg: #0b0e17;
+  --color-esports-panel: #141929;
+  --color-esports-surface: #1c2338;
+  --color-esports-border: #2a3147;
+  --color-esports-text: #eef1f8;
+  --color-esports-muted: #9aa3bb;
+  --color-esports-accent: #c8ff3d;
+  --color-esports-accent-strong: #b4ec27;
   --color-esports-blue: #45d7ff;
-  --color-esports-red: #ff728d;
-  --color-esports-gain: #72e0b1;
-  --color-esports-gain-bright: #55ffc1;
-  --color-esports-loss: #ff9aab;
-  --color-esports-gold: #ffe56d;
+  --color-esports-red: #ff6b7f;
+  --color-esports-gain: #c8ff3d;
+  --color-esports-gain-bright: #e0ff8a;
+  --color-esports-loss: #ff6b7f;
+  --color-esports-gold: #ffd466;
 
   --color-grade-s-fg: #ffe0a6;
   --color-grade-s-bg: #483926;
@@ -35,25 +40,8 @@
 }
 
 @layer base {
-  /* Only the root has a colour: a colour on body would cover the picture behind it. */
   html {
     background-color: var(--color-esports-bg);
-  }
-
-  /*
-   * The picture behind every page. As a background of its own layer it never holds back
-   * the text. The dark gradient keeps even its brightest spot at 4.5:1 under muted text.
-   */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, #111317cc 0%, #111317e6 65%, #111317ed 100%),
-      url("/images/rift-background.webp") center top / cover no-repeat;
-    filter: saturate(0.7);
   }
 
   html,
@@ -68,8 +56,13 @@
     border-color: var(--color-esports-border);
   }
 
+  h1 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-esports-violet);
+    outline: 2px solid var(--color-esports-accent);
     outline-offset: 2px;
   }
 }
@@ -78,42 +71,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The header of the home page: the arena shows on the right, the text sits on the left. */
-.hero-arena {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.hero-arena::before,
-.hero-arena::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.hero-arena::before {
-  z-index: -2;
-  background: url("/images/arena.webp") right 42% / cover no-repeat;
-  filter: saturate(0.5);
-}
-
-.hero-arena::after {
-  z-index: -1;
-  background:
-    linear-gradient(90deg, #17191e 1%, #17191eed 30%, #15171c65 64%, #15171c18),
-    linear-gradient(0deg, #111317ad, transparent 65%);
-}
-
-/* On a narrow screen the text reaches across the picture, so more of it is shaded. */
-@media (max-width: 620px) {
-  .hero-arena::before {
-    background-position: 65% 45%;
-  }
-
-  .hero-arena::after {
-    background:
-      linear-gradient(90deg, #17191e 1%, #17191ed9 47%, #15171c73),
-      linear-gradient(0deg, #111317b8, transparent);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

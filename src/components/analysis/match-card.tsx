@@ -89,14 +89,14 @@ function Commentary({ match }: { match: PersonMatchView }) {
 function BuildReview({ build }: { build: NonNullable<PersonMatchView["build"]> }) {
   return (
     <Disclosure title="Lên đồ" hint={build.status}>
-      <p className="text-sm font-medium text-esports-violet">{build.status}</p>
+      <p className="text-sm font-medium text-esports-accent">{build.status}</p>
       <p className="mt-2 leading-7 text-esports-muted">{build.text}</p>
       {build.source ? (
         <a
           href={build.source.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block text-sm text-esports-violet underline underline-offset-4"
+          className="mt-2 inline-block text-sm text-esports-accent underline underline-offset-4"
         >
           Đối chiếu dữ liệu Riot · {build.source.patch}
         </a>
@@ -193,7 +193,7 @@ export function MatchCard({ match }: { match: PersonMatchView }) {
       ) : null}
       <Link
         href={`/tran/${encodeURIComponent(match.matchId)}/tong-quan`}
-        className="flex min-h-11 items-center justify-end gap-1.5 border-t border-esports-border px-4 py-2 text-sm font-medium text-esports-violet hover:bg-esports-surface"
+        className="flex min-h-11 items-center justify-end gap-1.5 border-t border-esports-border px-4 py-2 text-sm font-medium text-esports-accent hover:bg-esports-surface"
       >
         Xem trận đấu
         <ArrowRight className="size-4" />

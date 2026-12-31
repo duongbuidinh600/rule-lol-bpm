@@ -83,14 +83,14 @@ export function MemberPicker({
                 className={cn(
                   "flex min-h-12 cursor-pointer touch-manipulation items-center gap-3 rounded-lg border px-3 py-2 transition-colors",
                   checked
-                    ? "border-esports-violet bg-esports-violet/10"
+                    ? "border-esports-accent bg-esports-accent/10"
                     : "border-esports-border bg-esports-surface",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
               >
                 <input
                   type="checkbox"
-                  className="size-4 shrink-0 accent-esports-violet"
+                  className="size-4 shrink-0 accent-esports-accent"
                   checked={checked}
                   disabled={disabled}
                   onChange={() => onToggle(member.id)}

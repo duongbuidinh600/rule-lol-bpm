@@ -35,7 +35,7 @@ function HistoryLink({ date }: { date: string }) {
   return (
     <Link
       href={known ? `/lich-su?date=${date}` : "/lich-su"}
-      className="inline-flex items-center gap-1.5 text-sm text-esports-violet hover:underline"
+      className="inline-flex items-center gap-1.5 text-sm text-esports-accent hover:underline"
     >
       <ArrowLeft className="size-4" />
       {known ? `Về lịch sử ngày ${formatVietnamDate(date)}` : "Về lịch sử trận"}

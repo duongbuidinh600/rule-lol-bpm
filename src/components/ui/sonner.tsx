@@ -7,6 +7,8 @@ export function Toaster() {
     <SonnerToaster
       theme="dark"
       position="bottom-right"
+      // Stays clear of the bottom navigation on phones.
+      mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       toastOptions={{
         classNames: {
           toast:

@@ -44,13 +44,13 @@ export function TeamFundCard() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="w-full cursor-pointer rounded-xl border border-esports-border bg-esports-panel p-5 text-left shadow-sm transition-colors hover:border-esports-violet/50"
+          className="w-full cursor-pointer rounded-2xl bg-esports-panel p-4 text-left transition-colors hover:bg-esports-surface"
         >
           <span className="flex items-center gap-2 text-sm text-esports-muted">
             <Wallet className="size-4 text-esports-gold" />
             Quỹ team
           </span>
-          <span className="mt-2 block text-2xl font-bold break-words tabular-nums">
+          <span className="mt-2 block font-display text-3xl font-bold break-words tabular-nums">
             {balance}
           </span>
           <span className="mt-1 block text-xs text-esports-muted">

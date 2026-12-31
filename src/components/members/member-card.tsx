@@ -35,7 +35,7 @@ export function MemberCard({
             {member.name}
           </h2>
           {member.tag && (
-            <p className="break-words text-sm text-esports-violet">
+            <p className="break-words text-sm text-esports-accent">
               #{member.tag}
             </p>
           )}

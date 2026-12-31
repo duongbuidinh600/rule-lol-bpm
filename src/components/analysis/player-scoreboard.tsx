@@ -38,7 +38,7 @@ export function PlayerScoreboard({
               className={cn(
                 "flex h-full items-center justify-between gap-2 rounded-lg border border-esports-border bg-esports-panel px-3 py-2 transition-colors hover:bg-esports-surface",
                 person.id === selectedId &&
-                  "border-esports-violet bg-esports-violet/15",
+                  "border-esports-accent bg-esports-accent/15",
               )}
             >
               <span className="truncate text-sm">

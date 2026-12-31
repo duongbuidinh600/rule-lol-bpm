@@ -124,7 +124,7 @@ function LineupBody({
   return (
     <div className="space-y-4">
       {!order && (
-        <p className="rounded-lg border border-esports-violet/40 bg-esports-violet/10 px-3 py-2 text-sm">
+        <p className="rounded-lg border border-esports-accent/40 bg-esports-accent/10 px-3 py-2 text-sm">
           {isThursday(snapshot.today)
             ? "Chưa đối chiếu được bảng điểm đầu buổi. Đội hình đã chốt vẫn giữ nguyên."
             : "Đội hình này đã được quản trị viên đổi người giữa hai đội, nên không ghi số suất."}

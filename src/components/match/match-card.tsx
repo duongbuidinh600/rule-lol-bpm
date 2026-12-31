@@ -1,27 +1,20 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { formatDuration, MISSING_VALUE, splitRiotId } from "@/lib/domain/format";
 import type { Match, TeamSide } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
-function SideScore({ match, side }: { match: Match; side: TeamSide }) {
-  const won = match.winner === side;
-  const color = side === "blue" ? "text-esports-blue" : "text-esports-red";
+/* The winner's half of the card is tinted, cut on a slant. */
+const TINT: Record<TeamSide, string> = {
+  blue: "bg-[linear-gradient(105deg,color-mix(in_srgb,var(--color-esports-blue)_22%,var(--color-esports-panel))_45%,var(--color-esports-panel)_45%)]",
+  red: "bg-[linear-gradient(105deg,var(--color-esports-panel)_55%,color-mix(in_srgb,var(--color-esports-red)_22%,var(--color-esports-panel))_55%)]",
+};
 
+function Kills({ match, side }: { match: Match; side: TeamSide }) {
+  const color = side === "blue" ? "text-esports-blue" : "text-esports-red";
   return (
-    <span
-      className={cn(
-        "flex flex-1 items-baseline gap-2",
-        side === "red" && "flex-row-reverse",
-      )}
-    >
-      <span className={cn("text-2xl font-bold tabular-nums", won ? color : "text-esports-muted")}>
-        {match.kills[side] ?? MISSING_VALUE}
-      </span>
-      <span className={cn("text-xs font-semibold", color)}>
-        {side === "blue" ? "Xanh" : "Đỏ"}
-      </span>
-      {won && <span className="sr-only">thắng</span>}
+    <span className={cn("font-display text-4xl font-bold tabular-nums", match.winner === side ? color : "text-esports-muted")}>
+      <span className="sr-only">{side === "blue" ? "Đội Xanh" : "Đội Đỏ"} </span>
+      {match.kills[side] ?? MISSING_VALUE}
     </span>
   );
 }
@@ -29,43 +22,32 @@ function SideScore({ match, side }: { match: Match; side: TeamSide }) {
 /** Link to a Match: its score, winner, and MVP. */
 export function MatchCard({ match, label }: { match: Match; label: string }) {
   const mvp = match.players.find((player) => player.id === match.mvp);
-  const winnerBar =
-    match.winner === "blue" ? "border-l-esports-blue" : "border-l-esports-red";
 
   return (
     <Link
       href={`/tran/${encodeURIComponent(match.id)}/tong-quan`}
       className={cn(
-        "group block rounded-lg border border-l-2 border-esports-border bg-esports-surface/50 p-3 transition-colors hover:bg-esports-surface",
-        match.winner && winnerBar,
+        "block rounded-2xl px-4 py-3 transition-[filter] hover:brightness-125",
+        match.winner ? TINT[match.winner] : "bg-esports-panel",
       )}
     >
       <span className="flex items-center justify-between gap-2 text-xs text-esports-muted">
-        <span className="font-semibold text-esports-text">{label}</span>
-        <span className="tabular-nums">{formatDuration(match.duration)}</span>
-      </span>
-      <span className="my-1.5 flex items-baseline gap-3">
-        <SideScore match={match} side="blue" />
-        <span aria-hidden="true" className="text-esports-muted">
-          –
+        <span className="shrink-0 tabular-nums">
+          {label} · {formatDuration(match.duration)}
         </span>
-        <SideScore match={match} side="red" />
+        <span className="truncate">{mvp ? `MVP ${splitRiotId(mvp.name).main}` : match.id}</span>
       </span>
-      <span className="flex items-center justify-between gap-2 text-xs text-esports-muted">
-        <span className="truncate">
-          {mvp ? (
-            <>
-              <span className="font-semibold text-esports-gold">MVP</span>{" "}
-              {splitRiotId(mvp.name).main}
-            </>
-          ) : (
-            match.id
+      <span className="mt-1 flex items-center justify-between gap-2">
+        <Kills match={match} side="blue" />
+        <span
+          className={cn(
+            "font-display text-lg font-bold uppercase",
+            match.winner === "blue" ? "text-esports-blue" : match.winner === "red" ? "text-esports-red" : "text-esports-muted",
           )}
+        >
+          {match.winner === "blue" ? "Xanh thắng" : match.winner === "red" ? "Đỏ thắng" : "Chưa rõ"}
         </span>
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-        />
+        <Kills match={match} side="red" />
       </span>
     </Link>
   );

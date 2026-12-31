@@ -22,7 +22,7 @@ const ROW_GRID =
 
 const STATS: Array<{ key: keyof StatTotals; label: string; bar: string }> = [
   { key: "gold", label: "Vàng", bar: "bg-esports-gold" },
-  { key: "cs", label: "CS", bar: "bg-esports-violet" },
+  { key: "cs", label: "CS", bar: "bg-esports-accent" },
   { key: "damage", label: "Sát thương", bar: "bg-esports-red" },
   { key: "vision", label: "Tầm nhìn", bar: "bg-esports-blue" },
 ];
@@ -144,7 +144,7 @@ function Equipment({ player }: { player: MatchPlayer }) {
             src={roleItem.src}
             size={24}
             labelled
-            className="rounded-full border-esports-violet/60"
+            className="rounded-full border-esports-accent/60"
           />
         </li>
       )}

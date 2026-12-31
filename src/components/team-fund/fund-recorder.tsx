@@ -134,7 +134,7 @@ export function FundRecorder({
         {KINDS.map(({ value, label }) => (
           <label
             key={value}
-            className="flex cursor-pointer items-center justify-center rounded-lg border border-esports-border px-2 py-2 text-sm font-medium text-esports-muted has-checked:border-esports-violet has-checked:bg-esports-violet/15 has-checked:text-esports-text has-focus-visible:ring-2 has-focus-visible:ring-esports-violet"
+            className="flex cursor-pointer items-center justify-center rounded-lg border border-esports-border px-2 py-2 text-sm font-medium text-esports-muted has-checked:border-esports-accent has-checked:bg-esports-accent/15 has-checked:text-esports-text has-focus-visible:ring-2 has-focus-visible:ring-esports-accent"
           >
             <input
               type="radio"

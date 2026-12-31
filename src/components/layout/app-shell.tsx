@@ -5,58 +5,53 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   History,
-  Menu,
-  Shield,
   Swords,
   Trophy,
   Users,
-  X,
 } from "lucide-react";
 import { AdminAuthProvider } from "@/components/auth/admin-auth-provider";
 import { AdminNavControl } from "@/components/layout/admin-nav-control";
-import { DevNoticeDialog } from "@/components/layout/dev-notice-dialog";
 import { RulesDialog } from "@/components/layout/rules-dialog";
-import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Bảng xếp hạng", icon: Trophy },
-  { href: "/lich-su", label: "Lịch sử trận", icon: History },
-  { href: "/chia-team", label: "Chia team", icon: Swords },
-  { href: "/nguoi-choi", label: "Người chơi", icon: Users },
+  { href: "/", label: "Bảng xếp hạng", short: "Xếp hạng", icon: Trophy },
+  { href: "/lich-su", label: "Lịch sử trận", short: "Lịch sử", icon: History },
+  { href: "/chia-team", label: "Chia team", short: "Chia team", icon: Swords },
+  { href: "/nguoi-choi", label: "Người chơi", short: "Người chơi", icon: Users },
 ] as const;
 
-function NavLink({
-  item: { href, label, icon: Icon },
-  active,
-  mobile = false,
-}: {
-  item: (typeof NAV_ITEMS)[number];
-  active: boolean;
-  mobile?: boolean;
-}) {
+/** Across the top on wide screens, along the bottom edge on phones. */
+function Navigation({ isActive, bottom = false }: { isActive: (href: string) => boolean; bottom?: boolean }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "items-center rounded-lg px-3 text-sm font-medium transition-colors",
-        mobile ? "flex gap-2.5 py-2.5" : "inline-flex gap-1.5 py-2",
-        active
-          ? "bg-esports-surface text-esports-text"
-          : "text-esports-muted hover:bg-esports-surface/60 hover:text-esports-text",
-        active && !mobile && "shadow-xs",
-      )}
+    <nav
+      aria-label="Điều hướng chính"
+      className={
+        bottom
+          ? "fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-esports-border bg-esports-panel pb-[env(safe-area-inset-bottom)] md:hidden"
+          : "hidden h-full items-stretch gap-1 md:flex"
+      }
     >
-      <Icon
-        className={cn(
-          "size-4",
-          active ? "text-esports-violet" : "text-esports-muted",
-        )}
-      />
-      {label}
-    </Link>
+      {NAV_ITEMS.map(({ href, label, short, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={isActive(href) ? "page" : undefined}
+          className={cn(
+            "font-semibold transition-colors",
+            bottom
+              ? "flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem]"
+              : "flex items-center gap-1.5 border-b-2 border-transparent px-3 text-sm",
+            isActive(href) ? "text-esports-accent" : "text-esports-muted hover:text-esports-text",
+            isActive(href) && !bottom && "border-esports-accent",
+          )}
+        >
+          <Icon aria-hidden="true" className={bottom ? "size-5" : "size-4"} />
+          {bottom ? short : label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -70,14 +65,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 function AppShellLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
+    // Match and analysis pages belong to the history.
+    if (href === "/lich-su" && /^\/(tran|phan-tich)\//.test(pathname)) return true;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -85,97 +77,47 @@ function AppShellLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col text-esports-text">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-esports-violet focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-esports-bg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-esports-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-esports-bg"
       >
         Đến nội dung chính
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-esports-border/80 bg-esports-bg/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-esports-border bg-esports-bg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
+          <div className="flex h-full items-center gap-6">
             <Link
               href="/"
-              className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-esports-text transition-opacity hover:opacity-90"
+              className="flex min-h-11 items-center font-display text-2xl font-bold tracking-tight"
               aria-label="BPM LoL, bảng xếp hạng"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg border border-esports-violet/40 bg-esports-violet/15 text-esports-violet">
-                <Shield className="size-4" />
-              </span>
-              <span className="whitespace-nowrap">
-                BPM <strong className="text-esports-violet">LoL</strong>
-              </span>
+              BPM<span className="text-esports-accent">LOL</span>
             </Link>
-
-            <nav
-              aria-label="Điều hướng chính"
-              className="hidden items-center gap-1 md:flex"
-            >
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={isActive(item.href)}
-                />
-              ))}
-            </nav>
+            <Navigation isActive={isActive} />
           </div>
 
           <div className="flex items-center gap-2">
             <RulesDialog />
             <AdminNavControl />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-            >
-              {mobileMenuOpen ? (
-                <X className="size-5" />
-              ) : (
-                <Menu className="size-5" />
-              )}
-            </Button>
           </div>
         </div>
-
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Điều hướng di động"
-            className="border-t border-esports-border bg-esports-panel px-4 py-3 md:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={isActive(item.href)}
-                  mobile
-                />
-              ))}
-            </div>
-          </nav>
-        )}
       </header>
 
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 outline-none max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8"
       >
         {children}
       </main>
 
-      <footer className="border-t border-esports-border/70 bg-esports-panel/40">
+      <footer className="hidden border-t border-esports-border md:block">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-esports-muted sm:px-6">
           <span className="font-semibold text-esports-text">BPM LoL</span>
           <span>Custom 5v5 · Summoner&apos;s Rift</span>
         </div>
       </footer>
 
-      <DevNoticeDialog />
+      <Navigation isActive={isActive} bottom />
       <Toaster />
     </div>
   );

@@ -35,7 +35,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-esports-border bg-esports-panel p-6 text-esports-text shadow-2xl max-h-[90vh] overflow-y-auto",
+        "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-esports-border bg-esports-panel p-5 sm:p-6 text-esports-text shadow-2xl max-h-[90vh] overflow-y-auto",
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ const DialogContent = React.forwardRef<
       {children}
       {!hideClose && (
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 rounded-md p-1 text-esports-muted transition-colors hover:bg-esports-surface hover:text-esports-text cursor-pointer"
+          className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full text-esports-muted transition-colors hover:bg-esports-surface hover:text-esports-text cursor-pointer"
           aria-label="Đóng"
         >
           <X className="size-4" />
@@ -59,7 +59,7 @@ const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col gap-1.5 pr-6 text-left", className)}
+    className={cn("flex flex-col gap-1.5 pr-10 text-left", className)}
     {...props}
   />
 );
@@ -85,7 +85,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-tight tracking-tight", className)}
+    className={cn("font-display text-2xl font-bold uppercase leading-tight", className)}
     {...props}
   />
 ));

@@ -8,9 +8,9 @@ function Story({ story }: { story: NonNullable<PersonView["story"]> }) {
   return (
     <section
       aria-labelledby="analysis-story-title"
-      className="rounded-xl border border-esports-violet/30 bg-esports-violet/10 p-4 sm:p-6"
+      className="rounded-xl border border-esports-accent/30 bg-esports-accent/10 p-4 sm:p-6"
     >
-      <p className="text-xs font-bold uppercase tracking-wider text-esports-violet">
+      <p className="text-xs font-bold uppercase tracking-wider text-esports-accent">
         Nhìn lại cả buổi
       </p>
       <h3
@@ -20,8 +20,8 @@ function Story({ story }: { story: NonNullable<PersonView["story"]> }) {
         {story.title}
       </h3>
       <p className="mt-3 max-w-3xl leading-7">{story.summary}</p>
-      <div className="mt-4 border-t border-esports-violet/25 pt-4">
-        <h4 className="text-sm font-semibold text-esports-violet">
+      <div className="mt-4 border-t border-esports-accent/25 pt-4">
+        <h4 className="text-sm font-semibold text-esports-accent">
           Điểm nên xem lại
         </h4>
         <p className="mt-2 max-w-3xl leading-7 text-esports-muted">
@@ -47,7 +47,7 @@ export function PlayerReport({ person }: { person: PersonView }) {
         <div className="min-w-0">
           <h2 className="break-words text-xl font-bold tracking-tight">
             {main}{" "}
-            <span className="text-sm font-medium text-esports-violet">
+            <span className="text-sm font-medium text-esports-accent">
               {person.tag ? `#${person.tag}` : tag}
             </span>
           </h2>

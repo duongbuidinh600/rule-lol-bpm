@@ -112,12 +112,12 @@ export function AdminNavControl() {
             disabled={signingOut}
             aria-label="Đăng xuất quản trị"
             title={`Đăng xuất (${admin.email})`}
-            className="gap-1.5 border-esports-violet/40"
+            className="gap-1.5 border-esports-accent/40"
           >
             {signingOut ? (
-              <Loader2 className="size-3.5 animate-spin text-esports-violet" />
+              <Loader2 className="size-3.5 animate-spin text-esports-accent" />
             ) : (
-              <LogOut className="size-3.5 text-esports-violet" />
+              <LogOut className="size-3.5 text-esports-accent" />
             )}
             <span className="hidden sm:inline">Đăng xuất</span>
           </Button>
@@ -131,9 +131,9 @@ export function AdminNavControl() {
           disabled={loading}
           aria-label="Đăng nhập quản trị"
           title="Đăng nhập quản trị"
-          className="gap-1.5 border-esports-border/80 text-esports-muted hover:border-esports-violet/50 hover:text-esports-text"
+          className="gap-1.5 border-esports-border/80 text-esports-muted hover:border-esports-accent/50 hover:text-esports-text"
         >
-          <Shield className="size-3.5 text-esports-violet" />
+          <Shield className="size-3.5 text-esports-accent" />
           <span className="hidden sm:inline">Quản trị</span>
         </Button>
       )}
@@ -142,7 +142,7 @@ export function AdminNavControl() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-esports-violet" />
+              <ShieldCheck className="size-5 text-esports-accent" />
               <span>Đăng nhập quản trị</span>
             </DialogTitle>
             <DialogDescription>

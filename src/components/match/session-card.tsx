@@ -32,7 +32,7 @@ function ScoreMatrix({ session, scores }: { session: Session; scores: SessionSco
             <TableHead key={match.id} className="whitespace-nowrap px-1.5 text-center sm:px-3">
               <Link
                 href={`/tran/${encodeURIComponent(match.id)}/thong-ke`}
-                className="rounded-sm hover:text-esports-violet"
+                className="rounded-sm hover:text-esports-accent"
               >
                 Trận {index + 1}
               </Link>
@@ -53,11 +53,11 @@ function ScoreMatrix({ session, scores }: { session: Session; scores: SessionSco
                 <PlayerName
                   name={score.name}
                   tag={score.tag}
-                  className="group-hover:text-esports-violet"
+                  className="group-hover:text-esports-accent"
                 />
                 <ChartColumn
                   aria-hidden="true"
-                  className="size-3.5 shrink-0 text-esports-violet/70"
+                  className="size-3.5 shrink-0 text-esports-accent/70"
                 />
               </Link>
             </TableCell>

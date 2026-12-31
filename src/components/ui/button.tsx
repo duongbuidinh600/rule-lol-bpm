@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-esports-violet text-esports-bg hover:bg-esports-violet-strong font-semibold shadow-sm",
+          "bg-esports-accent text-esports-bg hover:bg-esports-accent-strong font-semibold shadow-sm",
         secondary:
           "bg-esports-surface text-esports-text border border-esports-border hover:bg-esports-border/60",
         outline:
@@ -22,10 +22,10 @@ const buttonVariants = cva(
         red: "bg-esports-red/15 text-esports-red border border-esports-red/40 hover:bg-esports-red/25",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-lg px-5 text-sm",
-        icon: "h-9 w-9",
+        default: "h-11 px-5 py-2",
+        sm: "h-11 px-4 text-xs",
+        lg: "h-12 px-6 text-sm",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {

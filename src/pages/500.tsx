@@ -12,13 +12,13 @@ export default function ServerErrorPage() {
       <Head>
         <title>Tạm thời lỗi · BPM LoL</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <style>{"body{margin:0;background:#111317;color-scheme:dark}"}</style>
+        <style>{"body{margin:0;background:#0b0e17;color-scheme:dark}"}</style>
       </Head>
       <main
         lang="vi"
         style={{
           fontFamily: "system-ui, sans-serif",
-          color: "#e2e2e8",
+          color: "#eef1f8",
           maxWidth: "28rem",
           margin: "0 auto",
           padding: "20vh 1.5rem",
@@ -29,12 +29,12 @@ export default function ServerErrorPage() {
         <p>Máy chủ đang không lấy được dữ liệu. Bạn đợi một chút rồi thử lại.</p>
         <p style={{ display: "flex", gap: "1.5rem", justifyContent: "center" }}>
           {/* An empty address is the page being shown, so this loads it again. */}
-          <a href="" style={{ color: "#a78bfa" }}>
+          <a href="" style={{ color: "#c8ff3d", padding: "0.75rem 0" }}>
             Thử lại
           </a>
           {/* A full load: this page belongs to another router than the home page. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" style={{ color: "#a78bfa" }}>
+          <a href="/" style={{ color: "#c8ff3d", padding: "0.75rem 0" }}>
             Về trang chủ
           </a>
         </p>

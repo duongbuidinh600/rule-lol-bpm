@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LeaderboardTable } from "@/components/leaderboard/leaderboard-table";
+import { Standings } from "@/components/leaderboard/standings";
 import { buildLeaderboard } from "@/lib/domain/leaderboard";
 import { formatVietnamDate } from "@/lib/domain/time";
 import type { Match, Roster } from "@/lib/domain/types";
@@ -22,9 +22,9 @@ export function SessionStandings({
 
   if (rows.length) {
     return (
-      <section className="overflow-hidden rounded-xl border border-esports-border bg-esports-panel">
-        <h2 className="border-b border-esports-border p-4 text-base font-semibold">{title}</h2>
-        <LeaderboardTable rows={rows} label={title} />
+      <section className="space-y-1">
+        <h2 className="font-display text-xl font-bold uppercase">{title}</h2>
+        <Standings rows={rows} label={title} />
       </section>
     );
   }
@@ -40,7 +40,7 @@ export function SessionStandings({
           Bảng xếp hạng chốt một lần vào cuối buổi.{" "}
           <Link
             href={`/tran/${encodeURIComponent(sessionMatches[closing].id)}/thong-ke`}
-            className="font-semibold text-esports-violet hover:underline"
+            className="font-semibold text-esports-accent hover:underline"
           >
             Xem ở Trận {closing + 1}
           </Link>
