@@ -1,0 +1,17 @@
+{
+  "roles": ["Top", "Rừng", "Mid", "ADC", "Support"],
+  "members": {
+    "HAShinichi": ["S","C","B","S","B"],
+    "Sỹ Huy":     ["C","C","B","C","C"],
+    "Sơn":        ["S","S","S","A","A"],
+    "Hải":        ["B","A","B","A","A"],
+    "Dương":      ["B","S","A","A","B"],
+    "VươngND":    ["C","C","B","C","B"],
+    "Lâm":        ["S","B","B","A","B"],
+    "DũngPV":     ["B","B","B","B","B"],
+    "Hùng":       ["B","C","B","C","A"],
+    "Đạt":        ["B","B","A","A","B"],
+    "Huy Hưng":   ["C","C","A","B","C"],
+    "MinhNC":     ["B","C","C","B","C"]
+  }
+}

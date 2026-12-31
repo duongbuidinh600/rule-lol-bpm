@@ -1,0 +1,12 @@
+BPM LoL · Đối chiếu ảnh hưởng của chênh lệch mạng
+
+Mở preview.html trực tiếp trong trình duyệt. Kéo thanh hoặc chọn mức giảm để xem 4 trận, hai lần chốt điểm, điểm từng người và ví dụ chia đội. Không gửi dữ liệu lên mạng.
+
+Muốn tính lại từ tệp diem.json, chạy bằng Node.js 22 trở lên trong thư mục đã giải nén.
+
+node tinh.mjs
+node kiem-tra.mjs
+
+diem.json gồm các điểm hiệu suất của bản thử trước và tổng số mạng từng đội đối chiếu với lịch sử. ket-qua.json chứa các phương án original, half và zero. Bản HTML chứa 21 mức giảm từ 0% đến 100%. Hai trận của từng buổi dùng một mốc chung. Mỗi lần chạy đều kiểm tra đảo thứ tự trận và đối chiếu điểm bảng cũ.
+
+Toàn bộ 24 lượt Top, Mid, ADC ở bản trước đều nằm trong khoảng 0–10, không chạm trần hoặc sàn. Vì thế có thể trừ trực tiếp phần giảm từ số hạng chênh lệch mạng. 16 lượt Rừng và Support giữ nguyên hiệu suất. Công thức các vị trí khác nhau, không so trực tiếp điểm 0–10 với điểm 0–100.

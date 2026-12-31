@@ -1,0 +1,12 @@
+BPM LoL · Thử Rating nền và Rating thực chiến, 15/12/2026
+
+Mở preview.html trong trình duyệt. Chọn A hoặc B, kéo thanh điểm và bấm vào tên người chơi để xem 4 trận. Bản thử hoạt động độc lập với website.
+
+Nếu muốn chạy lại, dùng Node.js 22 trở lên tại thư mục này
+
+node tinh.mjs
+node kiem-tra.mjs
+
+danh-gia.json chứa 60 đánh giá cá nhân theo 5 vị trí, giữ nguyên thứ tự Top, Rừng, Mid, ADC, Support. diem.json chứa dữ liệu đầu vào giống bản giảm 50% hệ số chênh mạng. ket-qua.json có BXH cũ, phương án A và B với mức cách nhau 20 điểm giữa hai bậc. Không có tệp replay hay thông tin đăng nhập.
+
+Các bước kiểm chứng được viết cho bộ dữ liệu này. Khi đổi danh sách hoặc thay hạng trong danh-gia.json, cần cập nhật giá trị kỳ vọng ở cuối kiem-tra.mjs.

@@ -1,0 +1,11 @@
+BPM LoL · Rating thử theo hiệu suất ngày 15/12/2026
+
+Mở preview.html trực tiếp trong trình duyệt. Chọn tên thành viên để xem 4 trận.
+Để chạy lại từ dữ liệu đã trích trong diem.json, dùng Node.js 22+ và Python 3 tại thư mục giải nén.
+
+node tinh.mjs
+python3 bao-cao.py
+
+Ba phương án trong ket-qua.json lần lượt là previous (hạng chữ cũ), floor (hạng nguyên theo điểm khôi phục), continuous (hiệu suất giữ phần lẻ). Kiểm tra kết quả gốc và đảo thứ tự từng cặp trận được chạy tự động.
+
+doc-diem.py là mã trích dữ liệu từ workspace BPM LoL gốc. Chỉ bước trích lại này mới cần replay, công cụ score_replays.py của BPM và cấu trúc thư mục dự án trên máy ban đầu. Tệp zip không kèm replay.

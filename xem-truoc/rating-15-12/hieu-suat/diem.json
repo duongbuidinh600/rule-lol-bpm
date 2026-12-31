@@ -1,0 +1,466 @@
+{
+  "people": [
+    {
+      "name": "Hải",
+      "score": 5.26,
+      "rank": 1,
+      "games": 4
+    },
+    {
+      "name": "HAShinichi",
+      "score": 5.11,
+      "rank": 2,
+      "games": 4
+    },
+    {
+      "name": "Dương",
+      "score": 4.23,
+      "rank": 3,
+      "games": 4
+    },
+    {
+      "name": "Sơn",
+      "score": 4.12,
+      "rank": 4,
+      "games": 4
+    },
+    {
+      "name": "Sỹ Huy",
+      "score": 3.85,
+      "rank": 5,
+      "games": 4
+    },
+    {
+      "name": "Vương",
+      "score": 2.19,
+      "rank": 6,
+      "games": 2
+    },
+    {
+      "name": "DũngPV",
+      "score": -0.8,
+      "rank": 7,
+      "games": 2
+    },
+    {
+      "name": "Huy Hưng",
+      "score": -1.17,
+      "rank": 8,
+      "games": 4
+    },
+    {
+      "name": "Lâm",
+      "score": -1.53,
+      "rank": 9,
+      "games": 4
+    },
+    {
+      "name": "Hùng",
+      "score": -2.44,
+      "rank": 10,
+      "games": 2
+    },
+    {
+      "name": "Đạt",
+      "score": -2.83,
+      "rank": 11,
+      "games": 2
+    },
+    {
+      "name": "MinhNC",
+      "score": -4.86,
+      "rank": 12,
+      "games": 4
+    }
+  ],
+  "games": [
+    {
+      "id": "VN2-1667733540",
+      "date": "2026-12-10",
+      "win": true,
+      "players": [
+        {
+          "i": 3,
+          "role": "Top",
+          "grade": "A",
+          "delta": 1.6,
+          "champ": "Aatrox",
+          "perf": 5.994412506364018,
+          "source": "ROFL"
+        },
+        {
+          "i": 2,
+          "role": "Rừng",
+          "grade": "S+",
+          "delta": 2.5,
+          "champ": "Taliyah",
+          "perf": 74.6992,
+          "source": "ROFL"
+        },
+        {
+          "i": 4,
+          "role": "Mid",
+          "grade": "S",
+          "delta": 2.5,
+          "champ": "Kassadin",
+          "perf": 7.561576727281559,
+          "source": "ROFL"
+        },
+        {
+          "i": 1,
+          "role": "ADC",
+          "grade": "S",
+          "delta": 2.5,
+          "champ": "Miss Fortune",
+          "perf": 7.7915630183248075,
+          "source": "ROFL"
+        },
+        {
+          "i": 0,
+          "role": "Support",
+          "grade": "S",
+          "delta": 2.5,
+          "champ": "Swain",
+          "perf": 68.42179999999999,
+          "source": "ROFL"
+        },
+        {
+          "i": 11,
+          "role": "Top",
+          "grade": "C",
+          "delta": -2.5,
+          "champ": "Malphite",
+          "perf": 2.8172950859725563,
+          "source": "ROFL"
+        },
+        {
+          "i": 10,
+          "role": "Rừng",
+          "grade": "C",
+          "delta": -2.5,
+          "champ": "Zac",
+          "perf": 39.6188,
+          "source": "ROFL"
+        },
+        {
+          "i": 7,
+          "role": "Mid",
+          "grade": "B",
+          "delta": -0.73,
+          "champ": "Viktor",
+          "perf": 5.092752518943398,
+          "source": "ROFL"
+        },
+        {
+          "i": 8,
+          "role": "ADC",
+          "grade": "B",
+          "delta": -1.4,
+          "champ": "Caitlyn",
+          "perf": 4.250460856898676,
+          "source": "ROFL"
+        },
+        {
+          "i": 9,
+          "role": "Support",
+          "grade": "B",
+          "delta": -1.14,
+          "champ": "Sona",
+          "perf": 53.89190000000001,
+          "source": "ROFL"
+        }
+      ]
+    },
+    {
+      "id": "VN2-1667767677",
+      "date": "2026-12-10",
+      "win": false,
+      "players": [
+        {
+          "i": 8,
+          "role": "Top",
+          "grade": "B",
+          "delta": -1.43,
+          "champ": "Yone",
+          "perf": 4.208839945935581,
+          "source": "ROFL"
+        },
+        {
+          "i": 10,
+          "role": "Rừng",
+          "grade": "B",
+          "delta": -0.33,
+          "champ": "Cho’Gath",
+          "perf": 60.6748,
+          "source": "ROFL"
+        },
+        {
+          "i": 7,
+          "role": "Mid",
+          "grade": "B",
+          "delta": -0.77,
+          "champ": "Aurora",
+          "perf": 5.036789398912654,
+          "source": "ROFL"
+        },
+        {
+          "i": 11,
+          "role": "ADC",
+          "grade": "C",
+          "delta": -2.25,
+          "champ": "Lucian",
+          "perf": 3.1911587480474073,
+          "source": "ROFL"
+        },
+        {
+          "i": 9,
+          "role": "Support",
+          "grade": "B",
+          "delta": -1.3,
+          "champ": "Lux",
+          "perf": 49.300599999999996,
+          "source": "ROFL"
+        },
+        {
+          "i": 3,
+          "role": "Top",
+          "grade": "A",
+          "delta": 1.42,
+          "champ": "Renekton",
+          "perf": 5.774836882092893,
+          "source": "ROFL"
+        },
+        {
+          "i": 2,
+          "role": "Rừng",
+          "grade": "A",
+          "delta": 1.78,
+          "champ": "Lee Sin",
+          "perf": 63.836499999999994,
+          "source": "ROFL"
+        },
+        {
+          "i": 4,
+          "role": "Mid",
+          "grade": "C",
+          "delta": -0.16,
+          "champ": "Sylas",
+          "perf": 3.804615574206625,
+          "source": "ROFL"
+        },
+        {
+          "i": 1,
+          "role": "ADC",
+          "grade": "S",
+          "delta": 2.46,
+          "champ": "Tristana",
+          "perf": 7.073769657388176,
+          "source": "ROFL"
+        },
+        {
+          "i": 0,
+          "role": "Support",
+          "grade": "A",
+          "delta": 1.67,
+          "champ": "Morgana",
+          "perf": 60.7426,
+          "source": "ROFL"
+        }
+      ]
+    },
+    {
+      "id": "VN2-1673122202",
+      "date": "2026-12-15",
+      "win": false,
+      "players": [
+        {
+          "i": 1,
+          "role": "Top",
+          "grade": "C",
+          "delta": -2,
+          "champ": "Aatrox",
+          "perf": 4.091378,
+          "source": "BXH"
+        },
+        {
+          "i": 3,
+          "role": "Rừng",
+          "grade": "C",
+          "delta": -1.4,
+          "champ": "Qiyana",
+          "perf": 48.4219,
+          "source": "BXH"
+        },
+        {
+          "i": 7,
+          "role": "Mid",
+          "grade": "C",
+          "delta": -1.4,
+          "champ": "Syndra",
+          "perf": 3.600035,
+          "source": "BXH"
+        },
+        {
+          "i": 11,
+          "role": "ADC",
+          "grade": "C",
+          "delta": -1,
+          "champ": "Lucian",
+          "perf": 3.30124,
+          "source": "BXH"
+        },
+        {
+          "i": 6,
+          "role": "Support",
+          "grade": "C",
+          "delta": -1,
+          "champ": "Braum",
+          "perf": 47.0368,
+          "source": "BXH"
+        },
+        {
+          "i": 8,
+          "role": "Top",
+          "grade": "S",
+          "delta": 2.5,
+          "champ": "Irelia",
+          "perf": 6.875283,
+          "source": "BXH"
+        },
+        {
+          "i": 2,
+          "role": "Rừng",
+          "grade": "A+",
+          "delta": 1.85,
+          "champ": "Sion",
+          "perf": 67.659,
+          "source": "BXH"
+        },
+        {
+          "i": 4,
+          "role": "Mid",
+          "grade": "S",
+          "delta": 2.36,
+          "champ": "Viktor",
+          "perf": 7.448464,
+          "source": "BXH"
+        },
+        {
+          "i": 0,
+          "role": "ADC",
+          "grade": "S",
+          "delta": 1.94,
+          "champ": "Tristana",
+          "perf": 6.867336,
+          "source": "BXH"
+        },
+        {
+          "i": 5,
+          "role": "Support",
+          "grade": "A+",
+          "delta": 1.31,
+          "champ": "Nautilus",
+          "perf": 66.5323,
+          "source": "BXH"
+        }
+      ]
+    },
+    {
+      "id": "VN2-1673146530",
+      "date": "2026-12-15",
+      "win": false,
+      "players": [
+        {
+          "i": 8,
+          "role": "Top",
+          "grade": "C",
+          "delta": -1.2,
+          "champ": "Akali",
+          "perf": 3.681162,
+          "source": "BXH"
+        },
+        {
+          "i": 2,
+          "role": "Rừng",
+          "grade": "C",
+          "delta": -1.9,
+          "champ": "Gragas",
+          "perf": 46.4064,
+          "source": "BXH"
+        },
+        {
+          "i": 4,
+          "role": "Mid",
+          "grade": "B",
+          "delta": -0.85,
+          "champ": "Yasuo",
+          "perf": 4.322679,
+          "source": "BXH"
+        },
+        {
+          "i": 0,
+          "role": "ADC",
+          "grade": "B",
+          "delta": -0.85,
+          "champ": "Jhin",
+          "perf": 5.083548,
+          "source": "BXH"
+        },
+        {
+          "i": 5,
+          "role": "Support",
+          "grade": "A+",
+          "delta": 0.88,
+          "champ": "Brand",
+          "perf": 65.259,
+          "source": "BXH"
+        },
+        {
+          "i": 1,
+          "role": "Top",
+          "grade": "S",
+          "delta": 2.15,
+          "champ": "Mordekaiser",
+          "perf": 7.222832,
+          "source": "BXH"
+        },
+        {
+          "i": 3,
+          "role": "Rừng",
+          "grade": "S+",
+          "delta": 2.5,
+          "champ": "Lee Sin",
+          "perf": 72.9333,
+          "source": "BXH"
+        },
+        {
+          "i": 7,
+          "role": "Mid",
+          "grade": "A",
+          "delta": 1.73,
+          "champ": "Orianna",
+          "perf": 6.028522,
+          "source": "BXH"
+        },
+        {
+          "i": 11,
+          "role": "ADC",
+          "grade": "B",
+          "delta": 0.89,
+          "champ": "Caitlyn",
+          "perf": 5.107053,
+          "source": "BXH"
+        },
+        {
+          "i": 6,
+          "role": "Support",
+          "grade": "B",
+          "delta": 0.2,
+          "champ": "Leona",
+          "perf": 55.4681,
+          "source": "BXH"
+        }
+      ]
+    }
+  ]
+}

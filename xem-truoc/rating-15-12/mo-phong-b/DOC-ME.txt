@@ -1,0 +1,10 @@
+BPM LoL • Thử phương án B sau 30 buổi
+Mở preview.html trực tiếp. Chọn kịch bản, xem điểm và diễn biến của từng người. Thanh cuối xem chi tiết từng buổi của lượt đầu tiên trong kịch bản chính. Chỉ dùng dữ liệu mô phỏng từ sau 4 trận gốc.
+
+Để tái tạo trong thư mục này, dùng Node.js 22 trở lên. Không cần cài thư viện ngoài.
+node mo-phong.mjs 2000
+node dong-goi.mjs
+
+dau-vao.json chứa 60 đánh giá theo vị trí và 3 BXH khởi điểm sau 4 trận thật. Mã kiểm tra điểm từng trận và thứ hạng mỗi buổi trước khi chạy. ket-qua.json lưu các đường diễn biến trung bình, kết quả so sánh ghép cặp, phân phối tóm tắt cho 12 người và 1 lượt minh họa chi tiết. Khoảng thứ hạng 10–90% là các phân vị của 2.000 lượt, không phải khoảng tin cậy cho một người thật. Hạt giống 15122026. Các thử nghiệm dùng cùng nhóm tham gia và biến động phong độ khi đối chiếu cách chia.
+
+Tên trường old là bảng chưa có Rating nền, current là phương án A, direct là B, frozen giữ nguyên thứ hạng B sau bốn trận thật, random là bốc thăm. Đọc giả định và giới hạn ở cuối preview.html. Chỉ chạy cục bộ. Không có kết nối website hay cập nhật dữ liệu chính thức.

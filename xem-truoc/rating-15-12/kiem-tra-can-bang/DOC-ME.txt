@@ -1,0 +1,11 @@
+BPM LoL • Kiểm tra cân bằng sau khi chia đội
+Mở preview.html trong trình duyệt. Tệp này chạy độc lập, không cần mạng hoặc máy chủ.
+Nhấn một ô để tự chọn lane. Bấm lại để bỏ chọn. Đổi thành viên cho phép chọn 10 trong 12 người.
+Dữ liệu ban đầu dùng 10 người tham gia buổi 15/12, chia theo BXH B sau buổi đó để thử cho lần tiếp theo.
+Không thay đổi dữ liệu thật. Tải lại trang để trở về trạng thái ban đầu.
+
+Kiểm tra trên Node.js 22 trở lên trong thư mục kiem-tra-can-bang
+node test.cjs
+node doi-chieu.mjs
+node tao.mjs
+Hai lệnh cuối dùng dữ liệu mô phỏng và ảnh nền ở đường dẫn tương đối có sẵn trong gói.

@@ -1,0 +1,88 @@
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BPM LoL · Rating nền và thực chiến</title><style>
+:root{color-scheme:dark;scroll-padding-top:16px}*{box-sizing:border-box}body{background:#101318;color:#edeff5;font:15px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1160px;padding:26px 24px 55px;margin:auto}header,nav,.cards{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #343942;padding-bottom:17px}header b{letter-spacing:.085em;font-size:14px}a,summary{color:#d0baff;text-decoration:none;font-weight:650;cursor:pointer}a:hover,summary:hover{text-decoration:underline;color:white}h1,h2,h3,summary,header{user-select:none}h1,h2{letter-spacing:-.035em;line-height:1.15;margin:34px 0 12px}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:25px}p,li{color:#c7cfdc;max-width:98ch}strong{color:#fff}small{color:#abb9ca;font-size:13px}.cards{margin:22px 0}.cards div,details,.wrap,aside{border-radius:14px;background:#1a1e26;border:1px solid #303640;overflow:hidden}.cards div{flex:1 1 210px;padding:16px;color:#ccd2df}.cards b{display:block;font-size:25px;color:#6cefd1}aside{padding:14px 18px;background:#1d202b;color:#d8dce8;border-left:3px solid #b799ff;margin:17px 0}
+.wrap{overflow:auto;margin:15px 0}table{width:100%;white-space:nowrap;border-spacing:0;font-size:14px;text-align:right}th,td{padding:10px 12px;border-bottom:1px solid #30353f}th{font-weight:600;color:#c1c9d8;background:#252a34;font-size:13px}tr:last-child td{border-bottom:none}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#1e232d}tr:hover td{background:#272d39}.up{color:#60f2ba}.down{color:#ff8296}td b,.gold{color:#ffda72}details{margin:10px 0}summary{padding:14px 16px}summary small{padding-left:10px}.in{padding:0 16px 8px}details:target{border-color:#b699fa}details[open] summary{border-bottom:1px solid #383b48}code{color:#d6c4ff;font-size:14px}footer{margin-top:24px}
+@media(max-width:680px){main{padding:16px 10px}td,th{padding:8px;font-size:13px}.in{padding:0 6px}.cards div{padding:10px 14px}.cards{gap:8px}.cards b{font-size:22px}nav{gap:11px;font-size:14px}summary{padding:12px}summary small{display:block;padding:5px 0 0 16px}}
+
+.control{padding:18px;background:#191e26;border:1px solid #353d4a;border-radius:15px}.switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.switch label{font-weight:650}.switch input{accent-color:#c6a4ff;flex:1;min-width:140px;cursor:pointer}.switch output{font-weight:800;color:#dbbcff;font-size:22px}button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#d6dbe4;background:#242b36;border-radius:9px;padding:9px 14px;border:1px solid #404854}button[aria-pressed=true]{background:#c6adff;color:#13161c}button:hover{border-color:#cba8ff}.actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:9px} .cards{align-items:stretch}.cards b{font-size:21px}h3{margin:22px 0 6px}small{color:#bfc9d5}.note{font-size:14px;color:#c5ccda;margin:10px 0 0}summary:hover{color:#eee}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #d6afff}
+.badge{display:inline-block;text-align:center;min-width:28px;padding:1px 7px;border-radius:6px;font-weight:700}
+.S{background:#493720;color:#ffdb73}.A{background:#163d32;color:#78ffca}.B{background:#1b3353;color:#83d5ff}.C{background:#452735;color:#ff94a9}
+h1{font-size:clamp(28px,5vw,42px)}li{margin:10px 0}.warn{color:#ffcd6a}.switch{margin:18px 0 12px}.actions{margin:0}.cards div{flex-basis:200px}
+</style></head><body><main id="top">
+<header><b>BPM LoL　/　XEM THỬ NGOẠI TUYẾN</b><nav><a href="#standings">BXH</a><a href="#tiers">5 vị trí</a><a href="#days">Từng buổi</a><a href="#detail">Từng người</a><a href="#formula">Cách tính</a></nav></header>
+<h1>Rating nền và thực chiến</h1>
+<p>10 & 15/12/2026　·　12 người　·　4 trận　·　60 đánh giá vị trí</p>
+<div class="control"><div class="actions"><button data-mode="blend">A · Kết hợp hai Rating</button><button data-mode="direct">B · Cộng theo buổi</button></div>
+<p id="explain"></p>
+<div class="switch"><label for="slider">Khoảng cách hai bậc liền nhau</label><input type="range" id="slider" min="0" max="20" step="1" value="20"><output id="amount" for="slider">20 điểm</output><button id="reset">Đặt lại</button></div>
+<small id="scale"></small></div>
+<div id="cards" class="cards" aria-live="polite"></div>
+<h2 id="standings">So với BXH trước</h2>
+<p>BXH cũ dùng hiệu suất liên tục, hệ số chênh lệch mạng 1,31 và cùng mốc 1.000 cho mọi người. Chọn tên để xem 4 trận.</p>
+<div id="board"></div><small>Điểm tính với độ chính xác đầy đủ, chỉ làm tròn khi hiển thị. Dấu — ở cột trận biểu thị vắng mặt.</small>
+<div id="notice"></div>
+<h3>Thử chia lại với 10 người ngày 15/12</h3>
+<div id="team"></div><small>Ví dụ cho buổi sau. Xanh lấy suất 1, 4, 6, 7, 10 và Đỏ lấy 2, 3, 5, 8, 9 trong 10 người. Không tự gán vị trí.</small>
+<h2 id="tiers">Đánh giá của nhóm</h2>
+<p>Thứ tự các cột giữ nguyên. Khi tính nền, sắp 5 điểm của từng người từ cao đến thấp, nhân lần lượt 40%, 30%, 15%, 10%, 5%. Hai vị trí tốt nhất chiếm 70%. Không dùng thêm nhãn tổng thể.</p>
+<div id="profiles"></div>
+<h2 id="days">Chốt một lần cuối mỗi buổi</h2>
+<p>Cả hai trận cùng dùng điểm và hạng đầu buổi. Tổng trận là tổng điểm thực chiến trước khi kết hợp. Cột ± BXH là thay đổi thực tế trên bảng. Người chưa tham gia chưa có hạng, điểm nền là mốc khởi tạo.</p>
+<div id="daily"></div>
+<h2 id="detail">Giải thích từng người</h2><p>Các khoản cá nhân, đối đầu, thắng thua và cân chỉnh được cộng thành điểm trận. Hạng chữ là mức quy đổi trong bản thử. Cột cũ và mới so sánh điểm từng trận trước khi cập nhật BXH.</p><div id="players"></div>
+<h2 id="formula">Hai cách dùng Rating nền</h2>
+<ol><li><strong>Phương án A</strong> bắt đầu Rating thực chiến ở 1.000. Cuối buổi cộng điểm của các trận vào Rating thực chiến rồi tính <code>BXH = (4 × nền + n × thực chiến) / (4 + n)</code>. n là tổng số trận đã chốt. Nền chiếm 66,7% sau 2 trận, 50% sau 4 và 25% sau 12. Mốc 4 giữ nguyên từ bản trước. Thay đổi tỷ trọng có thể khiến điểm BXH đi ngược dấu với điểm buổi.</li>
+<li><strong>Phương án B</strong> khởi tạo điểm bằng Rating nền, dùng điểm này làm kỳ vọng đầu buổi. Cuối buổi tính <code>BXH mới = BXH đầu buổi + n/(n+4) × tổng điểm trận</code>. Tỷ lệ chỉ áp dụng cho điểm buổi nên luôn giữ dấu cộng hoặc trừ. Nền có thể ảnh hưởng lâu hơn. Điểm đầu buổi khác cũng làm thay đổi điểm từng trận.</li>
+<li>Cả hai cách giữ 60% cá nhân, 25% đối đầu, 15% kết quả. Top, Rừng, Mid ×1,05, ADC ×1,00, Support ×0,75. Giữ điều chỉnh kèo bot và các ngưỡng hiệu suất. Chỉ dùng hạng chốt ở buổi trước để xét chênh hạng. Khi một người chưa có hạng, cặp đó nhận 0 điểm đối đầu. Nếu cách nhau từ 5 hạng, người trên không được thưởng đối đầu, người dưới không bị phạt đối đầu.</li>
+<li>Thang mặc định cách nhau 20 điểm, lấy 1.000 ở giữa A và B. Đây là giả định thử. Kéo về 0 ở phương án A để tái hiện BXH cũ. Thay đổi thông số sẽ tính lại cả hai buổi, kể cả điều kiện đối đầu.</li></ol>
+<p>Dữ liệu giữ nguyên như bản so sánh trước. 20 lượt ngày 10/12 được khôi phục từ replay, 20 lượt ngày 15/12 lấy điểm hiệu suất đã lưu. Lux của Hùng và Lee Sin của Dương ngày 10/12 dùng điểm khôi phục như trước. Bốn trận chưa đủ kiểm chứng khả năng dự đoán. Mọi lựa chọn trên trang chỉ có hiệu lực trong lúc xem.</p>
+<footer><a href="#top">↑ Về đầu trang</a></footer></main>
+<script>
+const data=/*DATA*/;
+const old=data.blend[0], base=old[1].board;
+const el=id=>document.getElementById(id);
+const fmt=x=>x==null?'—':x.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2}).replace('-','−');
+const pt=v=>v==null?'—':Math.abs(v)<0.005?'0,00':'<span class="'+(v>0?'up':'down')+'">'+(v>0?'+':'')+fmt(v)+'</span>';
+const arrow=v=>v===0?'—':(v>0?'<span class="up">↑ ':'<span class="down">↓ ')+Math.abs(v)+'</span>';
+const table=(h,rows)=>'<div class="wrap"><table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const ranked=s=>s.board.filter(p=>p.n).sort((a,b)=>a.rank-b.rank);
+const player=p=>'<a href="#p'+p.i+'">'+p.name+'</a>';
+const match=(s,k,i)=>s.parts[k].find(x=>x.i===i);
+const team=(s,blue)=>{const ten=ranked(s).filter(p=>match(s,0,p.i));return (blue?[1,4,6,7,10]:[2,3,5,8,9]).map(j=>ten[j-1].name).join(' · ')};
+const card=(label,value,sub)=>'<div>'+label+'<b>'+value+'</b><small>'+sub+'</small></div>';
+let mode='blend';
+function show(method,step){
+ mode=method;
+ const now=data[mode][step*5], list=ranked(now[1]), mix=mode==='blend';
+ el('amount').textContent=step+' điểm';el('slider').value=step;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ el('explain').textContent=mix?'A · Mốc nền tương đương 4 trận. Càng chơi nhiều, Rating thực chiến càng có trọng lượng.':'B · Xuất phát từ điểm nền. Chỉ cộng hoặc trừ phần điểm của buổi vừa chơi, giữ đúng chiều thay đổi.';
+ el('scale').textContent=['S','A','B','C'].map(k=>k+' = '+fmt(1000+(data.values[k]-1000)*step/20)).join('　·　');
+ const diff=p=>base[p.i].rank-p.rank, plus=list.reduce((a,b)=>diff(a)>=diff(b)?a:b),minus=list.reduce((a,b)=>diff(a)<=diff(b)?a:b);
+ const changed=list.filter(p=>diff(p)).length;
+ el('cards').innerHTML=card('Thay đổi hạng',changed+' / 12','So với BXH trước')+(changed?card('Tăng nhiều nhất',plus.name+'　'+arrow(diff(plus)),'Hạng '+base[plus.i].rank+' → '+plus.rank)+card('Giảm nhiều nhất',minus.name+'　'+arrow(diff(minus)),'Hạng '+base[minus.i].rank+' → '+minus.rank):'');
+ el('board').innerHTML=table('Người chơi|Trận|Hạng cũ|Hạng mới|Đổi|Điểm cũ|Nền'+(mix?'|Thực chiến':'')+'|Điểm mới|Chênh',list.map(p=>[player(p),p.n,base[p.i].rank,p.rank,arrow(diff(p)),fmt(base[p.i].points),fmt(p.base),...(mix?[fmt(p.r)]:[]),'<b>'+fmt(p.points)+'</b>',pt(p.points-base[p.i].points)]));
+ const reverse=list.filter(p=>p.raw*(p.points-p.prevPoints)<0);
+ el('notice').innerHTML='<aside>'+(reverse.length?'<strong class="warn">Điểm đổi ngược chiều ngày 15/12</strong><br>'+reverse.map(p=>p.name+' có tổng trận '+pt(p.raw)+' nhưng BXH thay đổi '+pt(p.points-p.prevPoints)).join('<br>')+'<br><small>Tỷ trọng thực chiến tăng từ 1/3 lên 1/2 sau khi chơi đủ 4 trận.</small>':'Cả hai buổi đều không có trường hợp đổi điểm ngược dấu.')+'</aside>';
+ el('team').innerHTML=table('Cách tính|<span style="color:#54d8ff">Đội Xanh</span>|<span class="down">Đội Đỏ</span>',[['BXH cũ',team(old[1],true),team(old[1],false)],['BXH mới',team(now[1],true),team(now[1],false)]]);
+ el('profiles').innerHTML=table('Người chơi|Top|Rừng|Mid|ADC|Support|Rating nền',[...list].sort((a,b)=>b.base-a.base).map(p=>[player(p),...data.tiers.members[p.name].map(t=>'<span class="badge '+t+'">'+t+'</span>'),'<b>'+fmt(p.base)+'</b>']));
+ el('daily').innerHTML=now.map(s=>'<h3>'+s.date.slice(-2)+'/12　<small>'+s.ids.join(' · ')+'</small></h3>'+table('Thành viên|Hạng đầu|Hạng cuối|BXH đầu|Trận 1|Trận 2|Tổng trận|± BXH|BXH cuối',ranked(s).map(p=>[player(p),p.prevRank??'—',p.rank,fmt(p.prevPoints),pt(match(s,0,p.i)?.delta),pt(match(s,1,p.i)?.delta),pt(p.raw),pt(p.points-p.prevPoints),'<b>'+fmt(p.points)+'</b>']))).join('');
+ const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
+ el('players').innerHTML=list.map(p=>{
+ const rows=[];
+ now.forEach((s,j)=>s.parts.forEach((ps,k)=>{
+ const a=match(old[j],k,p.i),b=match(s,k,p.i);if(!b)return;
+ rows.push([s.date.slice(-2)+'/12 · T'+(k+1),b.champ+' · '+b.band,b.role,b.rank??'—',b.foe+' · '+(b.other??'—'),...[b.personal,b.duel,b.win,b.adjustment,a.delta,b.delta].map(pt)]);
+ }));
+ const formula=mix?'(4 × '+fmt(p.base)+' + '+p.n+' × '+fmt(p.r)+') / '+(4+p.n):fmt(p.base)+' '+now.map(s=>pt(s.board[p.i].delta)).join(' ');
+ return '<details id="p'+p.i+'" '+(open.includes('p'+p.i)?'open':'')+'><summary>'+p.rank+'　'+p.name+'<small>'+fmt(p.points)+' điểm · '+p.n+' trận</small></summary><div class="in"><p>'+formula+' = <b>'+fmt(p.points)+'</b></p>'+table('Trận|Tướng|Vị trí|Hạng đầu|Đối thủ · hạng|Cá nhân|Đối đầu|Kết quả|Cân chỉnh|± cũ|± mới',rows)+'</div></details>';
+ }).join('');
+}
+function focusPlayer(){const d=el(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}}
+window.addEventListener('hashchange',focusPlayer);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>show(b.dataset.mode,+el('slider').value));
+el('slider').oninput=e=>show(mode,+e.target.value);
+el('reset').onclick=()=>show('blend',20);
+document.addEventListener('click',e=>{if(e.target.tagName==='A'&&e.target.hash===location.hash)focusPlayer()});
+show('blend',20);focusPlayer();
+</script></body></html>

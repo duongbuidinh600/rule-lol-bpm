@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>BPM LoL · So sánh 66 nhóm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f5f7fb;background:radial-gradient(ellipse at 12% 0%,#262534,transparent 540px),#0e1116;--line:#ffffff15;--sub:#b4bbc9;--a:#ceb3ff;--b:#59efc1;--x:#3ad7ff;--r:#ff728c;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(1100px,94%);padding:0 0 54px}h1,h2,h3,p{margin:0}h1,h2,h3,summary,th,button{user-select:none}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.045em;line-height:1.13;margin:20px 0 8px}h2{font-size:20px;letter-spacing:-.025em}h3{font-size:16px}small,.sub{font-size:13px;color:var(--sub)}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:15px 0;border-bottom:1px solid var(--line)}header b{font-size:19px;letter-spacing:-.04em}header b:before{content:"▂▅▇";display:inline-block;color:var(--a);font-size:14px;letter-spacing:2px;margin-right:10px;transform:skew(-8deg)}
+.a{--c:var(--a)}.b{--c:var(--b)}.t{color:var(--c)}.blue{color:var(--x)}.red{color:var(--r)}
+button,select{border:1px solid #ffffff26;color:inherit;background:#252a34;font:inherit;font-size:14px;border-radius:9px;padding:8px 12px;cursor:pointer}button:hover,select:hover{background:#384050}button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid white}button.active{background:#cdb6ff20;border-color:var(--a);color:#e3d6ff}
+.panel,details{border:1px solid var(--line);background:#191d25;border-radius:16px;margin-top:15px;padding:18px 20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.opt{border-top:2px solid var(--c);padding-top:15px}.pill{background:var(--c);color:#14141f;border-radius:7px;font-weight:800;display:inline-block;text-align:center;padding:2px 8px;margin-right:5px}.big{font-size:34px;line-height:1.25;font-weight:740;letter-spacing:-.04em}.metric{display:flex;flex-direction:column;gap:2px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:18px 0}.bar{display:flex;height:9px;border-radius:8px;overflow:hidden;margin-bottom:7px;gap:2px}
+.g0{--g:#56e9b9}.g1{--g:#ffcc67}.g2{--g:#ff708b}.bar i{background:var(--g)}.key{color:var(--g);font-size:13px}.info{background:#181f27;color:#d7e2ef;line-height:1.65;font-size:14px}summary{cursor:pointer;font-weight:650}details p{font-size:14px;color:#c9cfde;margin-top:10px}#detail{scroll-margin-top:10px}.roster{margin-top:10px;border-radius:10px;overflow:hidden}.roster>div{display:grid;grid-template-columns:1fr 1fr;background:#10151b;border-bottom:1px solid var(--line);padding:6px 10px}.roster>div:first-child{background:#242b36}.roster span{display:flex;align-items:center;gap:7px}.roster em{display:inline-block;width:19px;font-style:normal;color:var(--sub);font-size:12px}.roster span.mark{font-weight:750;color:var(--c)}.stat{margin-top:7px;font-size:14px}.stat>span:first-child{color:var(--sub)}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:14px 0}.filters label{font-size:13px;color:var(--sub)}select{display:block;margin-top:4px;color:#f5f7fb}.scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#262c36;color:#c1c8d8;font-size:13px;z-index:1}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td:first-child{color:var(--sub)}#body tr{cursor:pointer}#body tr:hover,#body tr.chosen{background:#bba8ff15}td button{padding:4px 8px;background:transparent}.hint{margin-top:10px}#diag{margin-top:10px}.compact{max-height:330px;margin:12px 0}.compact td{padding-block:6px}#tops{margin:14px 0 4px}#tops button{padding:6px 10px;font-size:13px}.hot{color:#ffce75}#alt{padding-top:8px}
+@media(max-width:790px){.grid{grid-template-columns:1fr;gap:0}.panel,details{padding:14px}.big{font-size:27px}.filters label{flex:1}select{width:100%}#tops{justify-content:flex-start}.key{font-size:12px}.sub,small{font-size:12px}h2{font-size:18px}.stat{font-size:13px}th,td{padding:8px 6px}#body td:nth-child(2){white-space:normal;min-width:120px}#body td:nth-child(5),#head th:nth-child(5){display:none}td button{font-size:12px}#tableWrap{margin:0 -8px}}
+</style>
+<main>
+<header><b>BPM <span class="a t">LoL</span></b><span class="sub">Xem thử ngoại tuyến · BXH sau 15/12/2026</span></header>
+<h1>So sánh hai cách chia team</h1>
+<p class="sub">Chọn 10 trong 12 người đã có hạng. Mỗi nhóm được tính một lần với cùng bộ đánh giá 5 vị trí.</p>
+<div id="tops" class="flex"><div class="flex"><button data-view="all">Tất cả 66 nhóm</button><button data-view="in">Có MinhNC</button><button data-view="out">Vắng MinhNC</button></div><small id="n"></small></div>
+<div id="cards" class="grid"></div>
+<div class="panel info" id="note"></div>
+<details><summary>Cách tính và giới hạn của phép so sánh</summary>
+<p><b>Chia theo suất.</b> Lấy thứ hạng chính thức sau 4 trận để sắp thứ tự 10 người từ 1 đến 10. A ghép suất 1 với 3, 5, 8, 10. B ghép suất 1 với 4, 6, 7, 9. Bỏ qua màu đội, A và B chỉ hoán đổi hai người đầu danh sách. Tổng điểm BXH dùng để tham khảo.</p>
+<p><b>Sở trường.</b> S = 4, A = 3, B = 2, C = 1. Mỗi đội có 5 vị trí, mỗi vị trí dùng một lần và có cùng trọng số. Xét đủ 120 thứ tự chọn trong mỗi đội với trọng số như nhau. Mỗi người ưu tiên lane trống mình mạnh nhất. Nếu ngang bậc thì các lựa chọn có trọng số bằng nhau. Không tự gán lane cho người chơi.</p>
+<p><b>Trước khi chọn lane.</b> Lấy trị tuyệt đối của hiệu hai tổng điểm sở trường kỳ vọng. Chênh tối đa 1 điểm được coi là gần cân, trên 1 đến dưới 3 là nghiêng nhẹ, từ 3 trở lên là lệch rõ. Cột “Sát hơn” dùng số chưa làm tròn. Số vị trí A/S tối đa là số vị trí hai bậc này có thể phủ đồng thời trong một đội hình hợp lệ.</p>
+<p><b>Sau khi chọn lane.</b> Ghép phân phối tổng điểm của hai đội với giả định hai bên chọn độc lập. Tính tỷ lệ các cách chọn có trọng số khiến hai đội chênh từ 3 điểm. Chênh trung bình nhỏ vẫn có thể đi kèm rủi ro cao nếu lựa chọn lane thay đổi nhiều.</p>
+<p><b>Giới hạn.</b> Các nhóm có trọng số ngang nhau và dùng chung nhiều người. Đây là 66 khả năng chọn người, không phải 66 buổi đã diễn ra. Mỗi người mới có 2–4 trận. Đánh giá sở trường do nhóm cung cấp. Kết quả chưa xét tướng, phối hợp và phong độ, không dự báo tỷ lệ thắng.</p>
+<div class="scroll compact"><table id="profiles"></table></div></details>
+<section id="detail" class="panel"><div class="flex"><h2 id="title"></h2><button id="latest">10 người ngày 15/12</button></div><p id="caption" class="sub hint"></p>
+<div class="grid" id="lineups"></div><p id="diag"></p></section>
+<section class="panel"><div class="flex"><h2>Tra cứu theo hai người nghỉ</h2><small id="total"></small></div>
+<div class="filters"><label>Người nghỉ thứ nhất<select id="p1"></select></label><label>Người nghỉ thứ hai<select id="p2"></select></label><label>Lọc nhóm<select id="mode"><option value="">Tất cả</option><option value="a">A sát hơn</option><option value="b">B sát hơn</option><option value="warn">Có phương án lệch rõ</option><option value="both">Cả hai gần cân</option></select></label><label>Sắp xếp<select id="sort"><option value="">Theo thứ tự BXH</option><option value="diff">Khác biệt lớn nhất</option><option value="a">A lệch nhiều nhất</option><option value="b">B lệch nhiều nhất</option></select></label><button id="reset">Đặt lại</button></div>
+<p class="sub" style="margin-bottom:10px">Chọn một dòng để xem đủ 10 người. Màu số chênh cho biết đội có điểm sở trường cao hơn.</p>
+<div id="tableWrap" class="scroll"><table><thead id="head"><tr><th>#</th><th>Hai người nghỉ</th><th>Chênh A</th><th>Chênh B</th><th>Chênh BXH A / B</th><th>Sát hơn</th></tr></thead><tbody id="body"></tbody></table></div></section>
+</main>
+<script>
+const {rows,people,A,B}=@@DATA@@;
+const $=id=>document.getElementById(id),fmt=(n,d=2)=>n.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=n=>fmt(100*n,1)+'%';
+const avg=(r,f)=>r.reduce((a,p)=>a+f(p),0)/r.length,better=r=>r.a.gap<r.b.gap?'a':'b',name=n=>people[n-1].name;
+const latest=rows.find(r=>r.latest);
+let view='all',selected=latest,subset=rows;
+const sets={a:A,b:B},labels=['Gần cân','Nghiêng nhẹ','Lệch rõ'];
+const label=k=>'<span class="pill">'+k.toUpperCase()+'</span>';
+const stat=(label,text)=>'<div class="flex stat"><span>'+label+'</span><b>'+text+'</b></div>';
+function slots(k){
+ const blue=sets[k],red=Array.from({length:10},(_,i)=>i+1).filter(n=>!blue.includes(n));
+ return '<div class="flex"><h3 class="t">'+label(k)+blue.join(' · ')+'</h3><small>Đỏ '+red.join(' · ')+'</small></div>'
+}
+function summary(k){
+ const r=subset,values=r.map(s=>s[k]),nums=labels.map((_,i)=>values.filter(a=>a.group===i).length);
+ const metric=(n,l)=>'<div class="metric"><b class="big t">'+n+'</b><small>'+l+'</small></div>';
+ return '<section class="panel opt '+k+'">'+slots(k)+'<div class="metrics">'+metric(r.filter(t=>better(t)===k).length,'nhóm sát hơn')+metric(fmt(avg(values,s=>s.gap)),'chênh TB')+metric(nums[2],'nhóm lệch rõ')+'</div><div class="bar">'+nums.map((n,i)=>'<i class="g'+i+'" style="flex:'+n+'"></i>').join('')+'</div><div class="flex">'+nums.map((n,i)=>'<span class="key g'+i+'">'+labels[i]+' <b>'+n+'</b></span>').join('')+'</div>'+stat('Chênh sở trường lớn nhất',fmt(Math.max(...values.map(s=>s.gap))))+stat('Chênh tổng điểm BXH trung bình',fmt(avg(values,s=>Math.abs(s.xb-s.yb))))+stat('Gần cân sau chọn lane',pct(avg(values,s=>s.close)))+stat('Lệch rõ sau chọn lane',pct(avg(values,s=>s.risk)))+'</section>'
+}
+function top(){
+ subset=rows.filter(r=>view==='all'||r.miss.includes('MinhNC')===(view==='out'))
+ for(const b of document.querySelectorAll('[data-view]')){b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)}
+ $('n').textContent='Tổng hợp trên '+subset.length+' nhóm';
+ $('cards').innerHTML=summary('a')+summary('b');
+ const best=subset.map(r=>r[better(r)]);
+ $('note').innerHTML='<strong>Nếu mỗi nhóm chọn cách có chênh sở trường nhỏ hơn</strong>, '+best.filter(v=>!v.group).length+'/'+best.length+' nhóm gần cân và '+best.filter(v=>v.group===2).length+' nhóm lệch rõ trước khi chọn lane. Chênh trung bình còn <b>'+fmt(avg(best,v=>v.gap))+'</b> điểm. Sau khi tự chọn lane theo mô hình, tỷ lệ lệch rõ ước tính là <b>'+pct(avg(best,v=>v.risk))+'</b>.';
+}
+function line(r,k){
+ const v=r[k],blue=sets[k],red=r.ten.map((_,i)=>i+1).filter(n=>!blue.includes(n));
+ const player=n=>'<span class="'+(n<3?'mark':'')+'"><em>'+n+'</em>'+name(r.ten[n-1])+'</span>';
+ return '<div class="panel opt '+k+'">'+slots(k)+'<div class="roster"><div><b class="blue">Xanh · '+fmt(v.x)+'</b><b class="red">Đỏ · '+fmt(v.y)+'</b></div>'+blue.map((n,i)=>'<div>'+player(n)+player(red[i])+'</div>').join('')+'</div>'+stat('Chênh sở trường','<span class="key g'+v.group+'">'+labels[v.group]+'</span> · '+fmt(v.gap))+stat('Vị trí A/S tối đa · Xanh / Đỏ',v.xc+' / '+v.yc)+stat('Điểm BXH · Xanh / Đỏ',fmt(v.xb)+' / '+fmt(v.yb))+stat('Lệch rõ sau khi chọn lane',pct(v.risk))+'</div>'
+}
+function display(r){
+ selected=r;
+ $('title').textContent='Nhóm '+r.id+' · '+r.miss.join(' và ')+' nghỉ';
+ $('caption').textContent=(r.latest?'Nhóm chơi ngày 15/12, chia lại theo BXH cuối buổi. ':'')+'Số cạnh tên là suất trong nhóm. Hai người đứng đầu là '+name(r.ten[0])+' và '+name(r.ten[1])+'.';
+ $('lineups').innerHTML=line(r,'a')+line(r,'b');
+ $('diag').innerHTML='<b class="t '+better(r)+'">'+better(r).toUpperCase()+' sát hơn '+fmt(Math.abs(r.a.gap-r.b.gap))+' điểm sở trường.</b> <span class="sub">Tính trước khi làm tròn.</span>'
+}
+function table(){
+ const m=$('mode').value,s=$('sort').value;
+ const ids=[$('p1').value,$('p2').value].filter(Boolean);
+ const filtered=subset.filter(r=>ids.every(x=>r.miss.includes(x))&&(!m||m===better(r)||m==='warn'&&Math.max(r.a.group,r.b.group)===2||m==='both'&&!r.a.group&&!r.b.group));
+ const sortKey=r=>s==='diff'?Math.abs(r.a.gap-r.b.gap):s?r[s].gap:-r.id;
+ filtered.sort((a,b)=>sortKey(b)-sortKey(a));
+ $('total').textContent=filtered.length+' / '+subset.length+' nhóm';
+ const cell=v=>'<td class="'+(v.x>v.y?'blue':'red')+'" title="'+labels[v.group]+'">'+(v.x>v.y?'Xanh ':'Đỏ ')+fmt(v.gap)+'</td>';
+ if(filtered.length&&!filtered.includes(selected))display(filtered[0]);
+ $('body').innerHTML=filtered.map(r=>'<tr data-row="'+r.id+'" class="'+(selected===r?'chosen':'')+'"><td>'+r.id+'</td><td>'+r.miss.join(' · ')+'</td>'+cell(r.a)+cell(r.b)+'<td>'+fmt(Math.abs(r.a.xb-r.a.yb))+' / '+fmt(Math.abs(r.b.xb-r.b.yb))+'</td><td><button class="t '+better(r)+'" aria-label="Chi tiết nhóm '+r.id+'">'+better(r).toUpperCase()+' ›</button></td></tr>').join('')||'<tr><td colspan="6">Không có nhóm phù hợp. Hãy đổi bộ lọc.</td></tr>'
+}
+function reset(v){
+ view=v;for(const id of ['p1','p2','sort','mode'])$(id).value='';
+ top();table()
+}
+for(const id of ['p1','p2'])$(id).innerHTML='<option value="">Bất kỳ</option>'+people.map(p=>'<option>'+p.name+'</option>').join('');
+$('profiles').innerHTML='<thead><tr><th>Hạng</th><th>Thành viên</th><th>Trận</th><th>BXH</th><th>Top</th><th>Rừng</th><th>Mid</th><th>ADC</th><th>SP</th></tr></thead><tbody>'+people.map(p=>'<tr><td>'+p.rank+'</td><td>'+p.name+'</td><td>'+p.games+'</td><td>'+fmt(p.score)+'</td>'+p.grades.map(g=>'<td>'+g+'</td>').join('')+'</tr>').join('')+'</tbody>';
+for(const id of ['p1','p2','sort','mode'])$(id).onchange=table;
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>reset(b.dataset.view)
+$('reset').onclick=()=>reset('all');
+$('latest').onclick=()=>{display(latest);reset('all')};
+$('body').onclick=e=>{const tr=e.target.closest('tr[data-row]');if(!tr)return;display(rows[+tr.dataset.row-1]);table();$('detail').scrollIntoView({block:'start'})};
+display(latest);reset('all')
+</script></html>

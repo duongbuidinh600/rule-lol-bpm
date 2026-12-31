@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Chia team · BPM LoL • Xem thử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1016;color:#f4f6fc;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--blue:#39daff;--red:#ff6886;--accent:#c4adff;--muted:#acb5c4;--border:#ffffff18;--panel:#181c22f7;font-variant-numeric:tabular-nums}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#080c12a8,#090c11ef 90%),url(data:image/jpeg;base64,@@IMAGE@@) center/cover;z-index:-1}
+button,input{font:inherit;accent-color:var(--accent)}button,summary,label{cursor:pointer;user-select:none}button{color:inherit;background:#ffffff08;border:1px solid #ffffff29;border-radius:9px;padding:8px 13px;font-weight:600;transition:background .14s}
+button:hover:enabled,summary:hover{background:#ffffff14}button:disabled{cursor:default;opacity:.42}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
+h1,h2,h3,th,.brand,summary{user-select:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.6vw,40px);letter-spacing:-.055em;line-height:1.2}h2{font-size:19px;letter-spacing:-.035em}h3{font-size:16px}
+.wrap{width:min(1120px,94%);margin:auto}.row,.group{display:flex;align-items:center;gap:12px}.row{justify-content:space-between;flex-wrap:wrap}
+header{background:#11151bcd;border-bottom:1px solid var(--border)}header .row{height:58px}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:850;letter-spacing:-.05em}.brand b,.purple{color:var(--accent)}
+.mark{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:32px;height:32px;padding:7px 0;background:#bc9aff22;border:1px solid #bc9aff55;border-radius:10px;transform:skewX(-6deg)}
+.mark i{width:4px;background:var(--accent);border-radius:1px;height:45%}.mark i:nth-child(2){height:72%}.mark i:last-child{height:100%}
+.note,small{color:var(--muted);font-size:13px}.tag{display:inline-block;color:#cdbaff;font-size:12px;font-weight:650;border-radius:6px;background:#bc9aff1c;padding:4px 9px}
+main.wrap{padding-bottom:36px}.heading{margin:24px 0 18px}.heading p{margin-top:4px}.panel,dialog{border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 6px 20px #0002}
+#summary{padding:17px 22px;background:linear-gradient(105deg,#11303d88,transparent 36% 64%,#4b1d2c88),var(--panel)}
+.blue{--team:var(--blue)}.red{--team:var(--red)}.ink{color:var(--team)}.summaryGrid{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;text-align:center;gap:8px}
+.score{font-weight:700;color:var(--team);text-align:left}.score.red{text-align:right}.score strong{display:block;line-height:1.15;font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}.score small{font-weight:500}.verdict h2{font-size:clamp(18px,2.3vw,24px);margin:3px 0}
+#rule{padding:0;color:var(--accent);background:none;border:0;font-size:13px}
+.meter{position:relative;height:6px;display:flex;margin:16px 0 12px;gap:4px}.meter i{border-radius:5px;background:var(--blue)}.meter i+i{background:var(--red)}
+.meter:after{position:absolute;left:50%;content:"";width:2px;height:12px;top:-3px;background:#fff;box-shadow:0 0 0 2px #14181e;transform:translateX(-1px)}
+.tip{font-size:14px;color:#dde3ee}.toolbar{margin:18px 0 10px}.toolbar button{font-size:13px;padding:6px 10px}
+#teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-width:0;overflow:hidden}.card>.row{padding:13px 16px 9px}.card .num{font-weight:650;color:var(--team);font-size:13px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:center;padding:0}th{height:32px;background:#ffffff05;color:var(--muted);font-size:12px;font-weight:600}
+td{height:46px;border-top:1px solid #ffffff0d}th:first-child,td:first-child{width:35%;text-align:left;padding-left:14px}td:first-child{font-weight:650;overflow-wrap:anywhere}.slot{font-size:12px;color:#98a3b2;display:inline-block;width:25px;font-weight:500}
+.grade{background:transparent;min-width:32px;width:78%;max-width:54px;height:33px;border:1px solid transparent;border-radius:7px;position:relative;padding:0;color:var(--grade);font-weight:750;font-size:15px}
+.S{--grade:#ffd15b}.A{--grade:#5af2b1}.B{--grade:#8abaff}.C{--grade:#ff8b9e}
+.grade:disabled{opacity:.35}.grade[aria-pressed=true]{border-color:var(--team);background:color-mix(in srgb,var(--team) 16%,transparent);box-shadow:inset 0 0 0 1px var(--team)}
+.grade[aria-pressed=true]:after{content:"";width:4px;height:4px;border-radius:50%;position:absolute;right:4px;top:4px;background:var(--team)}
+.card footer{padding:11px 14px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;background:#0001}.card footer strong{color:white}.card footer p{margin-top:6px;color:#e3e7f0}
+.pairs{margin:14px 0;padding:14px 16px}.lineup{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.lane{padding:10px;border:1px solid var(--border);border-radius:10px;background:#0002}
+.warn{border-color:#ffbc534d;background:#ffaf3009}.warn b,.amber{color:#ffd15b}.lane .row{gap:4px;font-size:13px}.lane .side{margin-top:6px;min-height:20px}
+details{margin-top:14px}summary{padding:14px 17px;font-weight:650;border-radius:14px}article{padding:0 18px 16px;line-height:1.6;color:#c8cfdb}article p+p{margin-top:9px}article strong{color:white}
+dialog{background:#181c23;padding:20px;width:min(500px,95%);color:inherit;max-height:94dvh}dialog::backdrop{background:#050609c9;backdrop-filter:blur(4px)}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}label{border:1px solid var(--border);display:flex;gap:6px;align-items:center;padding:9px 6px;border-radius:9px;font-weight:600}label:has(:checked){background:#c4adff0f;border-color:#c4adff44}label small{margin-left:auto}label input{width:16px;height:16px}
+.primary{background:var(--accent);color:#191425}.primary:enabled:hover{background:#d9caff}.secondary{border:0;background:none;color:var(--accent);font-size:13px;padding:6px}
+@media(max-width:900px){#teams{grid-template-columns:1fr}.wrap{width:min(670px,94%)}.lineup{grid-template-columns:repeat(2,1fr)}.heading{margin-top:17px}}
+@media(max-width:560px){body{font-size:13px}.heading{gap:10px}.heading>div{display:contents}.heading p{width:100%;order:3;margin:0}.heading button{font-size:12px;padding:7px 10px}
+#summary{padding:13px}.summaryGrid{grid-template-columns:1fr 1fr}.verdict{grid-column:1/-1;grid-row:1}.score strong{font-size:26px}.score small{font-size:11px}.meter{margin-top:10px}.tip,.note{font-size:12px}.toolbar{margin-top:12px;gap:6px}.toolbar .note{flex:1}
+td{height:46px}.grade{width:94%;height:38px;min-width:0}th:first-child,td:first-child{padding-left:7px;width:34%}.slot{width:19px;font-size:11px}th{font-size:11px}.card footer{font-size:12px;gap:4px;padding:10px}.row{gap:6px}.card>.row{padding:12px 10px}.pairs{padding:12px}dialog{padding:12px}label{gap:3px;padding:8px 3px;font-size:12px}label small{font-size:10px}.brand{font-size:17px}.tag{font-size:11px}}
+</style>
+<header><div class="wrap row"><div class="brand"><span class="mark"><i></i><i></i><i></i></span><span>BPM <b>LoL</b></span></div><span class="tag">Bản thử ngoại tuyến</span></div></header>
+<main class="wrap">
+<div class="row heading"><div><h1>Chia team</h1><p class="note" id="source"></p></div><button id="change">Đổi thành viên</button></div>
+<section class="panel" id="summary" aria-live="polite"></section>
+<div class="row toolbar"><p class="note">Chọn ô dưới lane muốn chơi. Bấm lại để bỏ chọn. Mỗi đội tự chọn đủ 5 vị trí.</p><button id="reset">Bỏ chọn lane</button></div>
+<div id="teams"></div>
+<section class="panel pairs" id="pairs"></section>
+<details class="panel" id="how"><summary>Luật chia đội và cách kiểm tra cân bằng</summary>
+<article>
+<p><strong>Chia theo suất.</strong> Xếp riêng 10 người theo BXH phương án B sau buổi 15/12/2026. Xanh lấy suất 1 · 4 · 6 · 7 · 10. Đỏ lấy 2 · 3 · 5 · 8 · 9. Số cạnh tên là suất trong nhóm 10 người. Rating trung bình chỉ để đối chiếu.</p>
+<p><strong>Điểm sở trường.</strong> Mỗi vị trí có trọng số bằng nhau. S = 4, A = 3, B = 2, C = 1. Cộng 5 vị trí được từ 5 đến 20 điểm. Thanh màu so sánh hai tổng điểm sở trường, không biểu thị xác suất thắng. Các tính toán dùng số gốc rồi mới làm tròn khi hiển thị.</p>
+<p><strong>Khi chưa chọn đủ.</strong> Giữ nguyên các ô đã chọn. Với người còn lại, xét mọi thứ tự chọn với xác suất ngang nhau. Giả định mỗi người ưu tiên vị trí trống có bậc cao nhất của mình, chia đều nếu ngang bậc. Điểm tạm tính là trung bình theo giả định này. Số vị trí A/S tối đa tính trên mọi cách chọn hợp lệ, kể cả khi có người chơi trái sở trường.</p>
+<p><strong>Ngưỡng thử nghiệm.</strong> Lệch tối đa 1 điểm là gần cân, trên 1 đến dưới 3 là nghiêng nhẹ, từ 3 trở lên là nghiêng rõ. Kèo cùng vị trí lệch ít nhất 2 bậc được đánh dấu riêng dù tổng điểm sát nhau. Chỉ số này chưa xét tướng, phối hợp, phong độ hay tương tác ADC và Support.</p>
+<p><strong>Quyền chọn lane thuộc về anh em.</strong> Không tự xếp lane, đổi đội hay cập nhật BXH. Thao tác chỉ có hiệu lực trong trang này. Tải lại sẽ về mẫu 15/12.</p>
+</article></details>
+<details class="panel"><summary>Kiểm tra ngưỡng trên 60.000 buổi mô phỏng</summary><article id="sim"></article></details>
+</main>
+<dialog id="picker" aria-labelledby="pickerTitle"><div class="row"><h2 id="pickerTitle">Chọn 10 thành viên</h2><button id="cancel" aria-label="Đóng">✕</button></div>
+<p class="note">Số cạnh tên là hạng trên BXH phương án B. Thay người sẽ chia lại theo suất và xóa lựa chọn lane.</p>
+<div id="list"></div><div class="row"><button class="secondary" id="default">Nhóm 15/12</button><strong id="total"></strong><button class="primary" id="apply">Chia đội</button></div></dialog>
+<script>
+@@MODEL@@
+const data=@@DATA@@;
+const stats=@@STATS@@;
+@@APP@@
+</script>
+</html>

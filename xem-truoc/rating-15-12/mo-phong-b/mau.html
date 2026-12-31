@@ -1,0 +1,100 @@
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BPM LoL · Phương án B · 30 buổi mô phỏng</title><style>
+:root{color-scheme:dark;scroll-padding-top:16px}*{box-sizing:border-box}body{background:#101318;color:#edeff5;font:15px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1160px;padding:26px 24px 55px;margin:auto}header,nav,.cards{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #343942;padding-bottom:17px}header b{letter-spacing:.085em;font-size:14px}a,summary{color:#d0baff;text-decoration:none;font-weight:650;cursor:pointer}a:hover,summary:hover{text-decoration:underline;color:white}h1,h2,h3,summary,header{user-select:none}h1,h2{letter-spacing:-.035em;line-height:1.15;margin:34px 0 12px}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:25px}p,li{color:#c7cfdc;max-width:98ch}strong{color:#fff}small{color:#abb9ca;font-size:13px}.cards{margin:22px 0}.cards div,details,.wrap,aside{border-radius:14px;background:#1a1e26;border:1px solid #303640;overflow:hidden}.cards div{flex:1 1 210px;padding:16px;color:#ccd2df}.cards b{display:block;font-size:25px;color:#6cefd1}aside{padding:14px 18px;background:#1d202b;color:#d8dce8;border-left:3px solid #b799ff;margin:17px 0}
+.wrap{overflow:auto;margin:15px 0}table{width:100%;white-space:nowrap;border-spacing:0;font-size:14px;text-align:right}th,td{padding:10px 12px;border-bottom:1px solid #30353f}th{font-weight:600;color:#c1c9d8;background:#252a34;font-size:13px}tr:last-child td{border-bottom:none}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#1e232d}tr:hover td{background:#272d39}.up{color:#60f2ba}.down{color:#ff8296}td b,.gold{color:#ffda72}details{margin:10px 0}summary{padding:14px 16px}summary small{padding-left:10px}.in{padding:0 16px 8px}details:target{border-color:#b699fa}details[open] summary{border-bottom:1px solid #383b48}code{color:#d6c4ff;font-size:14px}footer{margin-top:24px}
+@media(max-width:680px){main{padding:16px 10px}td,th{padding:8px;font-size:13px}.in{padding:0 6px}.cards div{padding:10px 14px}.cards{gap:8px}.cards b{font-size:22px}nav{gap:11px;font-size:14px}summary{padding:12px}summary small{display:block;padding:5px 0 0 16px}}
+
+.control{padding:18px;background:#191e26;border:1px solid #353d4a;border-radius:15px}.switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.switch label{font-weight:650}.switch input{accent-color:#c6a4ff;flex:1;min-width:140px;cursor:pointer}.switch output{font-weight:800;color:#dbbcff;font-size:22px}button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#d6dbe4;background:#242b36;border-radius:9px;padding:9px 14px;border:1px solid #404854}button[aria-pressed=true]{background:#c6adff;color:#13161c}button:hover{border-color:#cba8ff}.actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:9px} .cards{align-items:stretch}.cards b{font-size:21px}h3{margin:22px 0 6px}small{color:#bfc9d5}.note{font-size:14px;color:#c5ccda;margin:10px 0 0}summary:hover{color:#eee}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #d6afff}
+.badge{display:inline-block;text-align:center;min-width:28px;padding:1px 7px;border-radius:6px;font-weight:700}
+.S{background:#493720;color:#ffdb73}.A{background:#163d32;color:#78ffca}.B{background:#1b3353;color:#83d5ff}.C{background:#452735;color:#ff94a9}
+h1{font-size:clamp(28px,5vw,42px)}li{margin:10px 0}.warn{color:#ffcd6a}.switch{margin:18px 0 12px}.actions{margin:0}.cards div{flex-basis:200px}
+select{font:inherit;color:#edeff5;background:#252b37;border:1px solid #65578e;border-radius:9px;padding:10px;max-width:100%}.cards div{flex-basis:220px}
+.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:14px}.plot{background:#171d26;border-radius:14px;padding:16px 12px;margin:14px 0}svg{width:100%;display:block}#day{accent-color:#67eac4;width:min(410px,65%)}.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}ol{padding-left:20px}
+</style></head><body><main id="top"><header><b>BPM LoL　/　BẢN XEM THỬ</b><nav><a href="#s">Chia đội</a><a href="#r">Xếp hạng</a><a href="#test">Kịch bản</a><a href="#example">30 buổi</a></nav></header>
+<h1>Phương án B sau 30 buổi</h1>
+<p>Xuất phát từ 4 trận đã chốt ngày 10 và 15/12. Mỗi lượt giả lập thêm 60 trận. Đây là kết quả thử mô hình, không ghi vào BXH.</p>
+<div class="control"><div class="line"><label for="scenario"><strong>Kịch bản</strong></label><select id="scenario"></select></div><p id="subtitle"></p><small>2.000 lượt cho mỗi kịch bản · 10 người mỗi buổi · Đổi bên ở trận hai · Chốt điểm sau cả hai trận</small></div>
+<div class="cards" id="cards"></div>
+<h2 id="s">Chia đội có cân hơn?</h2>
+<p>Một buổi cân bằng khi xác suất thắng mỗi đội nằm trong khoảng 40–60% trước trận, xét theo năng lực giả lập ở vị trí sẽ chơi. Cột lệch nhiều đếm buổi một bên có trên 70% khả năng thắng.</p>
+<div id="balance"></div><div id="chart"></div><aside id="difference"></aside>
+<h2 id="r">BXH phản ánh năng lực đến đâu?</h2>
+<p>Sai số là số bậc chênh lệch tuyệt đối trung bình giữa BXH và thứ hạng năng lực ẩn. Càng thấp càng tốt. Hạng chuẩn dựa trên mức đóng góp kỳ vọng khi chơi cùng các đồng đội ngẫu nhiên.</p>
+<div id="accuracy"></div>
+<h3>12 thành viên sau buổi 30</h3>
+<p>Bảng sắp theo hạng trung bình của B qua 2.000 lượt. Khoảng 10–90% thể hiện độ dao động giữa các lượt. Mỗi dòng là kết quả tổng hợp, không phải thứ tự của một buổi cụ thể.</p>
+<div id="players"></div><div id="extra"></div>
+<div class="control"><div class="line"><label for="member">Xem diễn biến của</label><select id="member"></select></div><div id="personal"></div></div>
+<h2 id="test">Đối chiếu cả 8 kịch bản</h2>
+<p>Cột chênh là tỷ lệ buổi cân bằng của B trừ BXH cũ, đơn vị điểm phần trăm. Nên so các cách chia trong cùng một hàng.</p>
+<div id="grid"></div><small>Biên ± là sai số mô phỏng 95% xấp xỉ trên các lượt ghép cặp. Không bao gồm độ bất định của giả định năng lực, chọn vị trí hay cách sinh phong độ.</small>
+<h2 id="example">Xem một lượt đủ 30 buổi</h2>
+<p>Lượt đầu tiên của kịch bản chính, cố định để kiểm tra dù chọn kịch bản khác ở trên. Hai đội giữ nguyên thành viên, đổi bên ở trận hai. Màu trong bảng theo đội ban đầu.</p>
+<div class="control"><div class="line"><label for="day">Buổi mô phỏng</label><input type="range" min="1" max="30" value="1" id="day"><output id="number" for="day"></output></div><div id="fixture"></div></div>
+<h2>Cách đọc kết quả</h2>
+<details><summary>Năm cách chia</summary><div class="in">
+<p><strong>BXH cũ</strong> dùng mốc 1.000 và thu điểm về mốc này theo số trận. <strong>A</strong> thay mốc bằng Rating nền theo 5 vị trí. <strong>B</strong> dùng Rating nền làm điểm xuất phát và cộng tổng của hai trận nhân n/(n+4), n là số trận cá nhân tính đến cuối buổi. Mỗi cách bắt đầu đúng BXH tương ứng ngày 15/12 và tự chia lại theo thứ hạng của mình sau mỗi buổi.</p>
+<p><strong>Giữ hạng B ban đầu</strong> luôn dùng thứ tự của B sau 4 trận thật. Cả bốn cách xếp theo hạng đều chia theo suất Xanh 1, 4, 6, 7, 10 và Đỏ 2, 3, 5, 8, 9 trong 10 người tham dự. Bốc thăm chia đều ngẫu nhiên để tham khảo.</p></div></details>
+<details><summary>Năng lực giả lập và cách chọn vị trí</summary><div class="in">
+<p>Quy đổi S, A, B, C thành 1,5 / 0,5 / −0,5 / −1,5. Trong kịch bản chính cộng sai số chuẩn cố định cho từng người (độ lệch chuẩn 0,45 bậc) và từng vị trí (0,35 bậc). Sai số được bốc lại khi sang lượt giả lập mới. Các số này là giả định thử, chưa được hiệu chỉnh bằng dữ liệu dài hạn.</p>
+<p>Sau khi chia xong, mô phỏng thứ tự tự chọn ngẫu nhiên trong từng đội. Người đến lượt lấy vị trí được đánh giá cao nhất còn trống, bốc thăm khi ngang nhau. Hệ thống chia đội vẫn chỉ chọn 5 người mỗi bên. Để xác định hạng chuẩn, lấy trung bình năng lực ẩn theo tần suất chơi từng vị trí khi xếp ngẫu nhiên 500.000 nhóm 5 người. Kịch bản vị trí ngẫu nhiên dùng 20% mỗi vai trò.</p>
+<p>Đánh giá ban đầu là dữ liệu chung của Rating nền và mô hình năng lực. Thêm sai số giúp kiểm tra độ nhạy, vẫn cần các buổi thực để xác nhận. Kịch bản tráo hồ sơ kiểm tra tình huống mốc nền không còn liên quan tới năng lực.</p></div></details>
+<details><summary>Thắng thua, hiệu suất và giới hạn</summary><div class="in">
+<p>Phong độ trận bằng năng lực ở vị trí đã chọn cộng nhiễu chuẩn độ lệch 1,15. Đội thứ nhất thắng khi tổng phong độ cao hơn sau khi cộng nhiễu độc lập độ lệch 3,5 vào chênh lệch hai đội. Xác suất trước trận tính theo phân phối chuẩn với độ lệch √(10 × 1,15² + 3,5²). Từng phương án gặp cùng lịch tham gia và cùng biến động phong độ trong một lượt thử.</p>
+<p>Giả lập trực tiếp hiệu suất liên tục từ 3,25 + 0,90 × phong độ + nhiễu chuẩn độ lệch 0,55, giới hạn trong [0, 7). Quy đổi ngược về thang vị trí. Top, Mid và ADC nhận phần chênh mạng ước tính bằng 1,31 × tanh(chênh phong độ có nhiễu / 18), sau đó quy đổi lại theo các ngưỡng đã dùng. Mô phỏng không dựng KDA và từng chỉ số replay. Giữ 60% cá nhân, 25% đối đầu, 15% thắng thua, hệ số vai trò và luật kèo đường dưới.</p>
+<p>Hai trận dùng cùng mốc đầu buổi. Kết quả của 4 trận gốc và mọi khoản cộng trừ được kiểm tra trước khi mô phỏng. Tỷ lệ 40–60% là xác suất trong mô hình, không phải tỷ lệ hòa 1–1 hay dự báo chính xác cho một trận thực.</p></div></details>
+<footer><a href="#top">↑ Về đầu trang</a></footer></main><script>
+const q=/*DATA*/;
+const labels=['BXH cũ','A · Kết hợp','B · Cộng theo buổi','Giữ hạng B ban đầu','Bốc thăm'];
+const colors=['#ffbf66','#c6a9ff','#60efc7','#84b5ff','#adb6c5'];
+const cases={
+main:['Ưu tiên sở trường','Đánh giá có sai số vừa phải. Mỗi buổi 10 trong 12 người tham gia ngẫu nhiên và ưu tiên vị trí sở trường còn trống.'],
+exact:['Đánh giá đúng từng bậc','Giả sử 60 đánh giá của bạn chính xác tuyệt đối trên thang giả lập. Đây là trường hợp thuận lợi cho việc dùng Rating nền.'],
+regulars:['Cố định 10 người ngày 15/12','Giữ cùng 10 người trong cả 30 buổi. Đạt và Hùng nghỉ toàn bộ, vẫn giữ điểm. Hạng đối chiếu tính trên cả nhóm 12 người.'],
+offrole:['Vị trí ngẫu nhiên','Sau khi chia đội, mọi vị trí có xác suất như nhau. Không ưu tiên sở trường.'],
+uncertain:['Đánh giá sai nhiều','Tăng độ lệch chuẩn sai số lên 0,90 bậc mỗi người và 0,70 bậc cho từng vị trí.'],
+shuffle:['Tráo hồ sơ năng lực','Tráo bộ sở trường và năng lực giữa 12 người, giữ nguyên Rating ban đầu. Phép thử khi đánh giá ban đầu không hữu ích.'],
+rare:['Một người chơi ít','Mỗi lượt chọn ngẫu nhiên một thành viên chỉ chơi 6 trong 30 buổi. Các thành viên còn lại được chọn ngẫu nhiên để đủ 10 người.'],
+rise:['Người cuối tiến bộ','Người có năng lực ẩn thấp nhất tham dự đủ 30 buổi, tăng 2 bậc ở mọi vị trí từ buổi 11. Đây là phép thử, không gán cố định cho một người.']};
+const el=x=>document.getElementById(x), f=(x,d=2)=>x==null?'—':x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const pct=x=>f(100*x,1)+'%', signed=x=>'<span class="'+(x>=0?'up':'down')+'">'+(x>0?'+':'')+f(x)+'</span>';
+const table=(h,rows)=>'<div class="wrap"><table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const card=(t,n,s)=>'<div>'+t+'<b>'+n+'</b><small>'+s+'</small></div>';
+function chart(lines,leg,high,interval,reverse=false){
+ const y=v=>reverse?20+(v-1)*180/11:200-v*180/high;
+ let out='<div class="plot"><div class="legend">'+leg.map((l,i)=>'<span style="color:'+colors[i]+'">━ '+l+'</span>').join('')+'</div><svg role="img" aria-label="Diễn biến qua 30 buổi" viewBox="0 0 810 241">';
+ for(let a=reverse?1:0;a<=high;a+=interval)out+='<path d="M53 '+y(a)+'H782" stroke="#36404e"/><text x="7" y="'+(y(a)+5)+'" font-size="14" fill="#becadd">'+(reverse?'#':'')+a+(reverse?'':'%')+'</text>';
+ for(const i of [1,5,10,15,20,25,30])out+='<text x="'+(54+25*(i-1))+'" y="225" text-anchor="middle" font-size="14" fill="#becadd">'+i+'</text>';
+ lines.forEach((l,i)=>{if(l)out+='<polyline fill="none" stroke-width="'+(i===2?3.4:2)+'" stroke="'+colors[i]+'" points="'+l.map((v,d)=>(54+25*d)+','+y(v)).join(' ')+'"/>'});
+ return out+'</svg></div>';
+}
+el('scenario').innerHTML=Object.entries(cases).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');
+el('member').innerHTML=q.names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+function userView(k,i){
+ const s=q.scenarios[k],p=s.players[i];
+ el('personal').innerHTML='<p>'+p.name+' · Hạng đầu #'+p.start+' · Hạng trung bình cuối '+f(p.place.avg)+' · Hạng tham chiếu cuối '+f(p.truth)+'</p>'+chart([null,null,s.series.map(d=>d[i])],['','','Hạng trung bình sau mỗi buổi'],12,1,true).replaceAll('━ </span>','</span>')+table('Mốc|Buổi 1|Buổi 5|Buổi 10|Buổi 15|Buổi 20|Buổi 25|Buổi 30',[['Hạng TB',...[0,4,9,14,19,24,29].map(d=>f(s.series[d][i]))]]);
+}
+function render(k){
+ const s=q.scenarios[k],b=s.result[2],diff=s.comparisons[0].fair;
+ el('subtitle').textContent=cases[k][1];
+ el('cards').innerHTML=card('B · Buổi cân bằng',pct(b.fair),f(b.fair*30,1)+' trên 30 buổi')+card('B so với BXH cũ',(diff.mean>=0?'+':'')+f(diff.mean*100)+' điểm %',f(Math.abs(diff.mean)*30)+' buổi '+(diff.mean>=0?'nhiều hơn':'ít hơn'))+card('B · Sai số hạng cuối',f(b.mae)+' bậc','Trùng '+f(b.top)+'/4 người trong top 4');
+ el('balance').innerHTML=table('Cách chia|Buổi 1–10|Buổi 21–30|Cả 30 buổi|Số buổi cân bằng|Lệch nhiều',s.result.map((x,i)=>[labels[i],pct(x.first),pct(x.last),'<b>'+pct(x.fair)+'</b>',f(x.fair*30,1),pct(x.op)]));
+ el('chart').innerHTML=chart([0,1,2,3,4].map(i=>s.curves.map(row=>row[i].fair*100)),labels,80,20);
+ el('difference').innerHTML='<strong>Ảnh hưởng của vị trí</strong>　Nếu chỉ dùng sức mạnh trung bình của mỗi người, '+pct(b.ref)+' buổi của B có vẻ cân bằng. Sau khi xét vị trí thực tế trong mô phỏng, '+pct(b.misled)+' số buổi tưởng cân bằng này ra ngoài khoảng 40–60%.';
+ el('accuracy').innerHTML=table('Cách xếp|Buổi 1|Buổi 5|Buổi 10|Buổi 20|Buổi 30|Trùng top 4 cuối',s.result.slice(0,4).map((x,i)=>[labels[i],...[0,4,9,19,29].map(d=>f(s.curves[d][i].mae)),f(x.top)+'/4']));
+ el('players').innerHTML=table('Thành viên|Hạng đầu|Hạng chuẩn TB|Hạng B TB|Khoảng 10–90%|Vào top 4|Rating B TB|Buổi chơi TB',s.players.slice().sort((a,b)=>a.place.avg-b.place.avg).map(p=>[p.name,p.start,f(p.truth),'<b>'+f(p.place.avg)+'</b>',p.place.lo+'–'+p.place.hi,pct(p.top),f(p.rating.avg),f(p.count,1)]));
+ el('extra').innerHTML=b.focus?'<aside>Sai số cuối kỳ riêng của người '+(k==='rise'?'tiến bộ':'chơi ít')+' theo BXH cũ, A và B lần lượt là '+s.result.slice(0,3).map(x=>f(x.focus.absolute)).join(' · ')+' bậc.</aside>':'';
+ userView(k,+el('member').value);
+}
+el('grid').innerHTML=table('Kịch bản|BXH cũ|A|B|B trừ cũ ± 95%|Sai số hạng B',Object.keys(cases).map(k=>{const s=q.scenarios[k],d=s.comparisons[0].fair;return [cases[k][0],pct(s.result[0].fair),pct(s.result[1].fair),'<b>'+pct(s.result[2].fair)+'</b>',signed(100*d.mean)+' ± '+f(100*d.ci),f(s.result[2].mae)]}));
+function example(d){
+ const a=q.scenarios.main.example[d-1];
+ el('number').textContent=d+' / 30';
+ el('fixture').innerHTML='<p>Khả năng thắng của Xanh trước trận <strong>'+pct(a.chance)+'</strong>. Đội thắng theo màu ban đầu lần lượt là '+a.rounds.map(x=>x.win?'Xanh':'Đỏ').join(' và ')+'.</p>'+table('Thành viên|Đội đầu|Vị trí|Đầu buổi|Trận 1|Trận 2|± BXH|Cuối buổi|Hạng cuối',a.ten.map((i,j)=>[q.names[i],j<5?'<span style="color:#66dfff">Xanh</span>':'<span class="down">Đỏ</span>',q.roles[j%5],f(a.start[i]),...a.rounds.map(z=>signed(z.delta[j])),signed(a.points[i]-a.start[i]),f(a.points[i]),a.ranks[i]]))+'<small>Cột ± BXH đã nhân hệ số n/(n+4) khi chốt buổi.</small>';
+}
+el('scenario').value='main';el('member').value=q.names.indexOf('Huy Hưng');
+el('scenario').onchange=e=>render(e.target.value);
+el('member').onchange=e=>userView(el('scenario').value,+e.target.value);
+el('day').oninput=e=>example(+e.target.value);
+render('main');example(1);
+</script></body></html>

@@ -1,0 +1,12 @@
+BPM LoL • Bản thử ngoại tuyến ngày 15/12/2026
+
+Mở preview.html trực tiếp bằng trình duyệt. Tệp đã chứa đủ mọi bảng và biểu đồ.
+Muốn chạy lại trên Node.js 22+ và Python 3, mở terminal trong thư mục này rồi chạy lần lượt
+
+node rating.mjs base 2000 16122026
+node rating.mjs team 2000 16122026
+python3 preview.py
+
+Hai lệnh Node tạo ket-qua-base.json và ket-qua-team.json. Mỗi tệp có kết quả của 4 trận gốc và 8 kịch bản, gồm 1 kịch bản kiểm tra khi tất cả ngang sức. Bản HTML dùng kết quả của cả hai lần chạy. Riêng ba ô tóm tắt và phần diễn giải dùng số đã chốt cho lượt thử này.
+
+du-lieu.json chứa dữ liệu đã rút gọn của 4 trận. Mỗi trận có 5 người bên Xanh rồi 5 người bên Đỏ theo thứ tự Top, Rừng, Mid, ADC, Support. Trường win ứng với đội Xanh. Trường i là chỉ số người chơi trong people, tính từ 0. doi-dau-cu.mjs là bản sao quy tắc đối đầu hiện hành dùng để đối chiếu. Mọi tệp chạy độc lập, không ghi vào website.
