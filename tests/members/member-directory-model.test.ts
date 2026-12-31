@@ -4,6 +4,7 @@ import {
   draftOf,
   editRequest,
   officialRanksByMember,
+  officialScoresByMember,
   rebaseDraft,
 } from "@/components/members/member-directory-model";
 import type { Match, Roster } from "@/lib/domain/types";
@@ -25,6 +26,17 @@ describe("officialRanksByMember", () => {
     expect(Object.keys(ranks)).toHaveLength(12);
     // Chức has only an Estimated Rank.
     expect(ranks["551da0c5-8dc9-5abb-8d86-6f8fecd8a7db"]).toBeUndefined();
+  });
+});
+
+describe("officialScoresByMember", () => {
+  it("gives a score to exactly the Members who have a rank", () => {
+    const scores = officialScoresByMember(STANDINGS, ROSTER.members);
+
+    expect(Object.keys(scores).sort()).toEqual(
+      Object.keys(officialRanksByMember(STANDINGS, ROSTER.members)).sort(),
+    );
+    expect(Object.values(scores).every(Number.isFinite)).toBe(true);
   });
 });
 

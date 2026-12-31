@@ -42,12 +42,12 @@ export function PlayerReport({ person }: { person: PersonView }) {
     <div className="space-y-4">
       <section
         aria-label="Tổng kết cá nhân"
-        className="flex items-end justify-between gap-4"
+        className="flex items-center justify-between gap-4 rounded-2xl bg-[linear-gradient(105deg,color-mix(in_srgb,var(--color-esports-accent)_16%,var(--color-esports-panel)),var(--color-esports-panel)_75%)] p-4"
       >
         <div className="min-w-0">
-          <h2 className="break-words text-xl font-bold tracking-tight">
+          <h2 className="break-words font-display text-3xl font-bold uppercase leading-tight">
             {main}{" "}
-            <span className="text-sm font-medium text-esports-accent">
+            <span className="font-sans text-sm font-medium normal-case text-esports-accent">
               {person.tag ? `#${person.tag}` : tag}
             </span>
           </h2>
@@ -61,7 +61,7 @@ export function PlayerReport({ person }: { person: PersonView }) {
             Cộng/trừ buổi
           </span>
           <strong
-            className={cn("text-3xl tabular-nums", scoreTone(person.total))}
+            className={cn("font-display text-5xl tabular-nums", scoreTone(person.total))}
           >
             {formatPoints(person.total, { signed: true })}
           </strong>
@@ -83,7 +83,7 @@ export function PlayerReport({ person }: { person: PersonView }) {
         </aside>
       ) : null}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         {person.matches.map((match) => (
           <MatchCard key={match.matchId} match={match} />
         ))}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MemberDirectory } from "@/components/members/member-directory";
-import { officialRanksByMember } from "@/components/members/member-directory-model";
+import { officialRanksByMember, officialScoresByMember } from "@/components/members/member-directory-model";
 import { getStore } from "@/lib/runtime/services";
 
 export const metadata: Metadata = {
@@ -16,13 +16,13 @@ export default async function PlayersDirectoryPage() {
     store.getLatestStandings(),
   ]);
 
+  const standings = latest?.standings ?? [];
+
   return (
     <MemberDirectory
       initialRoster={roster}
-      officialRanks={officialRanksByMember(
-        latest?.standings ?? [],
-        roster.members,
-      )}
+      officialRanks={officialRanksByMember(standings, roster.members)}
+      officialScores={officialScoresByMember(standings, roster.members)}
     />
   );
 }

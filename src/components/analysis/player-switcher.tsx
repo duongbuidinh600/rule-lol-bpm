@@ -1,14 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { formatPoints, splitRiotId } from "@/lib/domain/format";
+import { PlayerLayout } from "./player-layout";
 import { PlayerReport } from "./player-report";
 import { PlayerScoreboard } from "./player-scoreboard";
 import { selectPerson } from "./select-person";
@@ -32,36 +25,9 @@ export function PlayerSwitcher({ people }: { people: PersonView[] }) {
     );
 
   return (
-    <div className="space-y-5">
-      <PlayerScoreboard
-        people={people}
-        selectedId={selected?.id}
-        onSelect={choose}
-      />
-
-      <div className="flex items-center gap-3">
-        <label
-          htmlFor="analysis-player"
-          className="shrink-0 text-sm font-semibold text-esports-muted"
-        >
-          Người chơi
-        </label>
-        <Select value={selected?.id ?? ""} onValueChange={choose}>
-          <SelectTrigger id="analysis-player" className="h-11 sm:max-w-sm">
-            <SelectValue placeholder="Chọn người chơi" />
-          </SelectTrigger>
-          <SelectContent>
-            {people.map((person) => (
-              <SelectItem key={person.id} value={person.id}>
-                {splitRiotId(person.name).main}
-                {person.tag ? ` · #${person.tag}` : ""} ·{" "}
-                {formatPoints(person.total, { signed: true })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
+    <PlayerLayout
+      list={<PlayerScoreboard people={people} selectedId={selected?.id} onSelect={choose} />}
+    >
       {selected ? (
         // The key closes the panels opened for the previous participant.
         <PlayerReport key={selected.id} person={selected} />
@@ -73,6 +39,6 @@ export function PlayerSwitcher({ people }: { people: PersonView[] }) {
           </p>
         </div>
       )}
-    </div>
+    </PlayerLayout>
   );
 }

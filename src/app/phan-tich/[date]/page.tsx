@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { loadSession } from "@/components/analysis/load-session";
+import { PlayerLayout } from "@/components/analysis/player-layout";
 import { PlayerScoreboard } from "@/components/analysis/player-scoreboard";
 import { PlayerSwitcher } from "@/components/analysis/player-switcher";
 import { SessionSummary } from "@/components/analysis/session-summary";
@@ -35,7 +36,7 @@ function HistoryLink({ date }: { date: string }) {
   return (
     <Link
       href={known ? `/lich-su?date=${date}` : "/lich-su"}
-      className="inline-flex items-center gap-1.5 text-sm text-esports-accent hover:underline"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-esports-accent hover:underline"
     >
       <ArrowLeft className="size-4" />
       {known ? `Về lịch sử ngày ${formatVietnamDate(date)}` : "Về lịch sử trận"}
@@ -69,7 +70,7 @@ export default async function SessionAnalysisPage({ params }: PageProps) {
       <HistoryLink date={view.date} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
             Phân tích cá nhân
           </h1>
           <p className="mt-1 text-sm text-esports-muted">
@@ -88,7 +89,7 @@ export default async function SessionAnalysisPage({ params }: PageProps) {
       <SessionSummary matches={view.matches} overview={view.overview} />
 
       {/* Reading `?player=` happens in the browser; until then the list shows. */}
-      <Suspense fallback={<PlayerScoreboard people={view.people} />}>
+      <Suspense fallback={<PlayerLayout list={<PlayerScoreboard people={view.people} />} />}>
         <PlayerSwitcher people={view.people} />
       </Suspense>
     </div>

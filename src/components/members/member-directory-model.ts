@@ -22,6 +22,18 @@ export function officialRanksByMember(
   );
 }
 
+/** Member ID to Leaderboard score, for the same Members who have an Official Rank. */
+export function officialScoresByMember(
+  standings: SessionStanding[],
+  members: Member[],
+): Record<string, number> {
+  return Object.fromEntries(
+    rankMembers(standings, members, { includeEstimates: false }).flatMap(
+      (row) => (row.rank === null || row.score == null ? [] : [[row.id, row.score]]),
+    ),
+  );
+}
+
 export function draftOf(member: Member): MemberDraft {
   return {
     tag: member.tag,

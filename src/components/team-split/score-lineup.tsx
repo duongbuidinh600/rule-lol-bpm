@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import { formatPoints } from "@/lib/domain/format";
 import type { BalanceSnapshot } from "@/lib/domain/types";
+import { FacingTeams } from "./facing-teams";
 
 interface ScoreLineupProps {
   blue: string[];
@@ -27,50 +28,41 @@ export function ScoreLineup({ blue, red, balance }: ScoreLineupProps) {
       blue: i < 5,
     }))
     .sort((a, b) => a.slot - b.slot);
+  const facing = (from: number, to: number) =>
+    balance.players.slice(from, to).map((player, i) => ({
+      name: names[from + i],
+      rank: player.rank,
+      score: formatPoints(player.score),
+    }));
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-esports-border">
-        <div className="grid grid-cols-3 items-center bg-gradient-to-r from-esports-blue/10 via-esports-surface to-esports-red/10 py-3 text-center text-xs font-semibold tabular-nums">
-          <div className="text-esports-blue">
-            Đội Xanh
-            <strong className="block text-xl sm:text-2xl">
-              {formatPoints(balance.blueTotal)}
-            </strong>
-          </div>
-          <div className="text-esports-muted">
-            Chênh lệch
-            <strong className="block text-lg text-esports-gold">
-              {formatPoints(balance.gap)}
-            </strong>
-          </div>
-          <div className="text-esports-red">
-            Đội Đỏ
-            <strong className="block text-xl sm:text-2xl">
-              {formatPoints(balance.redTotal)}
-            </strong>
-          </div>
-        </div>
-        <Table className="table-fixed text-center">
-          <caption className="sr-only">
-            Đội Xanh bên trái, Đội Đỏ bên phải
-          </caption>
-          <TableBody>
-            {blue.map((name, i) => (
-              <TableRow key={i}>
-                <TableCell className="break-words border-r border-esports-border font-semibold">
-                  {name}
-                </TableCell>
-                <TableCell className="break-words font-semibold">
-                  {red[i]}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-[linear-gradient(105deg,color-mix(in_srgb,var(--color-esports-blue)_18%,var(--color-esports-bg))_50%,color-mix(in_srgb,var(--color-esports-red)_24%,var(--color-esports-bg))_50%)] px-2 py-4 text-center tabular-nums">
+        <p className="font-display text-lg font-bold uppercase text-esports-blue">
+          Đội Xanh
+          <strong className="block text-4xl text-esports-text sm:text-6xl">
+            {formatPoints(balance.blueTotal)}
+          </strong>
+        </p>
+        <p className="rounded-xl bg-esports-bg px-3 py-2 text-xs uppercase text-esports-muted">
+          Chênh lệch
+          <strong className="block font-display text-2xl text-esports-accent">
+            {formatPoints(balance.gap)}
+          </strong>
+        </p>
+        <p className="font-display text-lg font-bold uppercase text-esports-red">
+          Đội Đỏ
+          <strong className="block text-4xl text-esports-text sm:text-6xl">
+            {formatPoints(balance.redTotal)}
+          </strong>
+        </p>
       </div>
-      <details open className="group">
-        <summary className="flex cursor-pointer select-none items-center gap-2 text-sm font-semibold">
+      <FacingTeams
+        blue={facing(0, 5)}
+        red={facing(5, 10)}
+      />
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm font-semibold">
           <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
           Bảng điểm 10 người
         </summary>

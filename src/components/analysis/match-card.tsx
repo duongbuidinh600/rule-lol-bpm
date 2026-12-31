@@ -175,7 +175,7 @@ function ScoreAuditPanel({ audit }: { audit: PersonMatchView["audit"] }) {
 
 export function MatchCard({ match }: { match: PersonMatchView }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-esports-border bg-esports-panel">
+    <article className="overflow-hidden rounded-2xl bg-esports-panel">
       <MatchHeader match={match} />
       <Commentary match={match} />
       {match.build ? <BuildReview build={match.build} /> : null}

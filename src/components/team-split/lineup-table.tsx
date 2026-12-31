@@ -1,37 +1,18 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { DailyLineup } from "@/lib/domain/types";
+import { FacingTeams } from "./facing-teams";
 
 /** The two confirmed teams side by side, without Slot numbers. */
 export function LineupTable({ lineup }: { lineup: DailyLineup }) {
   return (
-    <Table className="table-fixed">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col" className="text-esports-blue">
-            Đội Xanh
-          </TableHead>
-          <TableHead scope="col" className="text-esports-red">
-            Đội Đỏ
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {lineup.blue.map((name, index) => (
-          <TableRow key={lineup.memberIds[index]}>
-            <TableCell className="break-words font-semibold">{name}</TableCell>
-            <TableCell className="break-words font-semibold">
-              {lineup.red[index]}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="space-y-2">
+      <div aria-hidden="true" className="grid grid-cols-2 gap-2 text-center font-display text-xl font-bold uppercase">
+        <span className="text-esports-blue">Đội Xanh</span>
+        <span className="text-esports-red">Đội Đỏ</span>
+      </div>
+      <FacingTeams
+        blue={lineup.blue.map((name) => ({ name }))}
+        red={lineup.red.map((name) => ({ name }))}
+      />
+    </div>
   );
 }

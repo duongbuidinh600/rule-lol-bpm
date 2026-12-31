@@ -32,7 +32,8 @@ export function RulesDialog() {
             Quy tắc chấm điểm custom 5v5 Summoner&apos;s Rift của nhóm BPM LoL.
           </DialogDescription>
         </DialogHeader>
-        <ol className="list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-esports-muted">
+        {/* Each rule is a card with its step number standing out; the wording is unchanged. */}
+        <ol className="space-y-2 text-sm leading-relaxed text-esports-muted [counter-reset:step] *:relative *:rounded-xl *:bg-esports-surface *:py-3 *:pl-12 *:pr-3 *:[counter-increment:step] *:before:absolute *:before:left-3.5 *:before:top-2 *:before:font-display *:before:text-3xl *:before:font-bold *:before:text-esports-accent *:before:content-[counter(step)]">
           <li>
             <strong className="text-esports-text">Chấm theo vị trí.</strong> Mỗi
             người nhận hạng chữ từ D đến S+ dựa trên màn trình diễn.

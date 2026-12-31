@@ -27,27 +27,29 @@ export function PlayerScoreboard({
       <h2 id="scoreboard-title" className="text-sm font-semibold">
         Cộng/trừ buổi
       </h2>
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <ol className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:rounded-2xl lg:bg-esports-panel lg:p-3">
         {people.map((person) => (
-          <li key={person.id} className="min-w-0">
+          <li key={person.id} className="shrink-0 lg:min-w-0">
             <a
               href={`?player=${encodeURIComponent(person.id)}`}
               aria-current={person.id === selectedId ? "true" : undefined}
               // The server renders this list too, where no handler may be set.
               onClick={onSelect && selectInPlace(person.id, onSelect)}
               className={cn(
-                "flex h-full items-center justify-between gap-2 rounded-lg border border-esports-border bg-esports-panel px-3 py-2 transition-colors hover:bg-esports-surface",
+                "flex min-h-11 items-center justify-between gap-2 rounded-full bg-esports-panel px-4 transition-colors hover:bg-esports-surface lg:rounded-xl lg:bg-transparent lg:px-3",
                 person.id === selectedId &&
-                  "border-esports-accent bg-esports-accent/15",
+                  "bg-esports-accent text-esports-bg hover:bg-esports-accent lg:bg-esports-accent/15 lg:text-esports-text lg:hover:bg-esports-accent/15",
               )}
             >
-              <span className="truncate text-sm">
+              <span className="truncate text-sm font-semibold">
                 {splitRiotId(person.name).main}
               </span>
               <span
                 className={cn(
-                  "shrink-0 text-sm font-semibold tabular-nums",
+                  "shrink-0 font-display text-lg font-bold tabular-nums",
                   scoreTone(person.total),
+                  // On the filled pill the sign carries the direction.
+                  person.id === selectedId && "max-lg:text-esports-bg",
                 )}
               >
                 {formatPoints(person.total, { signed: true })}

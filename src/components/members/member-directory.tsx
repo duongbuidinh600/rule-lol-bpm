@@ -11,9 +11,11 @@ import type { Roster } from "@/lib/domain/types";
 export function MemberDirectory({
   initialRoster,
   officialRanks,
+  officialScores,
 }: {
   initialRoster: Roster;
   officialRanks: Record<string, number>;
+  officialScores: Record<string, number>;
 }) {
   const { roster, saving, save, isAdmin } = useRoster(initialRoster);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -25,11 +27,30 @@ export function MemberDirectory({
     0,
   );
   const editing = active.find((member) => member.id === editingId);
+  const ranked = active
+    .filter((member) => officialRanks[member.id] !== undefined)
+    .sort((a, b) => officialRanks[a.id] - officialRanks[b.id]);
+  const unranked = active.filter((member) => officialRanks[member.id] === undefined);
+
+  const grid = (label: string, members: typeof active) => (
+    <ul aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      {members.map((member) => (
+        <li key={member.id} className="min-w-0">
+          <MemberCard
+            member={member}
+            rank={officialRanks[member.id]}
+            score={officialScores[member.id]}
+            onEdit={isAdmin ? () => setEditingId(member.id) : undefined}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
           Danh sách người chơi
         </h1>
         <p className="mt-1 text-sm tabular-nums text-esports-muted">
@@ -50,18 +71,17 @@ export function MemberDirectory({
           Chưa có danh sách người chơi nào được nạp.
         </p>
       ) : (
-        <section
-          aria-label="Người chơi trong nhóm"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {active.map((member) => (
-            <MemberCard
-              key={member.id}
-              member={member}
-              onEdit={isAdmin ? () => setEditingId(member.id) : undefined}
-            />
-          ))}
-        </section>
+        <div className="space-y-4">
+          {ranked.length > 0 && grid("Người chơi theo hạng", ranked)}
+          {unranked.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="font-display text-xl font-bold uppercase">
+                Chưa xếp hạng · {unranked.length}
+              </h2>
+              {grid("Người chơi chưa xếp hạng", unranked)}
+            </section>
+          )}
+        </div>
       )}
 
       <ArchivedProfiles members={archived} />

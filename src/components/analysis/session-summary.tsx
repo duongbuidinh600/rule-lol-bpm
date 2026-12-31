@@ -23,7 +23,7 @@ export function SessionSummary({
   return (
     <section
       aria-label="Diễn biến buổi đấu"
-      className="overflow-hidden rounded-xl border border-esports-border bg-esports-panel"
+      className="overflow-hidden rounded-2xl bg-esports-panel"
     >
       <ul className="divide-y divide-esports-border">
         {matches.map((match) => (
