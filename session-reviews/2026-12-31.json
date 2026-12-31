@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-31",
+  "basis": "Thống kê cuối trận từ hai replay bản 16.24 và BXH chốt ngày 29/12. Nhận xét trang bị dựa trên các ô đồ cuối trận. Các gợi ý xem lại không khẳng định diễn biến từng pha.",
+  "overview": [
+    "Nhóm Lào gì cũng tôn, JustLikeThat, Dont Lie Me, MinhNC và Hùng thắng 2–0 dù đổi bên. Tổng hai ván, nhóm này phá 17 trụ và chỉ mất 2. Riêng Top và Rừng đóng góp 15.161 trong tổng chênh lệch 20.447 vàng.",
+    "Ván đầu, đội Đỏ thắng 20–8 sau 24 phút 47 giây. Darius hơn Gnar 5.815 vàng. Mundo không nằm xuống lần nào và cùng đội lấy Baron, Sứ Giả, ba Bọ Hư Không và hai Rồng. Bên Xanh, Ezreal và Morgana đều tham gia 7/8 mạng nhưng ba vị trí còn lại chỉ có tổng cộng 3 điểm hạ gục.",
+    "Ván sau, đội Xanh thắng 26–15 và phá 11 trụ sau 28 phút 24 giây. Đội Đỏ có Sứ Giả và hai Bọ Hư Không nhưng chỉ phá một trụ. Cách biệt sát thương lên tướng là 44.326, riêng cặp Caitlyn và Kai’Sa đã chênh 20.271. Đội thua nên xem lại cách tập hợp sau khi lấy mục tiêu và thời điểm xạ thủ có thể bắt đầu bắn.",
+    "MinhNC tăng nhiều nhất với +4,05 điểm. Lào gì cũng tôn dẫn đầu với 7,51 điểm, hơn JustLikeThat 0,23. Hạng đầu buổi được giữ để tính cả hai trận nên duongdayroyy chịu mức trách nhiệm hạng 1 hai lần, kể cả khi giành ACE ván sau."
+  ],
+  "players": {
+    "Cao Minh (MinhNC)": {
+      "title": "Tăng mạnh nhất buổi, từ hạng 10 lên 7",
+      "summary": "Jinx đạt A (+1,55), Caitlyn đạt S+ (+2,50). Tổng +4,05 đưa Minh lên 2,01 điểm BXH sau khi trừ 0,06 điểm thiếu trận.",
+      "review": "Giữ cách đánh của ván Caitlyn. Khi xem lại Jinx, hãy chọn hai lần nằm xuống đầu tiên và kiểm tra xem lúc đó Milio có ở trong tầm hỗ trợ hay không.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Jinx đổi mạng nhiều",
+          "text": "4/4/4, góp mặt trong 8/20 mạng. Hơn Ezreal 406 vàng nhưng gây ít hơn 5.936 sát thương và nhận 4 trong 8 lần nằm xuống của đội.",
+          "build": {
+            "status": "Cần thời gian bắn",
+            "text": "Vô Cực Kiếm tăng giá trị của từng đòn chí mạng. Bốn lần nằm xuống khiến Jinx mất 93 giây trên bản đồ."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Caitlyn giành MVP",
+          "text": "4/1/14, tham gia 18/26 mạng. Dù kém Kai’Sa 4 CS, Caitlyn gây 31.313 sát thương lên tướng, cao nhất trận và hơn đối thủ 20.271.",
+          "build": {
+            "status": "Phù hợp với lối đánh giữ khoảng cách",
+            "text": "Đại Bác Liên Thanh đi cùng Vô Cực Kiếm giúp Caitlyn tận dụng những lần được bắn từ xa."
+          }
+        }
+      }
+    },
+    "Lào gì cũng tôn#5176": {
+      "title": "Chiếm ngôi đầu với cách biệt 0,23 điểm",
+      "summary": "Darius đạt S (+1,46), Teemo đạt A (+0,83). Hơn người cùng đường tổng cộng 10.484 vàng và lên từ hạng 2 đến hạng 1 với 7,51 điểm.",
+      "review": "Duy trì khả năng kiếm tài nguyên ở đường đơn. Với Teemo, thử đẩy lính trước giờ Rồng rồi đặt nấm ở lối vào để đồng đội dễ kiểm soát sông.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Darius tạo cách biệt lớn nhất ván",
+          "text": "9/1/1, hơn Gnar 67 CS và 5.815 vàng. Riêng 25.985 sát thương lên tướng của Darius đã gần gấp ba Gnar.",
+          "build": {
+            "status": "Chống chịu trước sát thương vật lý",
+            "text": "Giày Thép Gai và Giáp Liệt Sĩ cho Darius thêm giáp khi áp sát Gnar hoặc Ezreal."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Teemo dẫn đầu về vàng và CS",
+          "text": "3/3/5 với 269 CS và 14.317 vàng. Hơn Rumble 85 CS, 4.669 vàng và 11.273 sát thương lên tướng.",
+          "build": {
+            "status": "Thiên về sát thương phép",
+            "text": "Mặt Nạ Đọa Đày Liandry và Ngọn Lửa Hắc Hóa giúp tăng sức ép từ nấm và độc."
+          }
+        }
+      }
+    },
+    "JustLikeThat#4590": {
+      "title": "Hai cách thắng ở vị trí Rừng",
+      "summary": "Dr. Mundo đạt S (+1,75) và Naafiri đạt A+ (+1,37). Tổng +3,12 đưa người đi rừng lên hạng 2 với 7,28 điểm.",
+      "review": "Giữ thói quen kiểm soát tầm nhìn. Khi chơi sát thủ, nên thống nhất với đồng đội ai sẽ giữ khu vực mục tiêu nếu phải đuổi theo chủ lực địch.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Mundo giành MVP mà không nằm xuống",
+          "text": "2/0/7, hơn Sion 41 CS và 23 điểm tầm nhìn. Gây 47.613 sát thương lên quái mục tiêu, trong khi Sion đạt 4.007. Đội lấy Baron, Sứ Giả và cả ba Bọ Hư Không.",
+          "build": {
+            "status": "Ưu tiên máu",
+            "text": "Trái Tim Khổng Thần phù hợp với vai trò đứng tuyến đầu. Mundo vẫn giữ một ô cho Mắt Kiểm Soát."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Naafiri dẫn đầu số mạng hạ gục",
+          "text": "11/4/7, tham gia 18/26 mạng và hơn Lee Sin 2.912 vàng. Lee Sin gây nhiều sát thương lên quái mục tiêu hơn, 20.050 so với 12.610.",
+          "build": {
+            "status": "Có phương án phòng thủ",
+            "text": "Vũ Điệu Tử Thần và Giày Thủy Ngân giúp Naafiri có thêm khả năng sống sót khi lao vào giữa đội địch."
+          }
+        }
+      }
+    },
+    "Dont Lie Me#vn2": {
+      "title": "Vel’Koz mang về gần hết điểm tăng",
+      "summary": "Từ hạng 4 lên 3 với 5,29 điểm. Vel’Koz đạt A+ (+1,14), còn Xerath đạt B (+0,04) dù gây nhiều sát thương hơn.",
+      "review": "Với Xerath, ưu tiên đứng sau Janna khi chưa thấy Fizz. Xem lại những lần rời đường thiếu tầm nhìn và so với thời điểm Fizz xuất hiện.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Vel’Koz giữ mạng tốt",
+          "text": "4/1/4, hơn Kassadin 12 CS, 2.534 vàng và 8.830 sát thương lên tướng. Chỉ mất 16 giây nằm xuống.",
+          "build": {
+            "status": "Thích hợp đánh kéo dài",
+            "text": "Đuốc Lửa Đen và Mặt Nạ Đọa Đày Liandry phù hợp khi phải đánh qua Sion."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Xerath chịu áp lực lớn hơn",
+          "text": "4/6/10, tham gia 14 mạng và gây 20.460 sát thương. Sáu lần nằm xuống chiếm 161 giây, nhiều nhất đội và đi kèm mức thua Fizz 15 CS.",
+          "build": {
+            "status": "Có công cụ né dồn sát thương",
+            "text": "Đồng Hồ Cát Zhonya là lựa chọn hữu ích trước Fizz. Nên kiểm tra thời điểm dùng ở từng lần bị áp sát."
+          }
+        }
+      }
+    },
+    "Hùng (Em Kítttt)": {
+      "title": "Ổn định cả hai ván hỗ trợ",
+      "summary": "Hai hạng A, mỗi ván +0,63. Hùng lên hạng 5 với 2,21 điểm sau khi trừ 0,53 điểm thiếu trận.",
+      "review": "Tiếp tục phối hợp với xạ thủ trước khi tiến vào sông. Cặp Janna và Caitlyn chỉ nằm xuống tổng cộng hai lần ở ván sau.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Milio bảo vệ đồng đội",
+          "text": "1/2/9, góp mặt trong một nửa số mạng của đội. Hồi 6.250 máu và tạo 6.419 lá chắn cho đồng đội, đạt 60 điểm tầm nhìn.",
+          "build": {
+            "status": "Hợp với vai trò bảo kê",
+            "text": "Vọng Âm Helia và Thú Bông Bảo Mộng bổ trợ cho khả năng hồi máu và tạo khiên của Milio."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Janna tham gia nhiều mạng nhất đội",
+          "text": "4/1/15, tham gia 19/26 mạng, cao hơn cả Naafiri và Caitlyn. Đạt 79 điểm tầm nhìn và chỉ nằm xuống 20 giây.",
+          "build": {
+            "status": "Tăng sức mạnh cho xạ thủ",
+            "text": "Bùa Nguyệt Thạch phù hợp khi Janna cần bảo vệ nhiều đồng đội trong giao tranh."
+          }
+        }
+      }
+    },
+    "duongdayroyy#1838": {
+      "title": "Lee Sin giành ACE, cả hai ván vẫn chạm mức trừ tối đa",
+      "summary": "Từ hạng 1 xuống 4 với 2,69 điểm. Cả hai ván đều đạt C, thua trận và nhận −0,40 điểm đối đầu. Mức trách nhiệm hạng 1 áp dụng suốt buổi khiến mỗi ván bị trừ 2,50 điểm. ACE không có thưởng riêng.",
+      "review": "Giữ mức tham gia giao tranh của Lee Sin, nhưng lên lịch dọn rừng trước mỗi mục tiêu. Hai ván lần lượt kém đối thủ 41 và 49 CS.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Sion kém Mundo ở mục tiêu lớn",
+          "text": "2/4/2, tham gia 4/8 mạng. Chỉ đạt 12 điểm tầm nhìn so với 35 của Mundo. Đội lấy được một Rồng nhưng mất cả ba Bọ Hư Không và Baron.",
+          "build": {
+            "status": "Nhiều giáp",
+            "text": "Khiên Thái Dương và Giày Thép Gai có ích trước Jinx và Darius. Áo Choàng Bạc bổ sung kháng phép trước Vel’Koz."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Lee Sin góp mặt trong 80% số mạng",
+          "text": "4/5/8, tham gia 12/15 mạng, gây 14.352 sát thương lên tướng và 20.050 lên quái mục tiêu. Đội có Sứ Giả và hai Bọ Hư Không nhưng chỉ phá được một trụ.",
+          "build": {
+            "status": "Có kháng phép trước hai nguồn sát thương",
+            "text": "Giày Thủy Ngân và Chùy Gai Malmortius phù hợp khi phải tiếp cận Teemo và Xerath."
+          }
+        }
+      }
+    },
+    "dangcapso1bpm#4648": {
+      "title": "Hai ván trái ngược ở vị trí xạ thủ",
+      "summary": "Ezreal đạt A+ và ACE (+1,18), Kai’Sa đạt C (−1,40). Tổng −0,22, giữ hạng 8 với 0,89 điểm sau khi trừ 2,90 điểm thiếu trận.",
+      "review": "Ván Kai’Sa đáng xem lại nhất. So thời điểm đến giao tranh với Lee Sin và Rakan để tìm lý do lượng lính cao chưa chuyển thành sát thương.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Ezreal góp mặt trong 7/8 mạng",
+          "text": "5/3/2, gây 24.512 sát thương, chiếm hơn 40% tổng của đội. Dù thua, Ezreal vẫn nhận điểm dương nhờ hạng A+.",
+          "build": {
+            "status": "Có hai món chủ lực",
+            "text": "Tam Hợp Kiếm và Thần Kiếm Muramana phù hợp với các pha cấu rỉa bằng Phát Bắn Thần Bí."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Kai’Sa dẫn CS đường dưới nhưng ít cơ hội gây sát thương",
+          "text": "2/3/3, đạt 250 CS và chỉ kém Caitlyn 752 vàng. Lượng sát thương lên tướng là 11.042, bằng khoảng 35% của Caitlyn.",
+          "build": {
+            "status": "Cần duy trì đòn đánh",
+            "text": "Cuồng Đao Guinsoo cần nhiều đòn đánh liên tiếp. Khi xem lại, hãy kiểm tra xem có thể bắn mục tiêu gần nhất an toàn trong bao lâu."
+          }
+        }
+      }
+    },
+    "penaldo#haild": {
+      "title": "Thu hẹp cách biệt sát thương ở ván hai",
+      "summary": "Gnar đạt D (−1,75), Rumble đạt C (−1,00). Tổng −2,75, từ hạng 7 xuống 9 với −2,36 điểm. Cả hai ván đều có 5 lần nằm xuống.",
+      "review": "Ưu tiên giữ kinh nghiệm và lính khi thua đường. Xem lại từng lần mất mạng trước khi lính vào trụ và đánh dấu đợt nào có thể bỏ để giữ máu.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Gnar chỉ tham gia một mạng",
+          "text": "1/5/0, gây 8.698 sát thương so với 25.985 của Darius. Chênh lệch 5.815 vàng ở Top chiếm hơn nửa cách biệt vàng hai đội.",
+          "build": {
+            "status": "Có giáp để đi đường",
+            "text": "Giày Thép Gai và Rìu Đen hỗ trợ đánh kéo dài. Khi đã kém tài nguyên, nên giữ kỹ năng nhảy để thoát khỏi tầm kéo."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Rumble tham gia nhiều hơn nhưng mất lính",
+          "text": "4/5/2, gây 11.915 sát thương, kém Teemo 11.273. Mất 191 giây nằm xuống và kết thúc với 184 CS so với 269 của Teemo.",
+          "build": {
+            "status": "Hữu ích khi đánh ở lối hẹp",
+            "text": "Mặt Nạ Đọa Đày Liandry và Trượng Pha Lê Rylai phù hợp khi Rumble có thể giữ đối thủ trong vùng sát thương."
+          }
+        }
+      }
+    },
+    "DOI LA BE KHO#9268": {
+      "title": "Fizz kiếm được vàng nhưng nằm xuống nhiều nhất trận",
+      "summary": "Kassadin và Fizz đều đạt C, lần lượt −1,00 và −0,80. Từ hạng 9 xuống 11 với −3,80 điểm.",
+      "review": "Ưu tiên sửa ở ván Fizz. Với mỗi lần lao vào, kiểm tra xem còn kỹ năng để rút ra và đồng đội có đủ gần để tiếp ứng hay chưa.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Kassadin theo kịp lính, hụt sát thương",
+          "text": "0/3/2, chỉ kém Vel’Koz 12 CS nhưng thua 2.534 vàng. Gây 7.959 sát thương lên tướng, thấp nhất đội.",
+          "build": {
+            "status": "Đã có giảm hồi máu",
+            "text": "Ngọc Quên Lãng có giá trị trước Mundo và Milio. Nếu đồng đội đã có giảm hồi máu, có thể cân nhắc ưu tiên hoàn thành món sát thương."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Fizz hơn vàng đối thủ, mất gần bốn phút nằm xuống",
+          "text": "4/10/2, hơn Xerath 15 CS và 616 vàng nhưng gây ít hơn 6.354 sát thương. Tổng thời gian nằm xuống là 235 giây.",
+          "build": {
+            "status": "Có thể ưu tiên phòng thủ",
+            "text": "Ngọn Lửa Hắc Hóa tăng khả năng dồn sát thương. Với 10 lần nằm xuống, nên cân nhắc hoàn thành Đồng Hồ Cát sớm hơn."
+          }
+        }
+      }
+    },
+    "Hirosi#ltd02": {
+      "title": "Dẫn đầu tầm nhìn ván hai",
+      "summary": "Hai ván cùng hạng C, mỗi ván −0,85. Từ hạng 12 xuống 13 với −5,50 điểm, trong đó có 1,48 điểm phạt thiếu trận.",
+      "review": "Giữ khả năng kiểm soát tầm nhìn của Rakan. Trước khi mở giao tranh, hãy kiểm tra vị trí xạ thủ và giữ một đồng đội trong tầm lướt về.",
+      "matches": {
+        "VN2-1688201003": {
+          "title": "Morgana tham gia 7/8 mạng",
+          "text": "0/5/7, đạt 59 điểm tầm nhìn và gây 10.201 sát thương, cao thứ hai đội. Năm lần nằm xuống khiến Morgana mất 99 giây.",
+          "build": {
+            "status": "Thiên về cấu rỉa",
+            "text": "Ngòi Nổ Hư Không Zaz’Zak phù hợp với lối chơi gây sát thương từ xa. Cần giữ khoảng cách khi thiếu Khiên Đen."
+          }
+        },
+        "VN2-1688226015": {
+          "title": "Rakan có 101 điểm tầm nhìn",
+          "text": "1/3/6, tham gia 7/15 mạng, thấp hơn tỷ lệ của ván Morgana. Đạt 101 điểm tầm nhìn, cao nhất trận và hơn Janna 22 điểm.",
+          "build": {
+            "status": "Có công cụ bảo vệ cả đội",
+            "text": "Dây Chuyền Iron Solari giúp che chắn cho đồng đội trước sát thương diện rộng của Teemo và Xerath."
+          }
+        }
+      }
+    }
+  }
+}
