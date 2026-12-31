@@ -1,6 +1,6 @@
 # __IMAGE__ is replaced by the Jenkinsfile with the freshly built tag.
-# The site needs the Secret "rule-lol-bpm-env" in this namespace (keys as in .env.example).
-# While it is missing the new pod does not start and the previous one keeps serving.
+# The Secret "rule-lol-bpm-env" (keys as in .env.example) connects the site to Supabase.
+# Without it the site runs with no data and nobody can sign in.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -34,6 +34,7 @@ spec:
           envFrom:
             - secretRef:
                 name: rule-lol-bpm-env
+                optional: true
           resources:
             requests:
               cpu: "50m"
