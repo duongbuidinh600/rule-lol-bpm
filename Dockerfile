@@ -1,4 +1,4 @@
-# Next.js site, served by `next start` on port 3000
+# Next.js site, served by `next start` on port 80
 FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -13,5 +13,5 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 # The whole built app: the download routes also read the Markdown files at the root
 COPY --from=build --chown=node:node /app ./
 USER node
-EXPOSE 3000
-CMD ["node_modules/.bin/next", "start", "-p", "3000"]
+EXPOSE 80
+CMD ["node_modules/.bin/next", "start", "-p", "80"]

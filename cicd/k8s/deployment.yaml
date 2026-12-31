@@ -1,6 +1,6 @@
 # __IMAGE__ is replaced by the Jenkinsfile with the freshly built tag.
 # The site needs the Secret "rule-lol-bpm-env" in this namespace (keys as in .env.example).
-# The Jenkinsfile deploys nothing while it is missing.
+# While it is missing the new pod does not start and the previous one keeps serving.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,6 +8,10 @@ metadata:
   namespace: bpm
 spec:
   replicas: 1
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: rule-lol-bpm
@@ -16,12 +20,17 @@ spec:
       labels:
         app: rule-lol-bpm
     spec:
+      securityContext:
+        sysctls:
+          # Lets the non-root user listen on port 80
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
       containers:
         - name: rule-lol-bpm
           image: __IMAGE__
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 3000
+            - containerPort: 80
           envFrom:
             - secretRef:
                 name: rule-lol-bpm-env
@@ -35,13 +44,13 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: 3000
+              port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
-              port: 3000
+              port: 80
             initialDelaySeconds: 20
             periodSeconds: 20
 ---
@@ -60,7 +69,7 @@ spec:
     - name: http
       protocol: TCP
       port: 80
-      targetPort: 3000
+      targetPort: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
