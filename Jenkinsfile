@@ -45,6 +45,8 @@ pipeline {
       steps {
         sh '''
           set -eu
+          # Stop before touching the cluster: applying without it would take the running site down
+          kubectl -n "${NAMESPACE}" get secret rule-lol-bpm-env -o name
           sed "s|__IMAGE__|${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}|g" cicd/k8s/deployment.yaml > rule-lol-bpm.rendered.yaml
           kubectl apply --dry-run=server -f rule-lol-bpm.rendered.yaml
           kubectl apply -f rule-lol-bpm.rendered.yaml
