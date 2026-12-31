@@ -122,7 +122,7 @@ export function MemberPicker({
         </div>
       </fieldset>
 
-      <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-esports-border bg-esports-panel py-3">
+      <div className="sticky bottom-0 flex max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] items-center justify-between gap-3 border-t border-esports-border bg-esports-panel py-3">
         <p role="status" className="text-sm tabular-nums">
           Đã chọn {selectedIds.length}/{TEAM_PICK_SIZE}
         </p>
