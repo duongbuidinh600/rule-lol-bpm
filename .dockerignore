@@ -1,0 +1,8 @@
+.git
+.env*
+.local
+.scratch
+.claude
+node_modules
+.next
+coverage
